@@ -66,6 +66,16 @@
   every syllable of which both backends sing on its note, and every held
   note of which the psola backend sings in tune, and a score in eighths
   that both sing at its tempo.
+- **The singing area of the mutation audit was measured again,** over
+  held syllables. Its first run left ten new mutants alive. Four the
+  tests were too weak to tell, and now tell: the width of a glide that
+  the note before or after it narrows, which was tried only at a
+  glide's ends and middle, and a held syllable's notes counted from its
+  own start when it does not begin the line. Three were in code that
+  could not be wrong, which is gone. The three that survive are the
+  kinds `MUTATION_AUDIT.md` accepts, and one it accepted, the tremolo at
+  its default rate, is detected now, by a test that sets another rate.
+
 ### Maintenance
 
 - **`tools/score_singing_asr.py` hears a held syllable's word:** it

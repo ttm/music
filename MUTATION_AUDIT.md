@@ -16,7 +16,8 @@ code that release ships; the ten whose code a second review changed
 were measured again on 2026-10-31, the ten a review after the release
 changed on 2026-11-16, the areas two more readings of it changed the same
 day, the nine a fourth changed on 2026-11-17, and the three a fifth
-changed on 2026-11-18. The table holds the latest run of each.
+changed on 2026-11-18, and `singing`, which held syllables changed,
+on 2026-11-27. The table holds the latest run of each.
 [2.0.0 — every area again](#200--every-area-again-2026-10-29) says what
 they found and gives each area's surviving mutants now. The sections
 after it are each area's earlier audits, kept as the record of what
@@ -39,7 +40,7 @@ edit to a function renumbers its mutants.
 | `bonds` | `bonds.py` | 2026-10-29 | 127 | 124 | 3 | all |
 | `tables` | `tables.py` | 2026-10-31 | 93 | 93 | 0 | all |
 | `hrtf` | `hrtf.py` | 2026-11-16 | 243 | 236 | 7 | all |
-| `singing` | `singing/bootstrap.py`, `paths.py`, `perform.py`, `psola.py` | 2026-11-16 | 1953 | 1916 | 37 | all |
+| `singing` | `singing/bootstrap.py`, `paths.py`, `perform.py`, `psola.py` | 2026-11-27 | 2092 | 2052 | 40 | all |
 | `legacy` | `legacy/CanonicalSynth.py`, `IteratorSynth.py`, `classes.py`, `tables.py`, `pieces/testSong2.py` | 2026-11-16 | 1666 | 1175 | 491 | all |
 | `bandlimited` | `synths/bandlimited.py`, `frequency_path.py`, `mipmap.py`, `oversampling.py`, `polyblep.py` | 2026-11-17 | 987 | 912 | 75 | all |
 | `sstim` | `stimulation/sstim/`: `__init__.py`, `_capabilities.py`, `_others.py`, `_sessions.py`, `_stimuli.py`, `_vocabulary.py` | 2026-11-16 | 3015 | 2904 | 111 | all |
@@ -52,12 +53,12 @@ mutmut reports mutants no test reaches. All areas report none.
 Every area ran with eight workers, and *Detected* includes the mutants
 that hang, which a suite that finishes never accepts -- 21 in
 `structures`' peals, 5 in `legacy`, 4 in `oscillators`' `trill`, 4 in
-`utils`' `mix_many_with_offsets`, one in `envelopes` and two in
+`utils`' `mix_many_with_offsets`, one in `envelopes` and one in
 `singing` -- and the singing resampler's ten that crash the interpreter.
 A mutant that runs out of time because the machine slept through its run
 counts as detected too, which could hide a survivor, and on 2026-10-29
 the machine slept through several. The areas they hit were run again,
-and every run since, from 2026-10-31 to 2026-11-18, was awake, none
+and every run since, from 2026-10-31 to 2026-11-27, was awake, none
 for more than four and a half minutes.
 
 ## 2.0.0 — every area again, 2026-10-29
@@ -254,7 +255,7 @@ gives it -- and each was run again alone and detected there too.
 | `bonds` | 3 | As its section has them: `Bonds.note` 41, 43 and `Bonds.render` 18, its 40, 42 and 14 renumbered. |
 | `tables` | 0 | |
 | `hrtf` | 7 | As its section has them: `hrir` 1, 2, 53, and `setup_hrtf` 43, 44, 69, 70, renumbered 62, 63, 88, 89 by its refusals of a directory it would have deleted and of a `tarfile` that cannot filter, whose mutants are all detected. |
-| `singing` | 37 | As its section has them, and 2.0.0's run gave them; its `_warp` 19 the first of these runs counted as detected, see above. Two hang, `_at_the_default_rate` 48 and `_nucleus_from_frames` 43, whose `right = 1` for `right += 1` never leaves its loop. |
+| `singing` | 40 | As its section has them: `psola.sing`'s 39 and 177 renumbered 49 and 192, and `_said_for`'s 11 renumbered 12, by held syllables, which brought three more, `_glided` 3 and 5 and `sing` 170. `_trembling` 8 is detected, by a test at another rate; its `_warp` 19 the first of these runs counted as detected, see above. One hangs, `_at_the_default_rate` 48; `_nucleus_from_frames` 43, whose `right = 1` for `right += 1` never leaves its loop, failed a test before it hung in the latest run. |
 | `legacy` | 491 | As its section has them: the piece's 444 and `Being.__init__`'s 38, `Being.stay` 24, `_fit` 1, and `CanonicalSynth.adsrApply` 9, 36, 38 and `adsrSetup` 36, 38, 53, 56, its 6, 33, 35 and 30, 32, 47, 50 renumbered. `rawRender` and `tremoloEnvelope`, which now count a duration by `sample_count`, have every mutant detected. |
 | `bandlimited` | 75 | As 2026-10-31's run gave them, renumbered where `whole` replaced four checks and `bandlimited_note` checks its waveform with its other arguments: `bandlimited_frequency_path` 13, 25, 36, 48, 58, 59, 72, 73, 77, 79, 95, 111, 113, 129, 158, 163, 175, 180, 204, 205, `bandlimited_note` 12, 24, 33, 43, 51, 70, 72, and `render_oversampled` 11, 23, 31, 39, 51, 53, 59, 62–65, 69, 71, 88, 89, 91, 92, 96, 114, 116, the last two lists renumbered again by a fourth reading, which reads their counts by `whole_count`; with `MipmapOscillator.render` 41, as its section accepts it. |
 | `sstim` | 111 | As its section has them, `checked`'s 25 renumbered 26 by its reading of the rate as a whole number, and `render_sstim`'s 27, 29 and 30 renumbered 30, 32 and 33 by the count of its samples and of its limit. |
@@ -1727,6 +1728,27 @@ is the same file, went unseen. The final run detected 1805 of 1843.
 The 23 new survivors are below, with the 15 accepted before, four of
 them renumbered.
 
+Measured again on 2026-11-27, over `7c25e3e` with the working tree's
+held syllables committed in a copy: `held_syllables`, `_contour`,
+`_glided`, `_said_for`'s `slowed`, `abc_lyric` and `_abc_tempo`, with the
+tests below. The first run detected 2037 of 2096 and left 47 alive, ten
+of them new, all in what held syllables brought. Four were tests too
+weak to tell. The glide's width, which the note before it or after it
+can narrow, was tried only at a glide's ends and middle, where any width
+gives the same pitch; and a held syllable's notes were counted from its
+own start only for one that began the line, where the line's start is
+the same. Three were code that could not be wrong: `_contour` handed
+`_glided` its notes less the first, which `_glided`, reading only the
+steps between them, never needed, and `_said_for`'s `slowed` had a
+default nothing used. Both are gone. The final run detected 2052 of
+2092, one of them `_at_the_default_rate` 48, which hangs, and the
+resampler's ten that crash the interpreter. Its 40 survivors are the 37
+accepted before, three of them renumbered, and three new ones, below.
+`_trembling` 8, accepted as the tremolo's default rate being the
+backend's, is detected, in the run and alone: the tremolo's default is
+the package's rate, and a test now sets another and checks that the
+psola backend trembles at 44,100 Hz still.
+
 | Function | IDs | Why accepted |
 |---|---|---|
 | `psola._flite_voices` | 15 | `rpartition(":")` for `partition`: flite's voice line has one colon. |
@@ -1735,12 +1757,12 @@ them renumbered.
 | `psola._sung` | 29 | A voiced frame above 1 Hz rather than 0: Praat gives an unvoiced frame 0 and a voiced one at least the 60 Hz floor. |
 | `psola._sung` | 34 | Starting an unvoiced syllable's voiced stretch at 1 s: its end, 0, is before its start, so the stretch is not used either way. |
 | `psola._convolved` | 6, 11, 12 | A transform longer than the convolution needs: the padding is zeros, and the convolution the same. |
-| `psola._trembling` | 8 | The tremolo's own default rate, 44,100 Hz, which is the backend's. |
-| `psola.sing` | 39 | Note edges left as floats: each is taken `int()` before use. |
-| `psola.sing` | 177 | The peak of an empty line taken as 1 rather than 0: nothing divided is nothing. |
+| `psola.sing` | 49 | Note edges left as floats: each is taken `int()` before use. |
+| `psola.sing` | 192 | The peak of an empty line taken as 1 rather than 0: nothing divided is nothing. |
+| `psola.sing` | 170 | A held syllable handed its note edges one past its last: `_glided` reads none after its last note's end. |
 | `perform._meter` | 4 | `rpartition` for `partition`: a meter has one slash, and one with two is refused either way, in the same words. |
 | `perform.accents` | 44 | A note's start counted backwards: it falls on a strong beat when the beat's length divides it, which is as true of the start negated. |
-| `psola._said_for` | 11 | A syllable said in exactly its note's time handed to `_slowed`, which finds it within 5 percent at once and says nothing more. |
+| `psola._said_for` | 12 | A syllable said in exactly its note's time handed to `_slowed`, which finds it within 5 percent at once and says nothing more. |
 | `psola._nucleus` | 22 | A window of at least two samples rather than one: 20 ms is two samples or more at any rate above 75 Hz. |
 | `psola._nucleus` | 31 | The first windows starting a sample later: one sample of 40 ms. |
 | `psola._nucleus` | 47 | The energy multiplied by the window's length rather than divided: every whole window is scaled alike, which a threshold that is a fraction of the peak ignores, and the windows cut short are at the syllable's ends. |
@@ -1751,6 +1773,7 @@ them renumbered.
 | `psola._sung` | 50 | `<=` for `<` between a region's ends, which must also be more than 10 ms apart. |
 | `psola._sung` | 109 | `>=` for `>` where a region reaches the syllable's end: at exactly three times the syllable nothing is padded, and the point it adds lies past the end, where the duration tier has nothing left to stretch. |
 | `psola._vibrato` | 3, 5 | The times taken as given rather than as floats, which they are. |
+| `psola._glided` | 3, 5 | The times taken as given rather than as floats, which they are, as `_vibrato`'s. |
 | `psola._warp` | 3, 5 | The duration tier taken as given rather than as floats, which its points are. |
 | `psola._warp` | 14, 16 | A grid of 50 or 2002 points rather than 2001: the rate is linear between the tier's points, which the grid holds, so the integral is exact either way, and only its inverse is read more coarsely, inside the tier's millisecond ramps. |
 | `psola._warp` | 19 | The tier's points under a second left off the grid: between grid points a 2000th of the syllable apart, the integral moves by a fraction of a millisecond. |

@@ -1146,6 +1146,64 @@ controlled subjects and the release notes, all 75 of their bold
 headlines intact, 23 of them opening with code, verified through the
 record and its DataCite export.
 
+## Completed: held syllables, and songs people know, 2026-11-27
+
+On 2026-11-20 the maintainer found the singing examples' words and
+melodies poor, and espeak's voice bad. The voice is a question of its
+own, for the ear, below; the songs were not, and asked for a syllable
+held over several notes, which every familiar song has and `sing` could
+not sing.
+
+- **A syllable held over several notes.** ABC writes a melisma with an
+  underscore after the syllable for each note more, and abc2midi, which
+  eCantorix reads the score through, already held one so. The psola
+  backend now reads the lyric as ABC does, `held_syllables`, says a held
+  syllable once and sings it as one. Three choices, each measured on the
+  songs below and looked at in spectrograms, none yet heard:
+  1. Said at espeak's own speed. Said slower to last all its notes, as
+     a single long note's syllable is, its consonants grew too, and its
+     last fall in its last note: held from B down to G, "zing" was two
+     thirds "ng" on the G. Said for its first note alone, the "ns" of
+     "once" filled most of its B, which measured 51 cents sharp; at
+     espeak's own speed the vowel carries into the B, 17 cents off.
+  2. A glide of a tenth of a second, half a cosine centred on the next
+     note's start, or over half the shorter note. Every held note of the
+     songs measures within 21 cents of its pitch, and every other within
+     9.
+  3. One vibrato through the syllable; as loud as its first note; the
+     melted voice's formants where its first note puts them.
+- **The songs.** Amazing Grace, the Ode to Joy, Le Temps des cerises,
+  the refrain of Funiculì, funiculà, and Silent Night, from the LilyPond
+  scores in their Wikipedia articles: a slur became a held syllable, a
+  tie a longer note, the excerpts' leading rests went and their last
+  notes fill their bars. All are long out of copyright. Silent Night's
+  score marks the slur of "Si-lent" and not the same figure's in "Ho-ly"
+  and "Vir-gin", which are held too, as they are sung.
+- **What singing them found in eCantorix.** Two defects, fixed in the
+  score the package writes for it: abc2midi reads a bare `Q:` as
+  quarters whatever `L` is, so a score in eighths was sung in half its
+  time; and it drops a rest written after a held syllable, so every
+  syllable after it was sung a note early. One is not fixed: the engine
+  bends a held syllable's later notes from the syllable's average pitch
+  where sox bends each from the last, so they miss, by 213 cents in
+  "zing". It is in the engine, in the fork, `ttm/ecantorix` at
+  `music-2`.
+- **Whisper,** `large-v3-turbo` with the settings of October, on the
+  plain-voice takes, against the same songs sung flat, each held
+  syllable on one note, heard as many words or one more: 21 of 26 in
+  Amazing Grace either way, 8 and 7 of 12 in the Ode, 11 and 10 of 17
+  in Le Temps des cerises, 9 of 10 in Silent Night, and none of the
+  refrain, whose Neapolitan it writes "Chami". The Ode has no held
+  syllable, and its two takes differ only in how they were written to
+  disk, so a word either way is the recognizer's own. eCantorix's takes
+  were heard worse except in Amazing Grace: 4 of 12, 4 of 17, and 24 of
+  26. `small` heard all of them worse, and in no order.
+- **The voice, still open.** The blind comparison of 2026-11-20,
+  espeak-ng against Piper, a neural voice, on four of these songs, waits
+  on the maintainer's ear. Its takes were in a temporary folder macOS
+  emptied on 2026-11-25. Whisper heard espeak-ng as well as Piper or
+  better, sung a syllable at a time.
+
 ## Open after the September 2026 audits
 
 What the audits found and did not fix, and why. Each is recorded where
@@ -1171,6 +1229,13 @@ the behaviour is, too; this is the list in one place.
   In kal and slt it sings in tune, and the psola backend's flite effect
   sings in tune in all three. Not fixed: it is the engine's, in the
   fork, and would need its own measurement of how rms takes a pitch.
+- **eCantorix misses the notes a syllable is held over.** It sings a
+  held syllable as one saying bent from note to note, which its own
+  documentation calls poor, and writes each note's bend from the
+  syllable's average pitch, where sox reads each from where the last
+  left it: the second note of "zing", 213 cents sharp. The syllables
+  land on their notes. Not fixed: it is the engine's, in the fork, and
+  needs a new pin.
 - **The two backends are compared by pitch, length and time, not by
   ear.** `tools/compare_singing.py` measures what can be measured. On
   2026-09-30 eCantorix sang every note within five cents on macOS and ten

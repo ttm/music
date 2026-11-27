@@ -250,6 +250,230 @@ def test_the_backend_says_what_it_lacks_before_anything_else(monkeypatch):
 
 
 # --------------------------------------------------------------------------
+# A syllable held over several notes
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("text, held", [
+    ("A-ma-zing_ grace",
+     [("A", 1), ("ma", 1), ("zing", 2), ("grace", 1)]),
+    # In the middle of a word, before the hyphen or after it.
+    ("Si-_lent night", [("Si", 2), ("lent", 1), ("night", 1)]),
+    ("Si_-lent night", [("Si", 2), ("lent", 1), ("night", 1)]),
+    # On its own, and one more note for each.
+    ("zing _ grace", [("zing", 2), ("grace", 1)]),
+    ("zing__ grace", [("zing", 3), ("grace", 1)]),
+    ("zing __ grace", [("zing", 3), ("grace", 1)]),
+    ("a_b", [("a", 2), ("b", 1)]),
+    # A rest after a held syllable, and a held rest.
+    ("peace,_ , Sleep", [("peace,", 2), (",", 1), ("Sleep", 1)]),
+    (", _ la", [(",", 2), ("la", 1)]),
+    ("Mar-ry had", [("Mar", 1), ("ry", 1), ("had", 1)]),
+    ("  hey   ma-  -bro ", [("hey", 1), ("ma", 1), ("bro", 1)]),
+    ("", []),
+])
+def test_an_underscore_holds_the_syllable_before_it_a_note_more(text, held):
+    """As ABC's w: line writes a melisma."""
+    assert psola.held_syllables(text) == held
+
+
+def test_a_lyric_s_syllables_leave_its_underscores_out():
+    assert psola.syllables("A-ma-zing_ grace, Si-_lent __") == [
+        "A", "ma", "zing", "grace,", "Si", "lent"]
+
+
+@pytest.mark.parametrize("text", ["_la", " _ la", "-_la", "_", "- _"])
+def test_an_underscore_with_no_syllable_before_it_is_refused(text):
+    with pytest.raises(ValueError, match=_exactly(
+            "an underscore holds the syllable before it over another note, "
+            f"and {text!r} has one before any syllable; a rest is a "
+            "syllable of punctuation, such as ','")):
+        psola.held_syllables(text)
+
+
+def test_a_held_syllable_is_said_once_and_sung_for_all_its_notes(stand_ins):
+    line = psola.sing("la_ ti", notes=(0, 4, 7), durs=(1, 1, 2),
+                      reference=60, transpose=0)
+    assert [call[1] for call in stand_ins["speak"]] == ["la", "ti"]
+    # Each saying is named for the note it starts on.
+    assert [call[3] for call in stand_ins["speak"]] == ["0.wav", "2.wav"]
+    # At its first note's pitch, for its two quarters: the vibrato it is
+    # handed takes it to the second.
+    (la, la_hz, la_seconds, _), (ti, ti_hz, ti_seconds, _) = \
+        stand_ins["sung"]
+    assert (la, ti) == ("la", "ti")
+    assert la_hz == pytest.approx(440 * 2 ** ((60 - 69) / 12))
+    assert ti_hz == pytest.approx(440 * 2 ** ((67 - 69) / 12))
+    assert la_seconds == pytest.approx(1.0) and ti_seconds == \
+        pytest.approx(1.0)
+    assert len(line) == 2 * psola.RATE
+    # One syllable over the first two notes, faded at its own ends alone.
+    assert line[22050] == line[22049] == line[22051] != 0
+
+
+def test_a_held_syllable_glides_from_note_to_note_under_one_vibrato(
+        stand_ins):
+    """Its notes' times are counted from its own start, a quarter into
+    the line."""
+    psola.sing("do la_ _ ti", notes=(7, 0, 4, 2, 7), durs=(1, 1, 1, 2, 1),
+               reference=60, transpose=0)
+    before, held, after = stand_ins["vibratos"]
+    times = np.linspace(0, 2, 401)
+    np.testing.assert_allclose(held(times), psola._vibrato(times)
+                               + psola._glided(times, [0, 4, 2],
+                                               [0.0, 0.5, 1.0, 2.0]))
+    for single in (before, after):
+        np.testing.assert_array_equal(single(times), psola._vibrato(times))
+
+
+def test_a_held_syllable_is_as_loud_as_its_first_note(stand_ins):
+    """It starts on its first note's accent and keeps it, though its
+    second note falls on the bar."""
+    line = psola.sing("la ti_ do", notes=(0, 0, 0, 0), durs=(2, 1, 1, 2),
+                      M="3/4", reference=60, transpose=0)
+    middles = [line[q * 22050 + 500:q * 22050 + 1000].mean()
+               for q in (0, 2, 3, 4)]
+    np.testing.assert_allclose(middles, [FIRST, OTHER, OTHER, OTHER],
+                               rtol=1e-12)
+
+
+def test_a_held_rest_is_a_longer_rest(stand_ins):
+    line = psola.sing("la , _ la", notes=(0, 0, 0, 0), durs=(1, 1, 1, 1),
+                      reference=60, transpose=0)
+    assert [call[1] for call in stand_ins["speak"]] == ["la", "la"]
+    assert not line[22050:66150].any()
+    assert line[:22050].any() and line[66150:].any()
+
+
+def test_a_held_syllable_is_said_at_the_speaker_s_own_speed(stand_ins):
+    """Said slower, its consonants grew with it, and the last of them,
+    which fall in its last note, filled most of it; its vowel is held
+    through the notes instead."""
+    stand_ins["said in"] = {None: 0.25, 88: 0.45, 80: 0.4}
+    psola.sing("lamb_", notes=(0, 7), durs=(1, 1))
+    assert [call[4] for call in stand_ins["speak"]] == [None]
+    (said,) = stand_ins["nuclei"]
+    assert said.seconds == 0.25
+    (sound, _, seconds, region), = stand_ins["sung"]
+    assert sound is said and seconds == pytest.approx(1.0)
+    assert region == (0.1, 0.2)
+
+
+def test_a_held_syllable_in_the_melted_voice_is_shifted_by_its_first_note(
+        stand_ins, monkeypatch):
+    """MIDI 45, 110 Hz, is below the melted voice's floor, so the syllable
+    is resampled by 1.25 * 110 / 216, its second note, an octave up, with
+    it: held at its own pitch over that, it comes out an octave up."""
+    resampled = []
+    monkeypatch.setattr(psola, "_resampled", lambda samples, shift: (
+        resampled.append(shift) or samples))
+    monkeypatch.setattr(psola, "_trembling", lambda samples: samples)
+    monkeypatch.setattr(psola, "_reverberated", lambda line: np.array(
+        [line, line]))
+    psola.sing("la_", notes=(-3, 9), durs=(1, 1), effect="melt")
+    shift = 1.25 * 110 / 216
+    assert resampled == pytest.approx([shift])
+    (_, frequency, seconds, _), = stand_ins["sung"]
+    assert frequency == pytest.approx(110 / shift)
+    assert seconds == pytest.approx(shift)
+    (contour,) = stand_ins["vibratos"]
+    times = np.linspace(0, seconds, 301)
+    np.testing.assert_allclose(contour(times), psola._vibrato(times / shift)
+                               + psola._glided(times / shift, [0, 12],
+                                               [0.0, 0.5, 1.0]), atol=1e-12)
+
+
+@pytest.mark.parametrize("text, notes, durs, message", [
+    ("la_ la", (0, 0), (1, 1),
+     "got 2 syllables held over 3 notes, 2 notes and 2 durations; there "
+     "must be one syllable and one duration for each note, or an "
+     "underscore holding the syllable before it"),
+    ("la_ la", (0, 0, 0), (1, 1),
+     "got 2 syllables held over 3 notes, 3 notes and 2 durations; there "
+     "must be one syllable and one duration for each note, or an "
+     "underscore holding the syllable before it"),
+])
+def test_every_note_needs_a_syllable_or_an_underscore(stand_ins, text, notes,
+                                                     durs, message):
+    with pytest.raises(ValueError, match=_exactly(message)):
+        psola.sing(text, notes, durs)
+
+
+def test_a_lyric_that_holds_nothing_is_refused_before_a_singer_is_sought(
+        monkeypatch):
+    """Both backends refuse it, whether or not either is installed."""
+    def sought():
+        raise AssertionError("looked for a singer")
+
+    monkeypatch.setattr(psola, "sing", lambda *a, **k: sought())
+    monkeypatch.setattr(perform, "engine_dir", sought)
+    for backend in perform.BACKENDS:
+        with pytest.raises(ValueError, match="has one before any syllable"):
+            perform.sing(text="_ la", notes=(0, 0), durs=(1, 1),
+                         backend=backend)
+
+
+@pytest.mark.parametrize("times, pitch", [
+    # Each note at its pitch, from a tenth of a second either side of
+    # the moment the next begins.
+    ([0.0, 0.5, 0.95, 1.05, 1.25, 1.45, 1.55, 2.0, 3.0],
+     [0, 0, 0, 4, 4, 4, -3, -3, -3]),
+])
+def test_each_held_note_is_held_at_its_pitch_between_the_glides(times,
+                                                               pitch):
+    np.testing.assert_allclose(
+        psola._glided(times, [0, 4, -3], [0.0, 1.0, 1.5, 3.0]), pitch,
+        atol=1e-12)
+
+
+def test_the_glide_is_half_a_cosine_centred_on_the_next_note():
+    moved = np.array([0, 0.25, 0.5, 0.75, 1])
+    np.testing.assert_allclose(
+        psola._glided(0.95 + 0.1 * moved, [0, 2], [0.0, 1.0, 2.0]),
+        2 * (1 - np.cos(np.pi * moved)) / 2, atol=1e-12)
+    assert psola.GLIDE == 0.1
+
+
+def _half_cosine(moved):
+    """How far along a glide is when `moved` of its time has passed."""
+    return (1 - np.cos(np.pi * np.asarray(moved))) / 2
+
+
+def test_a_glide_into_a_short_note_takes_half_of_it():
+    """A note of 0.12 s after one of half a second: the glide into it takes
+    0.06 s, a quarter of it and three quarters along at 0.015 s either
+    side of its start, and it is held at its pitch for the other half."""
+    np.testing.assert_allclose(
+        psola._glided([0.469, 0.47, 0.485, 0.5, 0.515, 0.53, 0.531], [0, 2],
+                      [0.0, 0.5, 0.62]),
+        2 * _half_cosine([0, 0, 0.25, 0.5, 0.75, 1, 1]), atol=1e-12)
+
+
+def test_a_glide_out_of_a_short_note_takes_half_of_it():
+    """The same from a note of 0.12 s into one of half a second, however
+    long a glide is asked for."""
+    np.testing.assert_allclose(
+        psola._glided([0.089, 0.09, 0.105, 0.12, 0.135, 0.15, 0.151], [0, 2],
+                      [0.0, 0.12, 0.62], glide=1.0),
+        2 * _half_cosine([0, 0, 0.25, 0.5, 0.75, 1, 1]), atol=1e-12)
+
+
+def test_notes_that_meet_with_no_time_between_them_step():
+    """A note with no samples of its own, as a duration rounds to none."""
+    np.testing.assert_array_equal(
+        psola._glided([0.99, 1.0, 1.01], [0, 5, 7], [0.0, 1.0, 1.0, 2.0]),
+        [0, 7, 7])
+
+
+def test_a_syllable_on_one_note_is_sung_with_the_vibrato_alone():
+    times = np.linspace(0, 2, 401)
+    np.testing.assert_array_equal(psola._contour([3], [0.0, 2.0])(times),
+                                  psola._vibrato(times))
+    np.testing.assert_array_equal(
+        psola._contour([3], [0.0, 2.0], 1.25)(times),
+        psola._vibrato(times / 1.25))
+
+
+# --------------------------------------------------------------------------
 # Through sing()
 # --------------------------------------------------------------------------
 

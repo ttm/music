@@ -73,7 +73,7 @@ def test_write_abc_emits_a_well_formed_header(cache):
 
     written = (cache / "achant.abc").read_text()
     assert written.startswith("X:1\n")
-    for field in ("M:3/4", "L:1/8", "Q:90", "V:1", "K:G"):
+    for field in ("M:3/4", "L:1/8", "Q:1/8=90", "V:1", "K:G"):
         assert field in written
 
 
@@ -82,6 +82,53 @@ def test_write_abc_carries_the_lyric_line(cache):
     written = (cache / "achant.abc").read_text()
     assert written.rstrip().endswith("w: hey ma bro")
     assert "=C=E=G" in written
+
+
+def test_write_abc_writes_the_lyric_for_abc2midi_to_align(cache):
+    perform.write_abc("A-ma-zing_ , grace", (2, 7, 11, 7, 0, 11),
+                      (1, 1, 1, 1, 1, 1))
+    written = (cache / "achant.abc").read_text()
+    assert written.endswith("\nw: A-ma-zing_ ~, grace")
+
+
+@pytest.mark.parametrize("text, written", [
+    # abc2midi dropped a rest after a held syllable: "grace" was sung on
+    # the rest's note, and every syllable after it a note early.
+    ("A-ma-zing_ , grace", "A-ma-zing_ ~, grace"),
+    ("peace,_ , Sleep", "peace,_ ~, Sleep"),
+    ("la-, la", "la-~, la"),
+    ("la — la, !? la", "la ~— la, ~!? la"),
+    ("la ,_ la", "la ~,_ la"),
+    # A hyphen after an underscore is an empty syllable to abc2midi, a
+    # note more; before it, the same hold as the psola backend reads.
+    ("Si_-lent night", "Si-_lent night"),
+    ("zing__-a", "zing-__a"),
+    # Syllables with letters, and ABC's own marks, are left as they are.
+    ("Jac-ques, dor-mez vous?", "Jac-ques, dor-mez vous?"),
+    ("'ncop-pa jam-me jà", "'ncop-pa jam-me jà"),
+    ("la * la | la~la \\- la", "la * la | la~la \\- la"),
+    ("", ""),
+])
+def test_the_lyric_is_written_as_abc2midi_aligns_what_psola_sings(text,
+                                                                  written):
+    assert perform.abc_lyric(text) == written
+
+
+@pytest.mark.parametrize("L, Q, written", [
+    ("1/4", 120, "1/4=120"), ("1/8", 160, "1/8=160"),
+    ("1/8", 160.0, "1/8=160"), ("1/4", 112.5, "1/4=112.5"),
+    ("1/8", "3/8=54", "3/8=54"), ("1/4", "1/4=120", "1/4=120"),
+])
+def test_a_tempo_is_written_with_its_beat(L, Q, written):
+    """abc2midi reads a bare Q:160 as 160 quarters a minute whatever L is,
+    where ABC and the psola backend read 160 units of L: eCantorix sang a
+    score in eighths twice as fast."""
+    assert perform._abc_tempo(L, Q) == written
+
+
+def test_write_abc_writes_the_tempo_with_its_beat(cache):
+    perform.write_abc("la", (0,), (1,), L="1/8", Q=160)
+    assert "\nL:1/8\nQ:1/8=160\n" in (cache / "achant.abc").read_text()
 
 
 # --------------------------------------------------------------------------

@@ -347,16 +347,19 @@ to change is a copy, ``music.WAVEFORM_SINE * 0.5``, or a new one from
 Singing
 -------
 
-:func:`sing` sings a lyric to a melody, one syllable a note, with either of
-two backends that sing the same score at the same pitches for the same
-lengths, so that the two can be compared.
+:func:`sing` sings a lyric to a melody, a syllable a note or, with an
+underscore after it for each note more, held over several, as ABC writes
+a melisma, with either of two backends that sing the same score at the
+same pitches for the same lengths, so that the two can be compared.
 
 The default, ``backend="psola"``, is the package's own singer. espeak-ng
 says each syllable, and Praat's pitch-synchronous overlap-add, through
 praat-parselmouth, holds it at its note's pitch and makes it the note's
 length. A syllable said in less time than its note is said again, slower,
 down to 80 words a minute, and only the middle of its vowel is lengthened,
-so that its consonants keep the length they were said with. A long note is
+so that its consonants keep the length they were said with; a held
+syllable's vowel is held through all its notes, gliding from each to the
+next. A long note is
 sung with a vibrato, 0.35 semitones each way at 5.5 Hz, setting in a
 quarter of a second into it, and the notes on the meter's strong beats are
 sung up to 2.3 dB louder, as abc2midi accents them for eCantorix. It sings

@@ -256,16 +256,20 @@ isochronic tones, and then pink noise modulated at the same rate.
 A line, sung
 ------------
 
-One syllable a note: espeak-ng says each syllable, and Praat's
-pitch-synchronous overlap-add holds it at its note's pitch and length,
-with a vibrato on the long note. It needs espeak-ng and ``pip install
-'music[singing]'``.
+The first line of Amazing Grace. espeak-ng says each syllable, and
+Praat's pitch-synchronous overlap-add holds it at its note's pitch and
+length, with a vibrato on the long notes; "zing", held from B down to G,
+and "a", held the same way, glide from one note to the next. It needs
+espeak-ng and ``pip install 'music[singing]'``.
 
 .. sound:: singing
    :needs: singing
 
    import music
 
-   sound = music.sing(text="Twin-kle, twin-kle, lit-tle star",
-                      notes=(0, 0, 7, 7, 9, 9, 7),
-                      durs=(1, 1, 1, 1, 1, 1, 2))
+   sound = music.sing(
+       text="A-ma-zing_ grace! How sweet the sound, that saved a_ wretch "
+            "like me!",
+       notes=(2, 7, 11, 7, 11, 9, 7, 4, 2, 2, 7, 11, 7, 11, 9, 14),
+       durs=(1, 2, 0.5, 0.5, 2, 1, 2, 1, 2, 1, 2, 0.5, 0.5, 2, 1, 3),
+       M="3/4", Q=80)

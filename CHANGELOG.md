@@ -1,3 +1,77 @@
+## [Unreleased]
+
+### Added
+
+- **A syllable can be held over several notes,** as ABC writes a
+  melisma: an underscore after it for each note more, "A-ma-zing_ grace",
+  and in the middle of a word "Si-_lent", or "Si_-lent". The psola
+  backend says it once, at espeak's own speed, and holds its vowel
+  through its notes, gliding from each to the next over a tenth of a
+  second, or half the shorter of the two where that is less, under one
+  vibrato, with its last consonants at the end of its last note; it is
+  sung as loud as its first. Said slower, as a syllable is for a long
+  note, its consonants grew with it and filled its last note: the "ns"
+  of "once", held from D down to B, filled most of the B, sung 51 cents
+  sharp. Measured over the four songs below and Silent Night, every
+  note the psola backend holds a syllable over is within 21 cents of
+  its pitch.
+  `held_syllables` gives each syllable of a lyric with the number of
+  notes it is sung over, and `sing` refuses an underscore with no
+  syllable before it to hold, with either backend, before it looks for
+  either. eCantorix sings a held syllable as one saying bent from note
+  to note, which its own documentation calls poor quality, and bends
+  each note after the first from where the last bend left the pitch:
+  the second note of "zing" comes out 213 cents sharp. That is the
+  engine's, and is not fixed here.
+
+### Changed
+
+- **The singing examples sing songs people know, in four languages,**
+  where they sang nursery rhymes. `singing_demo.py` sings the first line
+  of Amazing Grace; `singing_backends.py` its first verse, the first
+  eight bars of Beethoven's Ode to Joy, to Schiller's words, the first
+  three lines of Le Temps des cerises and the refrain of Funiculì,
+  funiculà, in Neapolitan, in a woman's voice; and `singing_effects.py`
+  the first two lines of Silent Night. The README, the tutorial, the
+  Listen page and its notebook, and `sing`'s own examples sing them too.
+  All are long out of copyright, and the melodies are those of the
+  scores in their Wikipedia articles, a syllable held where a slur holds
+  it.
+
+### Fixed
+
+- **eCantorix sings a score written in eighths at its tempo.** abc2midi
+  reads a bare `Q:160` as 160 quarter notes a minute, whatever `L` is,
+  where ABC and the psola backend read 160 units of `L`: with
+  `L="1/8"`, eCantorix sang in half the time. The score it sings now
+  gives the tempo with its beat, `Q:1/8=160`.
+- **eCantorix sings each syllable on the note the psola backend does.**
+  abc2midi drops what a syllable begins with up to its first letter
+  after a hyphen, and after a held syllable unless a space came before
+  that one, so a rest written as a comma after a held syllable was
+  dropped, and eCantorix sang the next word on the rest's note and every
+  syllable after it a note early. A tilde, which ABC reads as a space
+  within a syllable, now goes before each rest in the score eCantorix
+  sings, as `abc_lyric` writes it. And a hyphen right after an
+  underscore is moved before it, "Si-_lent": abc2midi read "Si_-lent" as
+  "Si" held and then an empty syllable, which eCantorix held "Si" over
+  too, a note more than the psola backend.
+
+### Tests
+
+- **Held syllables, read, said and sung:** with espeak and Praat stood
+  in for, which notes each syllable is sung over, at what speed it is
+  said, the glide and the vibrato it is handed, and how loud it is; and,
+  in the singing job, a score with held syllables and a rest after one,
+  every syllable of which both backends sing on its note, and every held
+  note of which the psola backend sings in tune, and a score in eighths
+  that both sing at its tempo.
+### Maintenance
+
+- **`tools/score_singing_asr.py` hears a held syllable's word:** it
+  scored the words of a lyric with the underscores left in them, so
+  "Amazing_" was never heard.
+
 ## [2.1.0] - 2026-11-20
 
 ### Note for anyone upgrading

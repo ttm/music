@@ -497,6 +497,18 @@ either documented in the code or tracked in the issue list.
   check pitch, duration, long-note sustain, that a note shorter than its
   syllable is sung as before, and that the experiment's `vibrato`, found
   by a search of its own, is the package's singer sample for sample.
+  How a syllable held over several notes is sung -- said at espeak's own
+  speed, its vowel held through its notes, gliding a tenth of a second
+  from each to the next -- was chosen from measurements and spectrograms,
+  on 2026-11-27, and no one has listened to it yet.
+- **eCantorix misses the notes a syllable is held over.** It sings a
+  held syllable as one saying bent from note to note, which its own
+  documentation calls poor quality, and it writes each note's bend from
+  the syllable's average pitch where sox reads each from where the last
+  left it, so every note after the first is off by the first's distance
+  from that average: the second note of "zing", in Amazing Grace, 213
+  cents sharp. The syllables land on their notes; the fix is the
+  engine's, in the fork, and is not made.
 - **With espeak 1.48, PSOLA sings German "Ent" period-doubled.** In "Al-le
   mei-ne Ent-chen", Praat's pitch tracker finds that note at 98 Hz as well
   as at its 196 Hz, in every timing the experiment sings, the current one

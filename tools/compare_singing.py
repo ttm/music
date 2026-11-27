@@ -56,6 +56,18 @@ SCORES = {
                       durs=(0.5, 0.5, 0.25, 0.25, 1, 0.25, 0.5)),
     "german": dict(text="Al-le mei-ne Ent-chen", notes=(0, 2, 4, 5, 7, 7),
                    durs=(1, 1, 1, 1, 2, 2), lang="de"),
+    # Syllables held over the next note, as underscores hold them, and a
+    # rest after one, which abc2midi dropped: every syllable after it was
+    # sung a note early.
+    "held": dict(text="A-ma-zing_ grace,_ , how sweet the sound",
+                 notes=(2, 7, 11, 7, 11, 9, 0, 9, 7, 4, 2),
+                 durs=(1, 2, 0.5, 0.5, 1.5, 0.5, 1, 1, 2, 1, 3), M="3/4",
+                 Q=80),
+    # Written in eighths, which abc2midi took for quarters at the same
+    # tempo, and sang in half the time.
+    "eighths": dict(text="la la la la la la", notes=(0, 2, 4, 5, 7, 9),
+                    durs=(1, 1, 1, 2, 1, 3), M="6/8", L="1/8", Q=240,
+                    transpose=0),
 }
 
 RATE = 44100

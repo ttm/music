@@ -16,7 +16,7 @@ import numpy as np
 import soundfile as sf
 from music.core import normalize_mono, normalize_stereo
 from .._rate import get_sample_rate
-from .psola import syllables
+from .psola import held_syllables, syllables
 from .paths import (ENGINE_MARKER, cache_dir, engine_dir, is_engine,
                     require_system_dependencies)
 
@@ -59,7 +59,12 @@ def sing(text="Mar-ry had a litt-le lamb",
     ----------
     text : str
         The lyric, one syllable per note: syllables within a word joined
-        by hyphens, words separated by spaces. A syllable espeak says
+        by hyphens, words separated by spaces. An underscore holds the
+        syllable before it over one more note, as ABC writes a melisma:
+        ``"A-ma-zing_ grace"`` sings "zing" over two notes, gliding from
+        the first to the second, and ``"Si-_lent"`` (or ``"Si_-lent"``)
+        holds "Si". A syllable of punctuation alone, such as ``","``, is
+        a rest. A syllable espeak says
         without a vowel is sung with a schwa after it, as a singer sings
         the e that spoken French leaves silent: alone, the "ques" of
         "Jac-ques" is a bare /k/, and its note had nothing to sing.
@@ -72,7 +77,11 @@ def sing(text="Mar-ry had a litt-le lamb",
     M, L, Q, K : str or int
         The ABC meter, unit note length, tempo and key. A number for ``Q``
         is units of ``L`` a minute, as ABC reads a bare ``Q:``, and
-        ``"1/4=120"`` is 120 quarters a minute whatever ``L`` is. Every
+        ``"1/4=120"`` is 120 quarters a minute whatever ``L`` is.
+        abc2midi reads a bare ``Q:`` as quarters a minute whatever ``L``
+        is, so eCantorix sang a score in eighths, ``L="1/8"``, twice as
+        fast as the psola backend; its score now gives the tempo with its
+        beat, ``Q:1/8=160``. Every
         note is written with its accidental, so the key changes none of
         them; E and B were written bare, and a key with flats sang them a
         semitone low. abc2midi accents the beats, and eCantorix sings the
@@ -137,8 +146,9 @@ def sing(text="Mar-ry had a litt-le lamb",
         not a voice name, or not one of flite's voices for its effect,
         ``transpose`` is not a finite number, ``L`` or ``Q`` is not a
         length or tempo ABC can read, there is not exactly one duration
-        per note, a duration is zero, or a note falls outside MIDI 12 to
-        96. These are checked first, so a wrong one is reported
+        per note, a duration is zero, a note falls outside MIDI 12 to
+        96, or an underscore in ``text`` comes before any syllable it
+        could hold. These are checked first, so a wrong one is reported
         whether or not the engine is installed. The voice and the
         transposition are written into a configuration the engine runs as
         Perl, so anything else there would be run as code.
@@ -164,14 +174,17 @@ def sing(text="Mar-ry had a litt-le lamb",
     Skipped when the examples run, since singing needs espeak-ng and
     praat-parselmouth:
 
-    >>> twinkle = sing(text="Twin-kle, twin-kle, lit-tle star",
-    ...                notes=(0, 0, 7, 7, 9, 9, 7),
-    ...                durs=(1, 1, 1, 1, 1, 1, 2))  # doctest: +SKIP
-    >>> write_wav_mono(twinkle, "twinkle.wav")  # doctest: +SKIP
-    >>> frere = sing(text="Frè-re Jac-ques, dor-mez vous?",
-    ...              notes=(0, 2, 4, 0, 4, 5, 7), durs=(1, 1, 1, 1, 1, 1, 2),
-    ...              lang="fr", effect="tremolo")  # doctest: +SKIP
-    >>> frere.shape[0]  # doctest: +SKIP
+    >>> grace = sing(text="A-ma-zing_ grace! How sweet the sound",
+    ...              notes=(2, 7, 11, 7, 11, 9, 7, 4, 2),
+    ...              durs=(1, 2, 0.5, 0.5, 2, 1, 2, 1, 3),
+    ...              M="3/4", Q=80)  # doctest: +SKIP
+    >>> write_wav_mono(grace, "grace.wav")  # doctest: +SKIP
+    >>> cerises = sing(text="Quand nous chan-te-rons le temps des ce-ri-ses,",
+    ...                notes=(0, 5, 5, 5, 5, 5, 7, 7, 7, 7, 7),
+    ...                durs=(1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2), M="6/8",
+    ...                L="1/8", Q=160, lang="fr",
+    ...                effect="tremolo")  # doctest: +SKIP
+    >>> cerises.shape[0]  # doctest: +SKIP
     2
     """
     if backend not in BACKENDS:
@@ -198,6 +211,7 @@ def sing(text="Mar-ry had a litt-le lamb",
     # eCantorix branch wrote the score only after it had found the engine,
     # so a wrong melody without one was reported as the engine missing.
     translate_to_abc(notes, durs, reference)
+    held_syllables(text)
     if backend == 'psola':
         from . import psola
         return _at_the_default_rate(psola.sing(
@@ -399,20 +413,80 @@ def write_abc(text, notes, durs, M='4/4', L='1/4', Q=120, K='C', reference=60):
     """Write the melody and its lyric as ABC notation in the cache.
 
     The engine reads ``achant.abc`` from the singing cache; the
-    parameters are those of :func:`sing`.
+    parameters are those of :func:`sing`. The lyric is written as
+    :func:`abc_lyric` writes it, for abc2midi to put each syllable on the
+    note the psola backend sings it on, and a tempo given as a number
+    with its beat, ``L``, which abc2midi would otherwise take for a
+    quarter note.
     """
     text_ = 'X:1\n'
     text_ += 'T:Some chanting for music python package\n'
     text_ += 'M:{}\n'.format(M)
     text_ += 'L:{}\n'.format(L)
-    text_ += 'Q:{}\n'.format(Q)
+    text_ += 'Q:{}\n'.format(_abc_tempo(L, Q))
     text_ += 'V:1\n'
     text_ += 'K:{}\n'.format(K)
     notes = translate_to_abc(notes, durs, reference)
-    text_ += notes + "\nw: " + text
+    text_ += notes + "\nw: " + abc_lyric(text)
     fname = cache_dir() / "achant.abc"
     with open(fname, 'w') as f:
         f.write(text_)
+
+
+def _abc_tempo(L, Q):
+    """``Q`` as the score's ``Q:`` field: a number with its beat, ``L``.
+
+    ABC reads a bare ``Q:120`` as 120 units of ``L`` a minute, and so does
+    :func:`unit_seconds`; abc2midi reads it as 120 quarters, whatever
+    ``L`` is. ``Q:1/8=120`` means the same to both. A tempo written with
+    its beat already is written as it is.
+    """
+    if isinstance(Q, Real) and not isinstance(Q, bool):
+        tempo = float(Q)
+        return f'{L}={int(tempo) if tempo.is_integer() else tempo}'
+    return Q
+
+
+#: A rest, a syllable of punctuation alone, as the psola backend reads it:
+#: no letter, digit or apostrophe, and none of the marks ABC reads in a
+#: lyric rather than writes, between the start or end of the lyric, spaces,
+#: hyphens and underscores.
+_REST = re.compile(r"(?<![^\s_-])[^\w'\s~*|\\-]+(?![^\s_-])")
+
+
+def abc_lyric(text):
+    """`text` as ABC's ``w:`` line, for abc2midi to align as it is sung.
+
+    abc2midi drops what a syllable begins with up to its first letter
+    after a hyphen, and after a held syllable unless a space came before
+    that one, so a rest after a held syllable, such as the comma in
+    ``"A-ma-zing_ , grace"``, was dropped whole, and every syllable after it
+    sung a note early. A tilde, which ABC reads as a space within a
+    syllable, now goes before each rest. And ABC reads a hyphen right
+    after an underscore as a syllable of its own, with nothing in it,
+    which eCantorix holds the syllable before over too: ``"Si_-lent"`` held
+    "Si" over two notes more, not one. The hyphen is moved before the
+    underscores, ``"Si-_lent"``, which ABC reads as the psola backend reads
+    either.
+
+    Parameters
+    ----------
+    text : str
+        The lyric, as :func:`sing` takes it.
+
+    Returns
+    -------
+    str
+        The lyric, with each rest after a tilde and each hyphen before the
+        underscores it followed.
+
+    Examples
+    --------
+    >>> abc_lyric("A-ma-zing_ , grace, Si_-lent night")
+    'A-ma-zing_ ~, grace, Si-_lent night'
+    """
+    text = re.sub(r'(_+)-', r'-\1', text)
+    return _REST.sub(lambda rest: '~' + rest.group(), text)
 
 
 def translate_to_abc(notes, durs, reference):

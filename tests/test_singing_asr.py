@@ -15,6 +15,8 @@ from tools.compare_singing_timing import SCORES, WORD_LINES, WORDS
     ("laa laa laa laa laa", "La la la la la"),
     ("Al-le mei-ne Ent-chen", "Alle meine Entchen"),
     ("hey ma bro, why fly while dive?", "hey ma bro, why fly while dive?"),
+    # A held syllable's underscores are no part of its word.
+    ("A-ma-zing_ grace! Si-_lent night _ ,", "Amazing grace! Silent night ,"),
 ])
 def test_a_lyric_is_scored_as_a_listener_would_write_it(text, said):
     assert asr.lyric(text) == said

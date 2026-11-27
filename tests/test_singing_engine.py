@@ -87,6 +87,45 @@ def test_every_note_is_in_tune_and_the_line_as_long_as_its_score(
 
 
 @pytest.mark.parametrize("backend", BACKENDS)
+def test_each_syllable_lands_on_its_note_after_held_ones_and_a_rest(
+        backend, sung):
+    """A rest after a held syllable, which abc2midi dropped: eCantorix sang
+    "how" on the rest's note, and every syllable after it a note early.
+    These are the notes each syllable starts on; eCantorix bends the
+    notes a syllable is held over from where its last bend left the
+    pitch, and misses them, as the next test does not ask of it."""
+    score = SCORES["held"]
+    pitches = note_pitches(sung(backend, "held"), expected_seconds(score))
+    expected = expected_pitches(score)
+    for index in (0, 1, 2, 4, 7, 8, 9, 10):
+        assert abs(cents(pitches[index], expected[index])) < 35, index
+
+
+@pytest.mark.parametrize("backend", [PSOLA])
+def test_psola_sings_each_note_a_syllable_is_held_over(backend, sung):
+    """The vowel held from note to note, and a rest silent."""
+    score = SCORES["held"]
+    pitches = note_pitches(sung(backend, "held"), expected_seconds(score))
+    expected = expected_pitches(score)
+    for index in (3, 5):
+        assert abs(cents(pitches[index], expected[index])) < 35, index
+    assert pitches[6] is None
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_a_score_in_eighths_is_sung_at_its_tempo(backend, sung):
+    """abc2midi read a bare Q:240 as quarters a minute, not the eighths
+    the score is written in, and eCantorix sang it in half its time."""
+    score = SCORES["eighths"]
+    sound = sung(backend, "eighths")
+    seconds = expected_seconds(score)
+    assert abs(len(sound) / 44100 - sum(seconds)) < 0.01
+    pitches = note_pitches(sound, seconds)
+    assert all(p is not None and abs(cents(p, e)) < 35
+               for p, e in zip(pitches, expected_pitches(score)))
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
 def test_a_long_note_is_sung_to_its_end(backend):
     """Praat's overlap-add stops at three times the length of the sound it
     is given, so the psola backend sang a four-second "laa" for one

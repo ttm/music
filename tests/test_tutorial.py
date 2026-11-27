@@ -77,8 +77,8 @@ def test_every_tutorial_block_runs(tmp_path, monkeypatch):
         "the closing example did not write its file"
     )
     if SINGS:
-        assert (tmp_path / "twinkle.wav").exists()
-        assert (tmp_path / "frere.wav").exists()
+        assert (tmp_path / "grace.wav").exists()
+        assert (tmp_path / "cerises.wav").exists()
 
 
 def test_the_doctest_blocks_produce_the_output_they_claim():

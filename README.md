@@ -86,8 +86,8 @@ with an example, and each the article describes with its equation.
   can be written as an SSTIM description and rendered back from one, and a
   description another tool wrote is rendered from SSTIM's own terms, given
   only what they cannot say.
-* **Singing.** `sing` sings a lyric to a melody, one syllable a note, in
-  any language espeak speaks. The package's own singer has espeak-ng say
+* **Singing.** `sing` sings a lyric to a melody, a syllable a note or
+  held over several, in any language espeak speaks. The package's own singer has espeak-ng say
   each syllable and Praat's PSOLA hold it at its note's pitch: a syllable
   shorter than its note is said again more slowly, only the middle of its
   vowel is lengthened so the consonants keep the length they were said
@@ -372,26 +372,30 @@ given, and what can be rendered from a graph before anything is.
 
 ### Singing
 
-A lyric is sung one syllable a note: syllables joined by hyphens, words
-parted by spaces, each note a pitch in semitones above middle C and a
-duration in quarter notes, at 120 a minute unless `L` and `Q` say otherwise,
-as ABC notation writes them:
+A lyric is sung a syllable a note: syllables joined by hyphens, words
+parted by spaces, and an underscore after a syllable for each note more it
+is held over; each note a pitch in semitones above middle C and a duration
+in quarter notes, at 120 a minute unless `L` and `Q` say otherwise, as ABC
+notation writes them:
 
 ```python
-twinkle = music.sing(text="Twin-kle, twin-kle, lit-tle star",
-                     notes=(0, 0, 7, 7, 9, 9, 7), durs=(1, 1, 1, 1, 1, 1, 2))
-music.write_wav_mono(twinkle, "twinkle.wav")
+grace = music.sing(text="A-ma-zing_ grace! How sweet the sound",
+                   notes=(2, 7, 11, 7, 11, 9, 7, 4, 2),
+                   durs=(1, 2, 0.5, 0.5, 2, 1, 2, 1, 3), M="3/4", Q=80)
+music.write_wav_mono(grace, "grace.wav")
 
-# in French, trembling in a room: stereo, ringing a second past the line
-frere = music.sing(text="Frè-re Jac-ques, dor-mez vous?",
-                   notes=(0, 2, 4, 0, 4, 5, 7), durs=(1, 1, 1, 1, 1, 1, 2),
-                   lang="fr", effect="tremolo")
-music.write_wav_stereo(frere, "frere.wav")
+# in French, in eighths, trembling in a room: stereo, ringing a second past
+cerises = music.sing(text="Quand nous chan-te-rons le temps des ce-ri-ses,",
+                     notes=(0, 5, 5, 5, 5, 5, 7, 7, 7, 7, 7),
+                     durs=(1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2),
+                     M="6/8", L="1/8", Q=160, lang="fr", effect="tremolo")
+music.write_wav_stereo(cerises, "cerises.wav")
 
 # the same score with eCantorix, the reference: same pitches, same lengths
-reference = music.sing(text="Twin-kle, twin-kle, lit-tle star",
-                       notes=(0, 0, 7, 7, 9, 9, 7),
-                       durs=(1, 1, 1, 1, 1, 1, 2), backend="ecantorix")
+reference = music.sing(text="A-ma-zing_ grace! How sweet the sound",
+                       notes=(2, 7, 11, 7, 11, 9, 7, 4, 2),
+                       durs=(1, 2, 0.5, 0.5, 2, 1, 2, 1, 3), M="3/4", Q=80,
+                       backend="ecantorix")
 ```
 
 The default backend, `psola`, is the package's own. It needs espeak-ng and
@@ -399,7 +403,9 @@ The default backend, `psola`, is the package's own. It needs espeak-ng and
 pitch-synchronous overlap-add holds it at its note's pitch and length. A
 syllable said in less time than its note is said again, down to 80 words a
 minute, as eCantorix has espeak say it; then only the middle of its vowel is
-lengthened, so the consonants keep their length. A long note gets a vibrato,
+lengthened, so the consonants keep their length. A syllable held over
+several notes is said once and its vowel held through them, gliding from
+each note to the next over a tenth of a second. A long note gets a vibrato,
 0.35 semitones each way at 5.5 Hz, setting in a quarter of a second into it.
 The notes on the meter's strong beats are sung up to 2.3 dB louder, the
 accents abc2midi gives eCantorix. With this timing, Whisper, a speech
@@ -441,9 +447,9 @@ Inside [the examples folder](https://github.com/ttm/music/tree/master/examples) 
 * [thirty_notes](https://github.com/ttm/music/tree/master/examples/thirty_notes.py) and [thirty_numpy_notes](https://github.com/ttm/music/tree/master/examples/thirty_numpy_notes.py) generate a sequence of sounds by using a synth class (in this case the class [`Being`](https://github.com/ttm/music/tree/master/music/legacy/classes.py)).
 * [campanology](https://github.com/ttm/music/tree/master/examples/campanology.py) and [geometric_music](https://github.com/ttm/music/tree/master/examples/geometric_music.py) both use `Being` as their synth, but this time with permutations.
 * [isynth](https://github.com/ttm/music/tree/master/examples/isynth.py) also uses a synth class, but of a different kind, [`IteratorSynth`](https://github.com/ttm/music/tree/master/music/legacy/IteratorSynth.py), that iterates through arbitrary lists of variables.
-* [singing_demo](https://github.com/ttm/music/tree/master/examples/singing_demo.py): sings Mary had a little lamb with `music.sing`, and writes it to a WAV file.
-* [singing_backends](https://github.com/ttm/music/tree/master/examples/singing_backends.py): sings four songs, in English, French and German, and one slowly, with both singing backends, a file each, to be heard side by side.
-* [singing_effects](https://github.com/ttm/music/tree/master/examples/singing_effects.py): sings eCantorix's tremolo, melted and flite voices with both backends.
+* [singing_demo](https://github.com/ttm/music/tree/master/examples/singing_demo.py): sings the first line of Amazing Grace with `music.sing`, and writes it to a WAV file.
+* [singing_backends](https://github.com/ttm/music/tree/master/examples/singing_backends.py): sings Amazing Grace, Beethoven's Ode to Joy, Le Temps des cerises and the refrain of Funiculì, funiculà, in English, German, French and Neapolitan, with both singing backends, a file each, to be heard side by side.
+* [singing_effects](https://github.com/ttm/music/tree/master/examples/singing_effects.py): sings the first lines of Silent Night in eCantorix's tremolo, melted and flite voices with both backends.
 * [scales_and_chords](https://github.com/ttm/music/tree/master/examples/scales_and_chords.py): renders the seven modes, a I–vi–IV–V7 cadence, and sixteen partials of the harmonic series over their own fundamental, where the octaves land on the tempered scale and nothing else does.
 * [filtered_noise](https://github.com/ttm/music/tree/master/examples/filtered_noise.py): puts each of the four filter designs on white noise — the useful thing to hear a filter on — and sweeps a low pass across five octaves.
 * [bonds](https://github.com/ttm/music/tree/master/examples/bonds.py): plays one line three times, changing only how its characteristics are bound to its pitch.

@@ -52,10 +52,14 @@ WINDOW = 30.0
 
 
 def lyric(text):
-    """The words a listener would write for a sung `text`."""
+    """The words a listener would write for a sung `text`: its syllables
+    joined, without the underscores that hold one over another note,
+    which a word with one in it kept, so that it was never heard."""
     if text in LYRICS:
         return LYRICS[text]
-    return " ".join(word.replace("-", "") for word in text.split())
+    return " ".join(joined for joined in (
+        word.replace("-", "").replace("_", "") for word in text.split())
+        if joined)
 
 
 def words(text):

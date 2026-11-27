@@ -294,7 +294,7 @@ def test_sing_writes_the_score_and_conf_the_engine_reads(engine, recorded):
         "do 'extravoices/melt.inc';")
     assert (cache / "achant.abc").read_text() == (
         "X:1\nT:Some chanting for music python package\nM:4/4\nL:1/4\n"
-        "Q:120\nV:1\nK:C\n=E=D=C=D=E=E=E2\nw: Mar-ry had a litt-le lamb")
+        "Q:1/4=120\nV:1\nK:C\n=E=D=C=D=E=E=E2\nw: Mar-ry had a litt-le lamb")
     assert recorded["copy"] == [(engine / "Makefile", cache / "Makefile")]
     assert recorded["run"] == [
         (["espeak", "-q", "--ipa", "-v", "en", syllable],
@@ -323,6 +323,20 @@ def test_the_engine_sings_a_syllable_without_a_vowel_with_a_schwa(
         + perform._edit_syllables({"ques,": "[[k@]]"}))
 
 
+def test_the_engine_looks_up_a_held_syllable_as_abc2midi_writes_it(
+        engine, recorded, monkeypatch):
+    """abc2midi hands eCantorix "ques," for "ques,_", the underscore being
+    the note it is held over, not part of the syllable."""
+    asked = []
+    monkeypatch.setattr(perform, "sung_phonemes", lambda *args: (
+        asked.append(args) or {}))
+    perform.sing(text="Jac-ques,_ Si-_lent", notes=(4, 0, 2, 4, 5),
+                 durs=(1, 1, 1, 1, 1), lang="fr", backend="ecantorix")
+    assert asked == [("espeak", "fr", ["Jac", "ques,", "Si", "lent"])]
+    score = (engine / "cache" / "achant.abc").read_text()
+    assert score.endswith("\nw: Jac-ques,_ Si-_lent")
+
+
 def test_a_lyric_with_a_vowel_in_every_syllable_edits_none(engine, recorded,
                                                          monkeypatch):
     monkeypatch.setattr(perform, "sung_phonemes", lambda *args: {})
@@ -348,7 +362,7 @@ def test_sing_passes_its_score_settings_through(engine, recorded):
     perform.sing(text="la la", notes=(0, 7), durs=(1, 1), M="3/4",
                  L="1/8", Q=90, K="G", reference=48, backend="ecantorix")
     score = (engine / "cache" / "achant.abc").read_text()
-    assert "\nM:3/4\nL:1/8\nQ:90\nV:1\nK:G\n=C,=G,\nw: la la" in score
+    assert "\nM:3/4\nL:1/8\nQ:1/8=90\nV:1\nK:G\n=C,=G,\nw: la la" in score
 
 
 def test_the_test_song_sings_its_own_words(engine, recorded):
@@ -391,7 +405,7 @@ def test_a_bare_score_is_common_time_in_c_at_120(engine):
     perform.write_abc("la", (0,), (1,))
     assert (engine / "cache" / "achant.abc").read_text() == (
         "X:1\nT:Some chanting for music python package\nM:4/4\nL:1/4\n"
-        "Q:120\nV:1\nK:C\n=C\nw: la")
+        "Q:1/4=120\nV:1\nK:C\n=C\nw: la")
 
 
 # --------------------------------------------------------------------------

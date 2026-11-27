@@ -420,28 +420,31 @@ modulated noise and a source circling the head are the others, and the
 Singing
 -------
 
-:func:`music.sing` sings a lyric to a melody, one syllable a note. The
-syllables of a word are joined by hyphens and the words parted by spaces;
-each note is a pitch, in semitones above ``reference``, middle C, and a
-duration, in units of ``L`` at the tempo ``Q``, as ABC notation writes
-them: a quarter note, at 120 a minute, by default.
+:func:`music.sing` sings a lyric to a melody, a syllable a note. The
+syllables of a word are joined by hyphens and the words parted by spaces,
+and an underscore after a syllable holds it over one more note, as "zing"
+is held from B down to G here; each note is a pitch, in semitones above
+``reference``, middle C, and a duration, in units of ``L`` at the tempo
+``Q``, as ABC notation writes them: a quarter note, at 120 a minute, by
+default, and here at 80, in 3/4.
 
 .. code-block:: python
 
-   twinkle = music.sing(text="Twin-kle, twin-kle, lit-tle star",
-                        notes=(0, 0, 7, 7, 9, 9, 7),
-                        durs=(1, 1, 1, 1, 1, 1, 2))
-   music.write_wav_mono(twinkle, "twinkle.wav")
+   grace = music.sing(text="A-ma-zing_ grace! How sweet the sound",
+                      notes=(2, 7, 11, 7, 11, 9, 7, 4, 2),
+                      durs=(1, 2, 0.5, 0.5, 2, 1, 2, 1, 3), M="3/4", Q=80)
+   music.write_wav_mono(grace, "grace.wav")
 
 The singer is the package's own. espeak-ng says each syllable, and
 Praat's pitch-synchronous overlap-add, PSOLA, holds it at its note's pitch
 and makes it the note's length. A syllable said in less time than its note
 is said again, slower; then only the middle of its vowel is lengthened, so
 that its consonants keep the length they were said with, and a long note
-is sung with a vibrato. The notes on the strong beats of the meter, ``M``,
-are sung a little louder. It needs espeak-ng (``sudo apt install
-espeak-ng``, or ``brew install espeak-ng``) and ``pip install
-'music[singing]'``, and says which is missing.
+is sung with a vibrato. A syllable held over several notes has its vowel
+held through them, gliding from each to the next. The notes on the strong
+beats of the meter, ``M``, are sung a little louder. It needs espeak-ng
+(``sudo apt install espeak-ng``, or ``brew install espeak-ng``) and
+``pip install 'music[singing]'``, and says which is missing.
 
 ``lang`` names the espeak voice, and with it the language the lyric is
 sung in, and ``effect`` sings with one of three voices: ``"tremolo"``,
@@ -451,11 +454,12 @@ in espeak's place.
 
 .. code-block:: python
 
-   frere = music.sing(text="Frè-re Jac-ques, dor-mez vous?",
-                      notes=(0, 2, 4, 0, 4, 5, 7),
-                      durs=(1, 1, 1, 1, 1, 1, 2),
-                      lang="fr", effect="tremolo")
-   music.write_wav_stereo(frere, "frere.wav")
+   cerises = music.sing(text="Quand nous chan-te-rons le temps des ce-ri-ses,",
+                        notes=(0, 5, 5, 5, 5, 5, 7, 7, 7, 7, 7),
+                        durs=(1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 2),
+                        M="6/8", L="1/8", Q=160, lang="fr",
+                        effect="tremolo")
+   music.write_wav_stereo(cerises, "cerises.wav")
 
 ``backend="ecantorix"`` sings the same score with `eCantorix
 <https://github.com/ttm/ecantorix>`_, the engine the package sang with
@@ -463,8 +467,8 @@ before it had its own, and keeps as the reference: a Perl program, which
 :func:`music.setup_engine` clones once, and which needs Perl and four of
 its modules, abc2midi and sox. The two sing the same pitches for the same
 lengths, so what differs is the singing, and the examples
-``singing_backends.py`` and ``singing_effects.py`` sing songs in three
-languages, and the effects, with each, side by side.
+``singing_backends.py`` and ``singing_effects.py`` sing four songs in
+four languages, and the effects, with each, side by side.
 
 Putting it together
 -------------------

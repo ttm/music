@@ -2,10 +2,12 @@
 
 espeak-ng says each syllable of the lyric, and Praat's pitch-synchronous
 overlap-add, through praat-parselmouth, holds it at its note's pitch and
-makes it the note's length. A syllable said in less time than its note is
-said again slower, as eCantorix has espeak say it, and then only the
-strong middle of its vowel is lengthened, so that its consonants keep the
-length they were said with, and a long note is sung with a vibrato. The
+makes it the note's length; a syllable held over several notes, as an
+underscore in the lyric holds it, glides from each to the next. A
+syllable said in less time than its note is said again slower, as
+eCantorix has espeak say it, and then only the strong middle of its
+vowel is lengthened, so that its consonants keep the length they were
+said with, and a long note is sung with a vibrato. The
 notes are then joined end to end, each as loud as eCantorix sings it,
 which is louder on the beats abc2midi accents. That is eCantorix's idea --
 a speech synthesizer made to sing one syllable at a time -- without its
@@ -82,6 +84,17 @@ SPEED, SLOWEST = 175, 80
 #: without a click. A note shorter than four of these fades over a
 #: quarter of itself.
 FADE = 0.005
+
+#: What holds a syllable over one more note, as ABC's ``w:`` line writes
+#: a melisma: ``"A-ma-zing_ grace"`` sings "zing" over two notes.
+HOLD = "_"
+
+#: How long the voice takes to move from one note of a held syllable to
+#: the next, in seconds, centred on the moment the next note begins: a
+#: tenth of a second, or half the shorter of the two notes where that is
+#: less, so that every note is held at its own pitch for at least half
+#: its length.
+GLIDE = 0.1
 
 #: The effects this backend sings with, after eCantorix's extra voices of
 #: the same names: a tremolo and reverberation, in stereo; the same with
@@ -193,25 +206,100 @@ def _require_flite_voice(lang) -> None:
 def syllables(text: str) -> list[str]:
     """The syllables of a lyric, as ABC's ``w:`` line reads it.
 
-    Words are split at spaces, and at hyphens within a word.
+    Words are split at spaces, and at hyphens within a word. An underscore
+    holds the syllable before it over another note and is not a syllable
+    itself: :func:`held_syllables` gives each syllable with the number of
+    notes it is sung over.
+
+    Raises
+    ------
+    ValueError
+        If an underscore comes before any syllable: see
+        :func:`held_syllables`.
 
     Examples
     --------
     >>> syllables("Mar-ry had a litt-le lamb")
     ['Mar', 'ry', 'had', 'a', 'litt', 'le', 'lamb']
+    >>> syllables("A-ma-zing_ grace")
+    ['A', 'ma', 'zing', 'grace']
     """
-    return [part for word in text.split() for part in word.split("-")
-            if part]
+    return [syllable for syllable, _ in held_syllables(text)]
+
+
+def held_syllables(text: str) -> list[tuple[str, int]]:
+    """Each syllable of a lyric, and the number of notes it is sung over.
+
+    Words are split at spaces, and at hyphens within a word, as ABC's
+    ``w:`` line reads them, and each underscore holds the syllable before
+    it over one more note, as ABC writes a melisma: in
+    ``"A-ma-zing_ grace"``, "zing" is sung over two notes and "grace" on
+    the next. In the middle of a word the underscore may come before the
+    hyphen or after it, ``"Si_-lent"`` or ``"Si-_lent"``, and on its own
+    between spaces it holds the syllable before it. A syllable of
+    punctuation alone is a rest, and a held one a longer rest.
+
+    Parameters
+    ----------
+    text : str
+        The lyric, as :func:`~music.singing.perform.sing` takes it.
+
+    Returns
+    -------
+    list of (str, int)
+        Each syllable as it is written, punctuation and all, and how many
+        notes it is sung over: one, and one more for each underscore
+        after it.
+
+    Raises
+    ------
+    ValueError
+        If an underscore comes before any syllable, with nothing before it
+        to hold.
+
+    Examples
+    --------
+    >>> held_syllables("A-ma-zing_ grace")
+    [('A', 1), ('ma', 1), ('zing', 2), ('grace', 1)]
+    >>> held_syllables("Si-_lent night")
+    [('Si', 2), ('lent', 1), ('night', 1)]
+    """
+    held: list[tuple[str, int]] = []
+    for word in text.split():
+        for part in word.split("-"):
+            first, *after = part.split(HOLD)
+            if first:
+                held.append((first, 1))
+            for piece in after:
+                if not held:
+                    raise ValueError(
+                        f"an underscore holds the syllable before it over "
+                        f"another note, and {text!r} has one before any "
+                        f"syllable; a rest is a syllable of punctuation, "
+                        f"such as ','")
+                syllable, count = held[-1]
+                held[-1] = (syllable, count + 1)
+                if piece:
+                    held.append((piece, 1))
+    return held
 
 
 def sing(text, notes, durs, M="4/4", L="1/4", Q=120, reference=60,
          lang="en", transpose=-12, effect=None) -> NDArray[np.float64]:
-    """Sing a line of text to a melody, one syllable a note.
+    """Sing a line of text to a melody, a syllable a note or held over more.
 
     The parameters are those of :func:`~music.singing.perform.sing`, which
     checks them and calls this for ``backend="psola"``, with ``effect`` one
     of :data:`EFFECTS` or None. The meter accents the notes as eCantorix
     does, by :func:`~music.singing.perform.accents`; the key changes none.
+
+    A syllable held over several notes, as :func:`held_syllables` reads
+    the lyric, is said once, at the speaker's own speed, and sung as one:
+    its vowel held from note to note, gliding between them as
+    :func:`_glided` does, with one vibrato through it, and its last
+    consonants at the end of its last. It is as loud as its first note,
+    which starts it, and the melted voice has its formants where its
+    first note puts them.
 
     Returns
     -------
@@ -230,8 +318,10 @@ def sing(text, notes, durs, M="4/4", L="1/4", Q=120, reference=60,
         missing, or the speaker cannot say a syllable in ``lang``.
     ValueError
         If ``effect`` is not one of :data:`EFFECTS`, ``lang`` is not one
-        of flite's voices for its effect, ``M`` is not a meter, or there
-        is not one syllable of ``text`` and one duration for each note.
+        of flite's voices for its effect, ``M`` is not a meter, an
+        underscore in ``text`` has no syllable before it to hold, or there
+        is not one syllable of ``text``, or underscore, and one duration
+        for each note.
     """
     from .perform import _note_length, accents, sung_phonemes, unit_seconds
 
@@ -241,12 +331,17 @@ def sing(text, notes, durs, M="4/4", L="1/4", Q=120, reference=60,
     require(effect)
     if effect == "flite":
         _require_flite_voice(lang)
-    words = syllables(text)
-    if not len(words) == len(notes) == len(durs):
+    words = held_syllables(text)
+    sung_notes = sum(count for _, count in words)
+    if not sung_notes == len(notes) == len(durs):
+        holds = sung_notes != len(words)
+        over = f" held over {sung_notes} notes" if holds else ""
+        underscore = (", or an underscore holding the syllable before it"
+                      if holds else "")
         raise ValueError(
-            f"got {len(words)} syllables, {len(notes)} notes and "
+            f"got {len(words)} syllables{over}, {len(notes)} notes and "
             f"{len(durs)} durations; there must be one syllable and one "
-            f"duration for each note")
+            f"duration for each note{underscore}")
     unit = unit_seconds(L, Q)
     levels = accents(durs, M, L)
     lengths = [float(_note_length(duration) * unit) for duration in durs]
@@ -260,16 +355,20 @@ def sing(text, notes, durs, M="4/4", L="1/4", Q=120, reference=60,
         program = speaker()
         voice = _melted(lang) if effect == "melt" else lang
         # A syllable said without a vowel is sung with a schwa.
-        sung = sung_phonemes(program, voice,
-                             [said for said in map(_clean, words) if said])
+        sung = sung_phonemes(program, voice, [
+            said for said in (_clean(word) for word, _ in words) if said])
     assert program is not None  # require() found it
     with tempfile.TemporaryDirectory() as scratch:
-        for index, (word, note) in enumerate(zip(words, notes)):
-            start, end = int(edges[index]), int(edges[index + 1])
+        following = 0
+        for word, count in words:
+            # The syllable's first note, and the one after its last.
+            index, following = following, following + count
+            start, end = int(edges[index]), int(edges[following])
             said = _clean(word)
             if not said or end == start:
                 continue  # a syllable of punctuation alone is a rest
-            frequency = 440 * 2 ** ((reference + note + transpose - 69) / 12)
+            frequency = 440 * 2 ** (
+                (reference + notes[index] + transpose - 69) / 12)
             # The melted voice is held at the pitch that resampling by
             # `shift` takes to the note, and for the length it takes to
             # the note's.
@@ -277,12 +376,12 @@ def sing(text, notes, durs, M="4/4", L="1/4", Q=120, reference=60,
                      if effect == "melt" else 1.0)
             seconds = (end - start) / RATE * shift
             spoken, held = _said_for(program, sung.get(said, said), voice,
-                                     Path(scratch) / f"{index}.wav", seconds)
-            # Resampling by `shift` sings the vibrato `shift` times as
-            # fast: drawn that much slower, it comes out at its rate.
+                                     Path(scratch) / f"{index}.wav", seconds,
+                                     slowed=count == 1)
             samples = _sung(spoken, frequency / shift, seconds, region=held,
-                            vibrato=lambda times, shift=shift: _vibrato(
-                                times / shift))
+                            vibrato=_contour(notes[index:following],
+                                             (edges[index:following + 1]
+                                              - start) / RATE, shift))
             if effect == "melt":
                 samples = _resampled(samples, shift)
             part = _fit(samples, end - start) * levels[index]
@@ -346,17 +445,25 @@ def _is_flite(program: str) -> bool:
 
 
 def _said_for(program: str, syllable: str, voice: str, path: Path,
-              seconds: float
+              seconds: float, *, slowed: bool
               ) -> tuple[parselmouth.Sound, tuple[float, float] | None]:
-    """`syllable` said for a note `seconds` long, and the stretch to hold.
+    """`syllable` said for notes `seconds` long, and the stretch to hold.
 
     A syllable said in less time than its note is said again slower, down
     to :data:`SLOWEST` words a minute, unless flite says it, which cannot
-    be asked to; if it is still shorter than the note, the strong middle
-    of its vowel, as :func:`_nucleus` finds it, is held for the rest, so
-    that its consonants keep the length they were said with. A syllable
-    said in the note's time or more is left as it was said, for
-    :func:`_sung` to fit.
+    be asked to, or `slowed` is false; if it is still shorter than the
+    note, the strong middle of its vowel, as :func:`_nucleus` finds it,
+    is held for the rest, so that its consonants keep the length they
+    were said with. A syllable said in the note's time or more is left as
+    it was said, for :func:`_sung` to fit.
+
+    A syllable held over several notes is said at the speaker's own
+    speed, ``slowed=False``, and its vowel held through all of them, as a
+    singer holds it. Said slower, its consonants grew with it, and the
+    last of them fall in its last note: asked to last all of its notes,
+    the "ng" of "zing", held from B down to G, filled two thirds of the
+    G; asked to last its first, the "ns" of "once", from D down to B,
+    filled most of the B, and the B was sung 51 cents sharp.
 
     Returns
     -------
@@ -365,7 +472,8 @@ def _said_for(program: str, syllable: str, voice: str, path: Path,
         or None to let :func:`_sung` choose.
     """
     spoken = _speak(program, syllable, voice, path)
-    if spoken.get_total_duration() < seconds and not _is_flite(program):
+    if (slowed and spoken.get_total_duration() < seconds
+            and not _is_flite(program)):
         spoken = _slowed(program, syllable, voice, path, seconds, spoken)
     if spoken.get_total_duration() < seconds:
         return spoken, _nucleus(spoken)
@@ -544,6 +652,50 @@ def _vibrato(times: ArrayLike, freq: float = VIBRATO_FREQ,
     times = np.asarray(times, dtype=float)
     grown = np.clip((times - delay) / onset, 0, 1)
     return dev * grown * np.sin(2 * np.pi * freq * (times - delay))
+
+
+def _contour(notes, edges, shift=1.0
+             ) -> Callable[[NDArray[np.float64]], NDArray[np.float64]]:
+    """How many semitones off its first note a syllable is sung, by time.
+
+    `notes` are the notes the syllable is sung over, and `edges` when each
+    starts and the last ends, in seconds from the syllable's start. On one
+    note, the syllable is sung with :func:`_vibrato` alone; over several,
+    it glides from each to the next, as :func:`_glided` does, under one
+    vibrato that runs through them all. The times it is given are those of
+    the syllable as sung before it is resampled by `shift`, as the melted
+    voice is: drawn `shift` times slower, the vibrato and the notes come
+    out at their rate and on their beats.
+    """
+    if len(notes) == 1:
+        return lambda times: _vibrato(times / shift)
+    return lambda times: (_vibrato(times / shift)
+                          + _glided(times / shift, notes, edges))
+
+
+def _glided(times: ArrayLike, notes, edges,
+            glide: float = GLIDE) -> NDArray[np.float64]:
+    """How many semitones off its first note a held syllable is at `times`.
+
+    `notes` are its notes, in semitones, and `edges` the times each starts
+    and the last ends. Each note is held at its pitch, and the voice moves
+    to the next along half a cosine, as a singer slurs one note into the
+    next: over `glide` seconds centred on the moment the next begins, or
+    over half the shorter of the two notes where that is less. Two notes
+    that meet with no time between them step.
+    """
+    times = np.asarray(times, dtype=float)
+    pitch = np.zeros(times.shape)
+    for k in range(1, len(notes)):
+        rise = notes[k] - notes[k - 1]
+        width = min(glide, (edges[k] - edges[k - 1]) / 2,
+                    (edges[k + 1] - edges[k]) / 2)
+        if width > 0:
+            moved = np.clip((times - edges[k]) / width + 0.5, 0, 1)
+            pitch += rise * (1 - np.cos(np.pi * moved)) / 2
+        else:
+            pitch += rise * (times >= edges[k])
+    return pitch
 
 
 def _vibrated(frequency: float, seconds: float, total: float,

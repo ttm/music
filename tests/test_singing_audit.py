@@ -64,7 +64,7 @@ def test_the_default_sings_where_it_always_did(engine):
     conf = (engine / "cache" / "achant.conf").read_text()
     assert "$ESPEAK_TRANSPOSE = -12;" in conf
     score = (engine / "cache" / "achant.abc").read_text()
-    assert "\n=E=D=C=D=E=E=E2\nw: " in score
+    assert "\n=B=B=c=d=d=c=B=A=G=G=A=B=B3/2=A/2=A2\nw: " in score
 
 
 # --------------------------------------------------------------------------
@@ -294,12 +294,15 @@ def test_sing_writes_the_score_and_conf_the_engine_reads(engine, recorded):
         "do 'extravoices/melt.inc';")
     assert (cache / "achant.abc").read_text() == (
         "X:1\nT:Some chanting for music python package\nM:4/4\nL:1/4\n"
-        "Q:1/4=120\nV:1\nK:C\n=E=D=C=D=E=E=E2\nw: Mar-ry had a litt-le lamb")
+        "Q:1/4=120\nV:1\nK:C\n=B=B=c=d=d=c=B=A=G=G=A=B=B3/2=A/2=A2\n"
+        "w: Joy-ful, joy-ful, we a-dore thee, God of glo-ry, Lord of love;")
     assert recorded["copy"] == [(engine / "Makefile", cache / "Makefile")]
     assert recorded["run"] == [
         (["espeak", "-q", "--ipa", "-v", "en", syllable],
          {"capture_output": True, "text": True})
-        for syllable in ["Mar", "ry", "had", "a", "litt", "le", "lamb"]] + [
+        # Each syllable once, "ful," and "of" sung twice.
+        for syllable in ["Joy", "ful,", "joy", "we", "a", "dore", "thee,",
+                         "God", "of", "glo", "ry,", "Lord", "love;"]] + [
         (["espeak", "--version"], {"capture_output": True, "text": True}),
         (["make", "-C", str(cache), "ECANTORIX=perl -I. ../ecantorix.pl"],
          {"check": True, "capture_output": True, "text": True})]

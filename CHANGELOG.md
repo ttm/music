@@ -37,6 +37,12 @@
   All are long out of copyright, and the melodies are those of the
   scores in their Wikipedia articles, a syllable held where a slur holds
   it.
+- **`sing()` called with nothing sings the first line of the Ode to
+  Joy,** to Henry van Dyke's English words of 1907, "Joyful, joyful, we
+  adore thee", where it sang Mary had a little lamb. It is sung in 4/4 at
+  120 quarters a minute, the defaults every call keeps unless it gives
+  its own, which are as they were: Amazing Grace, in 3/4 at 80, would
+  have changed them for every call that leaves them out.
 
 ### Fixed
 

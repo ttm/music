@@ -497,10 +497,12 @@ def test_sing_sings_with_psola_by_default(monkeypatch):
     monkeypatch.setattr(psola, "sing", lambda *a, **k: (
         handed.append((a, k)) or np.zeros(3)))
     perform.sing()
-    assert handed == [(("Mar-ry had a litt-le lamb", (4, 2, 0, 2, 4, 4, 4),
-                        (1, 1, 1, 1, 1, 1, 2)),
-                       dict(M="4/4", L="1/4", Q=120, reference=60,
-                            lang="en", transpose=-12, effect=None))]
+    assert handed == [((
+        "Joy-ful, joy-ful, we a-dore thee, God of glo-ry, Lord of love;",
+        (11, 11, 12, 14, 14, 12, 11, 9, 7, 7, 9, 11, 11, 9, 9),
+        (1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2)),
+        dict(M="4/4", L="1/4", Q=120, reference=60, lang="en", transpose=-12,
+             effect=None))]
 
 
 def test_sing_refuses_an_unknown_backend():

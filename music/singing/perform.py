@@ -39,11 +39,18 @@ EFFECTS = {'flite': 'flite', 'flint': 'flite', 'tremolo': 'tremolo',
            'melt': 'melt'}
 
 
-def sing(text="Mar-ry had a litt-le lamb",
-         notes=(4, 2, 0, 2, 4, 4, 4), durs=(1, 1, 1, 1, 1, 1, 2),
+def sing(text="Joy-ful, joy-ful, we a-dore thee, God of glo-ry, Lord of love;",
+         notes=(11, 11, 12, 14, 14, 12, 11, 9, 7, 7, 9, 11, 11, 9, 9),
+         durs=(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2),
          M='4/4', L='1/4', Q=120, K='C', reference=60,
          lang='en', transpose=-12, effect=None, backend='psola'):
     """Sing a line of text to a melody.
+
+    Called with nothing, it sings the first line of Beethoven's Ode to
+    Joy, to Henry van Dyke's English words of 1907, "Joyful, joyful, we
+    adore thee", in 4/4 at 120 quarters a minute, the meter and tempo
+    every call is sung at unless it says otherwise. It sang Mary had a
+    little lamb.
 
     By default espeak-ng says each syllable, and Praat's PSOLA holds it at
     its note's pitch and length: see :mod:`music.singing.psola`. It needs

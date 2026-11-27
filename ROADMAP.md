@@ -1198,11 +1198,19 @@ not sing.
   disk, so a word either way is the recognizer's own. eCantorix's takes
   were heard worse except in Amazing Grace: 4 of 12, 4 of 17, and 24 of
   26. `small` heard all of them worse, and in no order.
-- **The voice, still open.** The blind comparison of 2026-11-20,
-  espeak-ng against Piper, a neural voice, on four of these songs, waits
-  on the maintainer's ear. Its takes were in a temporary folder macOS
-  emptied on 2026-11-25. Whisper heard espeak-ng as well as Piper or
-  better, sung a syllable at a time.
+- **The voice: espeak-ng stays.** The blind comparison of espeak-ng
+  against Piper, a neural voice, both through the psola singer, was
+  rebuilt on these five songs on 2026-11-27, its first takes, of
+  2026-11-20, lost to a temporary folder macOS emptied before they were
+  heard. The maintainer chose espeak-ng in Amazing Grace, the Ode to
+  Joy, Le Temps des cerises and Silent Night, and Piper in Funiculì,
+  funiculà, its Italian woman's voice against espeak's female variant.
+  Every answer was the second take, which was espeak-ng in four songs,
+  so an order effect cannot be ruled out; Whisper agreed, hearing
+  espeak-ng's words better in every song it could write, 21 of 26
+  against 10 in Amazing Grace and 9 of 10 against 2 in Silent Night.
+  MBROLA could not join: espeak-ng drives it by reading Linux's `/proc`,
+  which macOS does not have.
 
 ## Open after the September 2026 audits
 

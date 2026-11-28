@@ -44,13 +44,13 @@ does is not a figure. Everything collected that runs, passes.
 ## Figures
 
 <!-- BEGIN FIGURES: written by `python tools/assessment_figures.py --write`; change the script, not the table. -->
-Measured **2026-11-27**, at `music` 2.2.0.
+Measured **2026-11-28**, at `music` 2.2.0.
 
 | Figure | Value |
 |---|---|
 | Package | 63 modules, 19,333 lines |
 | Public API | 131 names |
-| Tests | 9,066 collected by `pytest`, in 31,461 lines |
+| Tests | 9,089 collected by `pytest`, in 31,599 lines |
 | Docstring examples | 139 docstrings, each run as a doctest |
 | Examples | 19 scripts, every one run by `tools/run_examples.py` |
 | Line and branch coverage | 100 % of 5,004 statements and 1,730 branches: 0 statements missed, 0 branches taken only one way |
@@ -190,7 +190,10 @@ either documented in the code or tracked in the issue list.
   label. The tool does not query those identifiers; it lists the exact
   identifier/scheme/term triples as documented, unverified exceptions.
   Any additional unresolved subject or mismatched label fails the release
-  gate, including a lookup lost to a network outage. The two exceptions
+  gate. A vocabulary that gives no answer at all, as GEMET gave none while
+  2.2.0 was released, is read in Zenodo's own copy of it, the entries the
+  record's subjects link to, and the report names that copy as the
+  source; a subject neither confirms still fails. The two exceptions
   remain a limit on the claim, not evidence that their terms are wrong.
 - **An SSTIM description says what a stimulus is, not how to render it
   sample for sample elsewhere.** All seven stimuli, and a session of them,

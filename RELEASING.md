@@ -47,12 +47,17 @@ resolves the reference once and passes the same file to both checks:
   divergences and broken reference routines remain visible. Release
   verification does not rewrite fixtures or the register.
 - `verify_subjects.py --strict` needs the network. Wrong labels and
-  unavailable lookups fail. Only the two explicitly registered EuroSciVoc
+  unconfirmed subjects fail. When MeSH or GEMET gives no answer at all,
+  no connection or a server error on every try, the identifier is looked
+  up in Zenodo's own copy of that vocabulary, the entry the record's
+  subjects link to, and the report names that copy as the source. A
+  vocabulary that answers is never overruled: an identifier it does not
+  know stays unconfirmed. Only the two explicitly registered EuroSciVoc
   subjects may remain unconfirmed; they are printed as exceptions, not
   counted as verified. An additional unresolved subject fails the gate.
 
-A missing checkout, or a vocabulary service still unavailable after
-three tries, stops verification.
+A missing checkout stops verification, and so does a subject that
+neither its vocabulary, after three tries, nor Zenodo's copy confirms.
 The successful reports are printed so these limits remain visible.
 
 `--skip-gate` is an explicit bypass for reuse of a previously completed

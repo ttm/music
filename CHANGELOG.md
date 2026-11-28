@@ -1,4 +1,4 @@
-## [2.2.0] - 2026-11-27
+## [2.2.0] - 2026-11-28
 
 ### Added
 
@@ -87,6 +87,17 @@
 - **`tools/score_singing_asr.py` hears a held syllable's word:** it
   scored the words of a lyric with the underscores left in them, so
   "Amazing_" was never heard.
+- **The release gate reads a subject in Zenodo's copy of its vocabulary
+  when the vocabulary itself does not answer.** GEMET went down with the
+  rest of the European Environment Agency's servers on 27 November and
+  stayed down, and its one concept stopped this release's gate after
+  everything else had passed. `tools/verify_subjects.py` now looks a
+  MeSH or GEMET identifier up in Zenodo's own copy of that vocabulary,
+  the entry the record's subjects link to, when the vocabulary gives no
+  answer at all, no connection or a server error on every try, and says
+  which source confirmed it. A vocabulary that answers is never
+  overruled, a different label still fails, and a subject neither
+  confirms still stops the release.
 
 ## [2.1.0] - 2026-11-20
 

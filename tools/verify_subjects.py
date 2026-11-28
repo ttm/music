@@ -21,9 +21,19 @@ Needs the network. It is not part of the test suite for that reason; the
 release gate is the place to run it, and it is cheap enough to run by hand
 whenever a subject is added.
 
+When MeSH or GEMET gives no answer at all -- no connection, or a server
+error on every try -- the identifier is looked up in Zenodo's own copy of
+that vocabulary, the entry a record's subjects link to, and the report
+names that copy as the source. GEMET went down with the rest of the
+European Environment Agency's servers on 27 November 2026 and stayed
+down, after everything else in the 2.2.0 release gate had passed. A
+vocabulary that answers is never overruled: an identifier it does not
+know, or a reply without a label, is not asked of Zenodo.
+
 Strict mode allows only the two explicitly registered EuroSciVoc entries
 to remain unverified. Those exceptions are not queried; all other missing
-labels, failed lookups and unsupported identifiers prevent release.
+labels, subjects neither the vocabulary nor Zenodo's copy of it confirms,
+and unsupported identifiers prevent release.
 """
 from __future__ import annotations
 
@@ -54,6 +64,11 @@ MESH_SEARCH = ('https://id.nlm.nih.gov/mesh/lookup/descriptor?label={}'
 GEMET_CONCEPT = ('https://www.eionet.europa.eu/gemet/getConcept'
                  '?concept_uri=http://www.eionet.europa.eu/gemet/concept/{}'
                  '&language=en')
+#: Zenodo's own copy of a vocabulary entry, by the id Zenodo files it
+#: under: the vocabulary's code with a prefix, ``mesh:D009146Q000523`` or
+#: ``gemet:concept/5449``. A record's subjects link to these entries.
+ZENODO_SUBJECT = 'https://zenodo.org/api/subjects/{}'
+ZENODO_PREFIX = {'MeSH': 'mesh:', 'GEMET': 'gemet:concept/'}
 
 
 #: Tries per lookup. GEMET fails now and then and answers a moment later,
@@ -85,20 +100,42 @@ def _get_json(url: str, attempts: int = ATTEMPTS, pause: float = 2.0):
     raise AssertionError('unreachable')  # pragma: no cover
 
 
+class Unanswered(Exception):
+    """A vocabulary's own service gave no answer: no connection, or a
+    server error on every try."""
+
+
+def _ask(url: str):
+    """What a vocabulary's service answers at `url`, as JSON.
+
+    None for an answer that tells nothing: a 4xx, which is about the
+    identifier, or a reply that is not JSON. `Unanswered` when no answer
+    comes at all, so that Zenodo's copy of the vocabulary can be asked.
+    """
+    try:
+        return _get_json(url)
+    except urllib.error.HTTPError as error:
+        if error.code < 500:
+            return None
+        raise Unanswered(url) from error
+    except OSError as error:
+        raise Unanswered(url) from error
+    except ValueError:
+        return None
+
+
 def resolve_mesh(identifier: str) -> str | None:
     """The label MeSH gives a descriptor or a qualified descriptor.
 
     A plain descriptor is ``D009146``; a topical qualifier appends its own
     code, as ``D009146Q000523`` does, and the pair is looked up as the
     descriptor with the qualifier's label appended -- which is how the
-    subject is written in the file.
+    subject is written in the file. Raises `Unanswered` if MeSH gives no
+    answer.
     """
     code = identifier.rsplit('/', 1)[-1]
     descriptor, _, qualifier = code.partition('Q')
-    try:
-        details = _get_json(MESH_DETAILS.format(descriptor))
-    except (OSError, ValueError):
-        return None
+    details = _ask(MESH_DETAILS.format(descriptor))
     if not isinstance(details, dict):
         return None
     # The descriptor's own label is the preferred one among its terms; the
@@ -120,17 +157,35 @@ def resolve_gemet(identifier: str) -> str | None:
 
     The concept URL itself serves a web page; the label comes from GEMET's
     own ``getConcept`` service, which wants the concept URI rather than the
-    language-prefixed one a reader is given.
+    language-prefixed one a reader is given. Raises `Unanswered` if GEMET
+    gives no answer.
     """
     code = identifier.rstrip('/').rsplit('/', 1)[-1]
-    try:
-        payload = _get_json(GEMET_CONCEPT.format(code))
-    except (OSError, ValueError):
-        return None
+    payload = _ask(GEMET_CONCEPT.format(code))
     if not isinstance(payload, dict):
         return None
     label = (payload or {}).get('preferredLabel') or {}
     return label.get('string') if isinstance(label, dict) else None
+
+
+def resolve_on_zenodo(subject: dict) -> str | None:
+    """The label Zenodo's own copy of the vocabulary gives the identifier.
+
+    Asked only when the vocabulary itself gave no answer, and only of a
+    MeSH or GEMET subject, the two `resolve` queries. The entry that comes
+    back must be the one asked for, in the scheme the file declares.
+    """
+    code = subject['identifier'].rstrip('/').rsplit('/', 1)[-1]
+    wanted = ZENODO_PREFIX[subject['scheme']] + code
+    try:
+        entry = _get_json(ZENODO_SUBJECT.format(wanted))
+    except (OSError, ValueError):
+        return None
+    if (not isinstance(entry, dict) or entry.get('id') != wanted
+            or entry.get('scheme') != subject['scheme']):
+        return None
+    label = entry.get('subject')
+    return label if isinstance(label, str) else None
 
 
 def resolve(subject: dict) -> str | None:
@@ -138,7 +193,8 @@ def resolve(subject: dict) -> str | None:
 
     Only MeSH and GEMET are queried, when the declared scheme matches
     the identifier's provider. Other entries, including EuroSciVoc,
-    return None without a lookup.
+    return None without a lookup. Raises `Unanswered` if the vocabulary
+    queried gives no answer.
     """
     identifier = subject['identifier']
     parsed = urllib.parse.urlparse(identifier)
@@ -183,28 +239,41 @@ def main(argv=None) -> int:
         print('no subjects in .zenodo.json')
         return 1
 
-    wrong, unreachable, exceptions = [], [], []
+    wrong, unreachable, exceptions, copied = [], [], [], []
     for subject in subjects:
-        declared = subject['term']
-        entry = (subject['identifier'], subject['scheme'], declared)
+        declared, scheme = subject['term'], subject['scheme']
+        entry = (subject['identifier'], scheme, declared)
         if entry in UNVERIFIED_EXCEPTIONS:
             exceptions.append(subject)
             print(f'  ?  {declared:<40} {subject["identifier"]} '
                   '(known exception; not queried, unverified)')
             continue
-        found = resolve(subject)
+        try:
+            found, on_zenodo = resolve(subject), False
+        except Unanswered:
+            found, on_zenodo = resolve_on_zenodo(subject), True
         if not isinstance(found, str) or not found:
             unreachable.append(subject)
-            print(f'  ?  {declared:<40} {subject["identifier"]}')
+            why = (f" ({scheme} did not answer, and Zenodo's copy did not "
+                   'confirm it)' if on_zenodo else '')
+            print(f'  ?  {declared:<40} {subject["identifier"]}{why}')
         elif found.lower() != declared.lower():
             wrong.append((subject, found))
-            print(f'  !  {declared:<40} resolves to {found!r}')
+            where = " in Zenodo's copy" if on_zenodo else ''
+            print(f'  !  {declared:<40} resolves to {found!r}{where}')
+        elif on_zenodo:
+            copied.append(subject)
+            print(f"  ok {declared:<40} {scheme}, in Zenodo's copy "
+                  f'({scheme} did not answer)')
         else:
-            print(f'  ok {declared:<40} {subject["scheme"]}')
+            print(f'  ok {declared:<40} {scheme}')
 
     verified = len(subjects) - len(wrong) - len(unreachable) - len(exceptions)
     print(f'\n{verified} of '
           f'{len(subjects)} subjects resolve to the term they declare')
+    if copied:
+        print(f"{len(copied)} of them in Zenodo's copy of the vocabulary, "
+              'whose own service did not answer.')
     if exceptions:
         print(f'{len(exceptions)} known exceptions were not queried and '
               'remain unverified.')

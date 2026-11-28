@@ -5,7 +5,7 @@ message: >-
   preferred-citation, as the documentation asks.
 type: software
 version: 2.2.0
-date-released: '2026-11-27'
+date-released: '2026-11-28'
 license: MIT
 repository-code: https://github.com/ttm/music
 identifiers:

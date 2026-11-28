@@ -251,6 +251,144 @@ def test_empty_or_malformed_gemet_response_is_unavailable(
     assert subjects.main(['--strict']) == 1
 
 
+QUALIFIED = {'term': 'Music/psychology', 'scheme': 'MeSH',
+             'identifier': 'https://id.nlm.nih.gov/mesh/D009146Q000523'}
+
+
+def _vocabularies_down(zenodo):
+    """A stand-in for `_get_json` with MeSH and GEMET giving no answer.
+
+    Zenodo's copy answers from `zenodo`, entries by id, or raises it if it
+    is an exception. Every URL asked is recorded.
+    """
+    asked = []
+
+    def lookup(url):
+        asked.append(url)
+        if not url.startswith('https://zenodo.org/'):
+            raise urllib.error.URLError('connection timed out')
+        if isinstance(zenodo, Exception):
+            raise zenodo
+        return zenodo.get(url.rsplit('/subjects/', 1)[-1])
+    return lookup, asked
+
+
+def _copy(zenodo_id, scheme, label):
+    return {zenodo_id: {'id': zenodo_id, 'scheme': scheme, 'subject': label}}
+
+
+@pytest.mark.parametrize('entry, zenodo_id, label', [
+    (MESH, 'mesh:D009146', 'Music'),
+    (QUALIFIED, 'mesh:D009146Q000523', 'Music/psychology'),
+    (GEMET, 'gemet:concept/7913', 'Sound'),
+    ({**GEMET, 'identifier': GEMET['identifier'] + '/'},
+     'gemet:concept/7913', 'Sound'),
+])
+def test_a_vocabulary_that_does_not_answer_is_read_in_zenodos_copy(
+        metadata, monkeypatch, capsys, entry, zenodo_id, label):
+    """GEMET went down with the rest of the European Environment Agency's
+    servers on 27 November 2026, and stayed down, after everything else
+    in the 2.2.0 release gate had passed."""
+    metadata([entry])
+    lookup, asked = _vocabularies_down(
+        _copy(zenodo_id, entry['scheme'], label))
+    monkeypatch.setattr(subjects, '_get_json', lookup)
+    assert subjects.main(['--strict']) == 0
+    output = capsys.readouterr().out
+    assert asked[-1] == f'https://zenodo.org/api/subjects/{zenodo_id}'
+    scheme = entry['scheme']
+    assert f"{scheme}, in Zenodo's copy ({scheme} did not answer)" in output
+    assert '1 of 1 subjects resolve' in output
+    assert "1 of them in Zenodo's copy of the vocabulary" in output
+
+
+@pytest.mark.parametrize('error', [
+    urllib.error.HTTPError('u', 503, 'Service Unavailable', {}, None),
+    TimeoutError('timed out'), OSError('TLS')])
+def test_no_answer_of_any_kind_is_asked_of_zenodo(metadata, monkeypatch,
+                                                  error):
+    metadata([GEMET])
+    copy = _copy('gemet:concept/7913', 'GEMET', 'sound')
+
+    def lookup(url):
+        if url.startswith('https://zenodo.org/'):
+            return copy['gemet:concept/7913']
+        raise error
+
+    monkeypatch.setattr(subjects, '_get_json', lookup)
+    assert subjects.main(['--strict']) == 0
+
+
+@pytest.mark.parametrize('answer', [
+    urllib.error.HTTPError('u', 404, 'Not Found', {}, None),
+    ValueError('not JSON'), {}, {'preferredLabel': {}}])
+def test_a_vocabulary_that_answers_is_never_asked_of_zenodo(
+        metadata, monkeypatch, capsys, answer):
+    """GEMET saying it does not know a concept is an answer, and the gate
+    must not go looking for the concept somewhere else."""
+    metadata([GEMET])
+    asked = []
+    copy = _copy('gemet:concept/7913', 'GEMET', 'sound')
+
+    def lookup(url):
+        asked.append(url)
+        if url.startswith('https://zenodo.org/'):
+            return copy['gemet:concept/7913']
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    monkeypatch.setattr(subjects, '_get_json', lookup)
+    assert subjects.main(['--strict']) == 1
+    assert not any(url.startswith('https://zenodo.org/') for url in asked)
+    assert "Zenodo's copy" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('strict', [False, True])
+def test_a_different_label_in_zenodos_copy_always_fails(
+        metadata, monkeypatch, capsys, strict):
+    metadata([GEMET])
+    lookup, _ = _vocabularies_down(
+        _copy('gemet:concept/7913', 'GEMET', 'Noise'))
+    monkeypatch.setattr(subjects, '_get_json', lookup)
+    assert subjects.main(['--strict'] if strict else []) == 1
+    assert "resolves to 'Noise' in Zenodo's copy" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('copy', [
+    None, [], {},
+    {'id': 'gemet:concept/7914', 'scheme': 'GEMET', 'subject': 'sound'},
+    {'id': 'gemet:concept/7913', 'scheme': 'MeSH', 'subject': 'sound'},
+    {'id': 'gemet:concept/7913', 'scheme': 'GEMET', 'subject': ''},
+    {'id': 'gemet:concept/7913', 'scheme': 'GEMET', 'subject': ['sound']},
+])
+def test_zenodos_copy_must_be_the_entry_asked_for(metadata, monkeypatch,
+                                                  capsys, copy):
+    metadata([GEMET])
+    lookup, _ = _vocabularies_down({'gemet:concept/7913': copy})
+    monkeypatch.setattr(subjects, '_get_json', lookup)
+    assert subjects.main(['--strict']) == 1
+    output = capsys.readouterr().out
+    assert ("(GEMET did not answer, and Zenodo's copy did not confirm it)"
+            in output)
+    assert 'strict verification failed' in output
+
+
+@pytest.mark.parametrize('zenodo', [
+    urllib.error.URLError('down'),
+    urllib.error.HTTPError('u', 404, 'Not Found', {}, None),
+    ValueError('not JSON')])
+def test_a_subject_neither_confirms_stops_the_release(metadata, monkeypatch,
+                                                      capsys, zenodo):
+    metadata([MESH, GEMET])
+    lookup, _ = _vocabularies_down(zenodo)
+    monkeypatch.setattr(subjects, '_get_json', lookup)
+    assert subjects.main(['--strict']) == 1
+    output = capsys.readouterr().out
+    assert '0 of 2 subjects resolve' in output
+    assert 'strict verification failed' in output
+
+
 def test_subject_search_handles_raw_timeout(monkeypatch, capsys):
     def unavailable(url):
         raise TimeoutError('timed out')

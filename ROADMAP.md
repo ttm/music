@@ -1212,6 +1212,26 @@ not sing.
   MBROLA could not join: espeak-ng drives it by reading Linux's `/proc`,
   which macOS does not have.
 
+## Released: 2.2.0, 2026-11-28
+
+Held syllables and the songs went out as 2.2.0, a minor release:
+`sing()` called with nothing sings the Ode to Joy where it sang Mary had
+a little lamb, and nothing is removed. The gate first stopped on the
+evening of 2026-11-27, on one archival subject: GEMET went down with the
+rest of the European Environment Agency's servers, their status page
+with them, and gave no answer in 36 tries over three hours. Rather than
+skip the check, the gate now reads a subject whose vocabulary gives no
+answer at all in Zenodo's own copy of that vocabulary, the entry the
+record links to, and names that copy in its report; a vocabulary that
+answers is never overruled. GEMET's Music was confirmed there, and the
+release moved to the 28th with that change. The release gate then passed
+whole on the commit the artifacts were built from, and CI on every job;
+PyPI has the wheel and the source distribution. Zenodo archived it as
+10.5281/zenodo.24614308 within six seconds of the release event, and the
+sync gave the record its nineteen controlled subjects and the release
+notes, all nine of their bold headlines intact, two of them opening with
+code, verified through the record and its DataCite export.
+
 ## Open after the September 2026 audits
 
 What the audits found and did not fix, and why. Each is recorded where

@@ -7,11 +7,14 @@
   "creators": [
     {
       "name": "Fabbri, Renato",
-      "affiliation": "BioSynCare.com, IFSC-USP, Juntadados, Nós Digitais, CDTL, ICMC/USP",
+      "affiliation": "BioSynCare.com, Æterni Anima, IFSC-USP, Juntadados, Nós Digitais, CDTL, ICMC/USP",
       "orcid": "0000-0002-9699-629X",
       "affiliations": [
         {
           "name": "BioSynCare.com"
+        },
+        {
+          "name": "Æterni Anima"
         },
         {
           "id": "02f1crb75"

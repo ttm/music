@@ -26,6 +26,10 @@
   organisation as one, where it sent every name as a person's.
   `tests/test_credits.py` lists every place, so a change to the credit is
   one decision.
+- **The author's affiliations now include Æterni Anima.** It comes second,
+  after BioSynCare.com, in `CITATION.cff` and in the Zenodo record. Æterni
+  Anima is the informal group, led by the author since 2020, that develops
+  BioSynCare.
 
 ## [2.2.0] - 2026-11-28
 

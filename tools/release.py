@@ -260,9 +260,10 @@ def release_notes(version):
         f"[BioSynCare](https://biosyncare.com). If `music` is useful to you "
         f"or your institution, consider "
         f"[sponsoring its development]"
-        f"(https://github.com/sponsors/ttm); commissioned features and "
-        f"sponsored development are available too, through "
-        f"[BioSynCare](https://biosyncare.com/work-with-us).*\n"
+        f"(https://github.com/sponsors/ttm). BioSynCare also offers "
+        f"teaching, consultancy, help in projects and companies, and "
+        f"commissioned features: "
+        f"[get in touch](https://biosyncare.com/work-with-us).*\n"
     )
 
 

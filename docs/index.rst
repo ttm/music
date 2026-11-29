@@ -183,6 +183,27 @@ Where things live
 Everything in the :doc:`api` is re-exported flat from the top level, so
 ``music.note(...)`` works regardless of which submodule defines it.
 
+Support
+-------
+
+.. image:: _static/biosyncare-logo.png
+   :class: only-light
+   :width: 180px
+   :alt: BioSynCare
+   :target: https://biosyncare.com
+
+.. image:: _static/biosyncare-logo-white.png
+   :class: only-dark
+   :width: 180px
+   :alt: BioSynCare
+   :target: https://biosyncare.com
+
+``music`` is supported by `BioSynCare <https://biosyncare.com>`__, which its
+author leads. You can support it too, through `GitHub Sponsors
+<https://github.com/sponsors/ttm>`__. BioSynCare also offers teaching,
+consultancy, help in projects and companies, and commissioned features:
+`get in touch <https://biosyncare.com/work-with-us>`__.
+
 .. toctree::
    :maxdepth: 2
    :hidden:

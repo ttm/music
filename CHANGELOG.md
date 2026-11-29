@@ -11,11 +11,15 @@
 ### Changed
 
 - **The package credits BioSynCare, which now supports its
-  development.** The README carries it in a badge, in the Support section,
-  which offers commissioned work through BioSynCare, and under Further
-  information; the documentation in its sidebar, its footer and the
-  tutorial; and so do the package's docstring, its links on PyPI,
-  `CITATION.cff`, `FUNDING.yml` and the footer of every release note. The
+  development.** The README carries its logo and a badge, names it under
+  Further information, and its Support section lists what BioSynCare
+  offers institutions and companies: teaching, consultancy, help in
+  projects and companies, commissioned features, talks, reviews of code,
+  and partnership in research. The documentation credits it in its
+  sidebar, in the footer of every page, in a Support section on its first
+  page and in the tutorial; and so do the package's docstring, its links
+  on PyPI, `CITATION.cff`, `FUNDING.yml` and the footer of every release
+  note. The
   Zenodo record lists BioSynCare.com first among the author's
   affiliations, where it came fourth, and BioSynCare as a sponsor:
   `tools/zenodo_sync.py` sends a name `.zenodo.json` lists as an

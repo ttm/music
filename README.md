@@ -590,6 +590,8 @@ the rendered [API reference](https://ttm.github.io/music/).
 
 ## Support
 
+<a href="https://biosyncare.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ttm/music/master/docs/_static/biosyncare-logo-white.png"><img src="https://raw.githubusercontent.com/ttm/music/master/docs/_static/biosyncare-logo.png" alt="BioSynCare" width="180"></picture></a>
+
 `music` has been developed and maintained in the open since 2016, and is
 now supported by [BioSynCare](https://biosyncare.com) — brainwave
 entrainment, breathing, and sensory sessions — which its author leads. If it
@@ -602,10 +604,19 @@ trustworthy — the fidelity tests, the full coverage, the documented
 equations, the archived and citable releases — and keeps every bit of it
 free for everyone.
 
-**For institutions and companies:** commissioned features, integration
-support and sponsored development are available through BioSynCare, with
-the results released under the same open license. Open an issue, or get in
-touch at [biosyncare.com/work-with-us](https://biosyncare.com/work-with-us),
+**For institutions and companies**, BioSynCare offers:
+
+- teaching: courses, workshops and training for labs, classes and teams;
+- consultancy on sound synthesis, psychoacoustics, data sonification and
+  sensory stimulation;
+- help in your projects and companies, from bringing `music` into a product
+  to the stimuli of an experiment, the sonification of your data or the
+  sound of a work of art;
+- commissioned features and sponsored development of `music`;
+- talks, and reviews of audio and stimulus code;
+- partnership in research and in grant proposals.
+
+Get in touch at [biosyncare.com/work-with-us](https://biosyncare.com/work-with-us)
 to discuss scope.
 
 ## Further information

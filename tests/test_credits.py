@@ -26,11 +26,12 @@ PLACES = {
     "README.md": [
         "[![Supported by BioSynCare](https://img.shields.io/badge/"
         f"supported%20by-BioSynCare-00424E.svg)]({SITE})",
+        f'<a href="{SITE}"><picture>',
         f"now supported by [BioSynCare]({SITE})",
         f"[biosyncare.com/work-with-us]({SITE}/work-with-us)",
         f"[BioSynCare]({SITE}) makes sessions",
     ],
-    "docs/index.rst": [f"BioSynCare <{SITE}>"],
+    "docs/index.rst": [f"BioSynCare <{SITE}>", f":target: {SITE}"],
     "docs/tutorial.rst": [f"<{SITE}>`__", f"<{SITE}/work-with-us>`__"],
     "docs/conf.py": [f'"url": "{SITE}"'],
     "CITATION.cff": ["BioSynCare.com"],
@@ -44,6 +45,19 @@ def test_each_place_carries_the_credit(path):
     text = (ROOT / path).read_text()
     for expected in PLACES[path]:
         assert expected in text, f"{path} no longer says {expected!r}"
+
+
+def test_the_logos_the_readme_and_the_docs_show_are_there():
+    """The README shows them from GitHub by their full address, so that
+    PyPI shows them too, and a logo moved or renamed would leave a hole."""
+    static = ROOT / "docs" / "_static"
+    if not static.exists():
+        pytest.skip("the source distribution does not carry the images")
+    readme = (ROOT / "README.md").read_text()
+    raw = "https://raw.githubusercontent.com/ttm/music/master/docs/_static/"
+    for name in ("biosyncare-logo.png", "biosyncare-logo-white.png"):
+        assert (static / name).exists()
+        assert raw + name in readme
 
 
 def test_github_lists_biosyncare_beside_github_sponsors():

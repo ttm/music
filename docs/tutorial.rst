@@ -518,5 +518,6 @@ Where to go next
   <https://biosyncare.com>`__, which its author leads. If it is useful to
   you or your institution, `sponsoring its development
   <https://github.com/sponsors/ttm>`_ helps keep it maintained and open.
-  Commissioned features and sponsored development are available too,
-  through `BioSynCare <https://biosyncare.com/work-with-us>`__.
+  BioSynCare also offers teaching, consultancy, help in projects and
+  companies, and commissioned features: `get in touch
+  <https://biosyncare.com/work-with-us>`__.

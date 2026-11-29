@@ -157,7 +157,9 @@ BioSynCare supports the package's development. A commit whose work it paid
 for carries the trailer `Sponsored-by: BioSynCare <https://biosyncare.com>`,
 as FreeBSD's commits name their sponsors, so the support can be counted:
 `git log --grep='^Sponsored-by: BioSynCare'`. `tests/test_credits.py` lists
-every place the package credits it.
+every place the package credits it. BioSynCare's logo and mark in
+`docs/_static/` are BioSynCare's, and the package's license does not cover
+them.
 
 ## Releasing
 

@@ -78,6 +78,15 @@ html_theme_options = {
         "color-brand-primary": "#4fbecb",
         "color-brand-content": "#4fbecb",
     },
+    # BioSynCare supports the package's development: its mark, linked, at
+    # the foot of every page. The mark is BioSynCare's, used with its
+    # permission, and the package's license does not cover it.
+    "footer_icons": [{
+        "name": "BioSynCare",
+        "url": "https://biosyncare.com",
+        "html": (_DOCS / "_static" / "biosyncare.svg").read_text(),
+        "class": "",
+    }],
 }
 
 # Where the pages are served. The sitemap lists them against it, each page's

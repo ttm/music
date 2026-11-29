@@ -57,6 +57,12 @@ ROLE_IDS = {
     "rightsholder", "supervisor", "sponsor", "workpackageleader", "other",
 }
 
+#: The names in ``.zenodo.json`` that are organisations, not people. Its
+#: legacy schema has no field that says so, so they are listed here, sent
+#: as organisations, and exempt from the "Family, Given" form a person's
+#: name must take.
+ORGANISATIONS = {"BioSynCare"}
+
 
 class SyncError(RuntimeError):
     """Something went wrong that the caller should see, not a traceback."""
@@ -130,10 +136,13 @@ def split_name(name):
 
 def as_person(entry, *, default_role=None):
     """One creator or contributor, in the API's shape."""
-    family, given = split_name(entry["name"])
-    person = {"type": "personal", "family_name": family}
-    if given:
-        person["given_name"] = given
+    if entry["name"] in ORGANISATIONS:
+        person = {"type": "organizational", "name": entry["name"]}
+    else:
+        family, given = split_name(entry["name"])
+        person = {"type": "personal", "family_name": family}
+        if given:
+            person["given_name"] = given
     if entry.get("orcid"):
         person["identifiers"] = [{"scheme": "orcid",
                                   "identifier": entry["orcid"]}]
@@ -459,6 +468,8 @@ def describe(metadata, custom_fields=None):
     """A readable rendering of what would be sent."""
     def named(person):
         who = person["person_or_org"]
+        if who["type"] == "organizational":
+            return who["name"]
         return f"{who['family_name']}, {who.get('given_name', '')}"
 
     lines = [f"  title         {metadata['title']}"]

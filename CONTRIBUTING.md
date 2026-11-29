@@ -151,6 +151,14 @@ package's warnings, and fails if any other module calls `warnings.warn`.
   most valuable thing in the file.
 - New work does not go in `legacy/`.
 
+## Sponsored work
+
+BioSynCare supports the package's development. A commit whose work it paid
+for carries the trailer `Sponsored-by: BioSynCare <https://biosyncare.com>`,
+as FreeBSD's commits name their sponsors, so the support can be counted:
+`git log --grep='^Sponsored-by: BioSynCare'`. `tests/test_credits.py` lists
+every place the package credits it.
+
 ## Releasing
 
 Maintainers only, and [`RELEASING.md`](RELEASING.md) is the procedure. The

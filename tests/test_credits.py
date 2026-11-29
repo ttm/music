@@ -1,0 +1,104 @@
+"""Where the package credits BioSynCare, which supports its development.
+
+The credit is in a dozen places -- the README, the documentation, the
+archival record, the package's metadata, the package itself and the
+release notes -- so this lists them, and changing its wording, its address
+or the sponsor is one decision rather than a search. A place removed there
+is removed here.
+"""
+
+import importlib
+import json
+import pathlib
+import re
+import runpy
+from importlib.metadata import metadata
+
+import pytest
+
+import music
+
+ROOT = pathlib.Path(__file__).parent.parent
+SITE = "https://biosyncare.com"
+
+#: Each file that carries the credit, and what it says there.
+PLACES = {
+    "README.md": [
+        "[![Supported by BioSynCare](https://img.shields.io/badge/"
+        f"supported%20by-BioSynCare-00424E.svg)]({SITE})",
+        f"now supported by [BioSynCare]({SITE})",
+        f"[biosyncare.com/work-with-us]({SITE}/work-with-us)",
+        f"[BioSynCare]({SITE}) makes sessions",
+    ],
+    "docs/index.rst": [f"BioSynCare <{SITE}>"],
+    "docs/tutorial.rst": [f"<{SITE}>`__", f"<{SITE}/work-with-us>`__"],
+    "docs/conf.py": [f'"url": "{SITE}"'],
+    "CITATION.cff": ["BioSynCare.com"],
+    "pyproject.toml": [f"BioSynCare = '{SITE}'"],
+    "CONTRIBUTING.md": [f"Sponsored-by: BioSynCare <{SITE}>"],
+}
+
+
+@pytest.mark.parametrize("path", sorted(PLACES))
+def test_each_place_carries_the_credit(path):
+    text = (ROOT / path).read_text()
+    for expected in PLACES[path]:
+        assert expected in text, f"{path} no longer says {expected!r}"
+
+
+def test_github_lists_biosyncare_beside_github_sponsors():
+    funding = ROOT / ".github" / "FUNDING.yml"
+    if not funding.exists():
+        pytest.skip("the source distribution does not carry .github/")
+    assert f"custom: ['{SITE}']" in funding.read_text()
+
+
+def test_the_archival_record_names_it_first_and_as_a_sponsor():
+    record = json.loads((ROOT / ".zenodo.json").read_text())
+    author = record["creators"][0]
+    assert author["affiliation"].startswith("BioSynCare.com,")
+    assert author["affiliations"][0] == {"name": "BioSynCare.com"}
+    sponsor = {"name": "BioSynCare", "type": "Sponsor"}
+    assert sponsor in record["contributors"]
+
+
+def test_every_release_note_ends_with_it():
+    from tools.release import release_notes
+
+    footer = release_notes("2.2.0").rsplit("---", 1)[1]
+    assert f"[BioSynCare]({SITE})" in footer
+
+
+def test_pypi_and_pip_show_list_it():
+    assert f"BioSynCare, {SITE}" in metadata("music").get_all("Project-URL")
+
+
+def test_help_names_the_authors_and_the_credit():
+    authors = re.findall(r"([^,<]+?)\s*<", metadata("music")["Author-email"])
+    assert music.__author__ == ", ".join(name.strip() for name in authors)
+    assert SITE in music.__credits__
+    assert SITE in music.__doc__
+
+
+def test_python_m_music_prints_links_article_and_credit(capsys):
+    runpy.run_module("music", run_name="__main__")
+    shown = capsys.readouterr().out
+    assert shown.startswith(f"music {music.__version__}: ")
+    assert re.search(rf"^BioSynCare +{re.escape(SITE)}$", shown, re.M)
+    assert "arXiv:1412.6853" in shown
+    assert shown.rstrip().endswith(f"{music.__credits__}.")
+
+
+def test_importing_the_entry_point_prints_nothing(capsys):
+    importlib.import_module("music.__main__")
+    assert capsys.readouterr().out == ""
+
+
+def test_the_article_is_the_one_citation_cff_names():
+    from music.__main__ import ARTICLE
+
+    cff = (ROOT / "CITATION.cff").read_text()
+    preferred = cff.split("preferred-citation:")[1]
+    title = re.search(r"title: (.+)", preferred).group(1).strip()
+    assert title in ARTICLE
+    assert "1412.6853" in preferred

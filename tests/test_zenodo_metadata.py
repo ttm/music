@@ -57,12 +57,32 @@ def test_dates_use_the_shape_the_ingestion_validates(metadata):
 
 def test_creators_and_contributors_are_named_family_first(metadata):
     """Zenodo reads these family-name-first, which is how a contributor
-    once ended up recorded with his given name as his surname."""
+    once ended up recorded with his given name as his surname. An
+    organisation has no family name, and is exempt only by being listed
+    as one."""
+    from tools.zenodo_sync import ORGANISATIONS
+
     for group in ("creators", "contributors"):
         for person in metadata.get(group, []):
+            if person["name"] in ORGANISATIONS:
+                continue
             assert "," in person["name"], (
                 f"{person['name']!r} should read 'Family, Given'"
             )
+
+
+def test_an_organisation_is_sent_as_one():
+    """BioSynCare is a sponsor, not a person whose surname is BioSynCare."""
+    from tools.zenodo_sync import as_person, describe
+
+    sponsor = as_person({"name": "BioSynCare", "type": "Sponsor"})
+    assert sponsor == {
+        "person_or_org": {"type": "organizational", "name": "BioSynCare"},
+        "role": {"id": "sponsor"},
+    }
+    shown = describe({"title": "music", "contributors": [sponsor],
+                      "subjects": []})
+    assert "contributor   BioSynCare  [sponsor]" in shown
 
 
 def test_subjects_carry_a_scheme_and_a_resolvable_identifier(metadata):

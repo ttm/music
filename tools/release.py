@@ -256,11 +256,13 @@ def release_notes(version):
         f"(https://github.com/ttm/music/blob/master/CHANGELOG.md)\n\n"
         f"---\n\n{body}\n"
         f"\n---\n\n"
-        f"*Maintained in the open since 2016. If `music` is useful to you "
+        f"*Maintained in the open since 2016, now with support from "
+        f"[BioSynCare](https://biosyncare.com). If `music` is useful to you "
         f"or your institution, consider "
         f"[sponsoring its development]"
         f"(https://github.com/sponsors/ttm); commissioned features and "
-        f"sponsored development are available too.*\n"
+        f"sponsored development are available too, through "
+        f"[BioSynCare](https://biosyncare.com/work-with-us).*\n"
     )
 
 

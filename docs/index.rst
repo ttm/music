@@ -201,4 +201,5 @@ Everything in the :doc:`api` is re-exported flat from the top level, so
    GitHub <https://github.com/ttm/music>
    Issues <https://github.com/ttm/music/issues>
    Sponsor <https://github.com/sponsors/ttm>
+   BioSynCare <https://biosyncare.com>
    MASS framework <https://github.com/ttm/mass/>

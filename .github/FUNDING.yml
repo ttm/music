@@ -1,4 +1,4 @@
-# One canonical funding destination. GitHub renders no button until the
-# account is enrolled in the Sponsors program, so this stays invisible
-# until then rather than pointing anywhere broken.
+# What GitHub lists under "Sponsor this project": GitHub Sponsors for the
+# maintainer, and BioSynCare, which supports the package's development.
 github: ttm
+custom: ['https://biosyncare.com']

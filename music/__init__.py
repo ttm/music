@@ -10,6 +10,7 @@ the oscillators for a pitch that moves are in ``music.core.synths``, and
 SSTIM descriptions in ``music.stimulation.sstim``.
 
 The tutorial and the reference are at https://ttm.github.io/music/.
+Its development is supported by BioSynCare, https://biosyncare.com.
 """
 
 from importlib.metadata import (PackageNotFoundError as _NotFound,
@@ -19,6 +20,10 @@ try:
     __version__ = _version("music")
 except _NotFound:  # pragma: no cover - running from a checkout
     __version__ = "0.0.0.dev0"
+
+# help(music) prints these under AUTHOR and CREDITS.
+__author__ = "Renato Fabbri, Jacopo Donati"
+__credits__ = "Developed with support from BioSynCare, https://biosyncare.com"
 
 from ._rate import get_sample_rate, set_sample_rate
 from .utils import (

@@ -1,3 +1,28 @@
+## [Unreleased]
+
+### Added
+
+- **`python -m music` says what is installed, where to read about it,
+  how to cite it and who supports it.** It prints the version, the
+  project's links as the installed metadata lists them, the article the
+  package implements, and the credit. `help(music)` prints the authors and
+  the credit too, under AUTHOR and CREDITS.
+
+### Changed
+
+- **The package credits BioSynCare, which now supports its
+  development.** The README carries it in a badge, in the Support section,
+  which offers commissioned work through BioSynCare, and under Further
+  information; the documentation in its sidebar, its footer and the
+  tutorial; and so do the package's docstring, its links on PyPI,
+  `CITATION.cff`, `FUNDING.yml` and the footer of every release note. The
+  Zenodo record lists BioSynCare.com first among the author's
+  affiliations, where it came fourth, and BioSynCare as a sponsor:
+  `tools/zenodo_sync.py` sends a name `.zenodo.json` lists as an
+  organisation as one, where it sent every name as a person's.
+  `tests/test_credits.py` lists every place, so a change to the credit is
+  one decision.
+
 ## [2.2.0] - 2026-11-28
 
 ### Added

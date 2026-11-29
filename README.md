@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/ttm/music/blob/master/LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22151793.svg)](https://doi.org/10.5281/zenodo.22151793)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ttm/music/blob/master/examples/listen.ipynb)
+[![Supported by BioSynCare](https://img.shields.io/badge/supported%20by-BioSynCare-00424E.svg)](https://biosyncare.com)
 
 **Extreme-fidelity synthesis of musical elements.**
 
@@ -125,6 +126,8 @@ pip install music
 Requires Python 3.10 or newer. Everything needed to synthesise, filter and
 write audio comes with it; the dependencies are declared in
 [pyproject.toml](https://github.com/ttm/music/blob/master/pyproject.toml).
+`python -m music` then prints the version installed, where to read about
+it, how to cite it and who supports its development.
 
 The rest is optional, an extra at a time. `PrimaryTables.draw_tables()`,
 which plots the waveform tables so you can look at them, needs matplotlib:
@@ -587,9 +590,11 @@ the rendered [API reference](https://ttm.github.io/music/).
 
 ## Support
 
-`music` has been developed and maintained in the open since 2016. If it is
-useful to you, your research or your institution, please consider supporting
-its continued development through
+`music` has been developed and maintained in the open since 2016, and is
+now supported by [BioSynCare](https://biosyncare.com) — brainwave
+entrainment, breathing, and sensory sessions — which its author leads. If it
+is useful to you, your research or your institution, please consider
+supporting its continued development through
 [GitHub Sponsors](https://github.com/sponsors/ttm).
 
 Sponsorship pays for the unglamorous work that makes a scientific package
@@ -598,11 +603,19 @@ equations, the archived and citable releases — and keeps every bit of it
 free for everyone.
 
 **For institutions and companies:** commissioned features, integration
-support and sponsored development are available, with the results released
-under the same open license. Open an issue or get in touch to discuss scope.
+support and sponsored development are available through BioSynCare, with
+the results released under the same open license. Open an issue, or get in
+touch at [biosyncare.com/work-with-us](https://biosyncare.com/work-with-us),
+to discuss scope.
 
 ## Further information
 
 Music is primarily intended for artistic use, psychophysics experiments and [data sonification](https://github.com/ttm/music/tree/master/examples/sonification.py).
+
+[BioSynCare](https://biosyncare.com) makes sessions for iOS, Android and the
+web from techniques the stimulation toolkit also renders, among them
+binaural, monaural and isochronic beats. The toolkit describes its stimuli in
+[SSTIM](https://w3c-cg.github.io/sstim/), the vocabulary of the W3C Sensory
+Stimulation Vocabulary Community Group.
 
 You can find an example in [Versinus](https://github.com/ttm/versinus), an animated visualization method for evolving networks that uses Music to render the musical track that represents networks structures.

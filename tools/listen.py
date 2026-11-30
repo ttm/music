@@ -166,6 +166,13 @@ def notebook(found=None):
                                _SINGING_SETUP))
         cells.append(_cell("code", block.name, block.code + "\n\n"
                            "Audio(sound, rate=music.get_sample_rate())"))
+    cells.append(_cell(
+        "markdown", "closing",
+        "## More\n\n"
+        f"[The documentation]({SITE}) and [its tutorial]({SITE}tutorial.html) "
+        "go further, and `python -m music` prints how to cite the package. "
+        "`music` is developed in the open, with support from "
+        "[BioSynCare](https://biosyncare.com), which its author leads."))
     document = {
         "cells": cells,
         "metadata": {

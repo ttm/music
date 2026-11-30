@@ -93,6 +93,9 @@ Install
 
    pip install music
 
+Then ``python -m music`` prints the version installed, where to read about
+it, how to cite it and who supports its development.
+
 Or from a checkout, which is convenient for hacking and debugging:
 
 .. code-block:: console

@@ -37,6 +37,7 @@ PLACES = {
     "CITATION.cff": ["BioSynCare.com"],
     "pyproject.toml": [f"BioSynCare = '{SITE}'"],
     "CONTRIBUTING.md": [f"[BioSynCare]({SITE}) supports the package's"],
+    "examples/listen.ipynb": [f"[BioSynCare]({SITE}), which its author leads"],
 }
 
 
@@ -65,6 +66,13 @@ def test_github_lists_biosyncare_beside_github_sponsors():
     if not funding.exists():
         pytest.skip("the source distribution does not carry .github/")
     assert f"custom: ['{SITE}']" in funding.read_text()
+
+
+def test_the_new_issue_page_offers_commissioned_work():
+    chooser = ROOT / ".github" / "ISSUE_TEMPLATE" / "config.yml"
+    if not chooser.exists():
+        pytest.skip("the source distribution does not carry .github/")
+    assert f"url: {SITE}/work-with-us" in chooser.read_text()
 
 
 def test_the_archival_record_names_it_first_and_as_a_sponsor():

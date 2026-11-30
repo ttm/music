@@ -1232,6 +1232,25 @@ sync gave the record its nineteen controlled subjects and the release
 notes, all nine of their bold headlines intact, two of them opening with
 code, verified through the record and its DataCite export.
 
+## Released: 2.3.0, 2026-11-30
+
+Who stands behind the package went out as 2.3.0, a minor release:
+`python -m music` prints the version, the project's links, the article to
+cite and the credit, `help(music)` names the authors and the credit, and
+nothing is removed. BioSynCare, which now supports the package's
+development, is credited in the README, the documentation, the project's
+links on PyPI and the Zenodo record, where Æterni Anima joined the
+author's affiliations. The release gate passed whole on the commit the
+artifacts were built from; GEMET again gave no answer, and its subject was
+confirmed in Zenodo's copy, as the gate has allowed since 2.2.0. CI passed
+on every job, and PyPI has the wheel and the source distribution. Zenodo
+archived it as 10.5281/zenodo.24674532 within six seconds of the release
+event, already in the BioSynCare community, and the sync gave the record
+its nineteen controlled subjects, the author's affiliations as a list
+rather than one string, and the release notes, all three of their bold
+headlines intact, one of them opening with code, verified through the
+record and its DataCite export.
+
 ## Open after the September 2026 audits
 
 What the audits found and did not fix, and why. Each is recorded where

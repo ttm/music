@@ -36,7 +36,7 @@ PLACES = {
     "docs/conf.py": [f'"url": "{SITE}"'],
     "CITATION.cff": ["BioSynCare.com"],
     "pyproject.toml": [f"BioSynCare = '{SITE}'"],
-    "CONTRIBUTING.md": [f"Sponsored-by: BioSynCare <{SITE}>"],
+    "CONTRIBUTING.md": [f"[BioSynCare]({SITE}) supports the package's"],
 }
 
 

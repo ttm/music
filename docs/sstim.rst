@@ -19,10 +19,9 @@ render a valid description differently and still be right. What the
 package can promise, it promises for its own renders.
 
 The `SSTIM stakeholder directory <https://w3c-cg.github.io/sstim/ecosystem/directory/>`_
-lists music as an auditory project at candidate review status. This
-is a source-backed listing, not a certification or a canonical SSTIM
-implementation record. Renato Fabbri maintains both projects. The
-package's own rendering conventions remain separate from SSTIM.
+lists music as an auditory project (Candidate: review pending).
+Renato Fabbri maintains both projects. As the directory says,
+"A listing records relevance to the field and nothing more."
 
 Writing a stimulus, and rendering it back
 -----------------------------------------
@@ -332,9 +331,9 @@ where the JSON is ``{"sample_rate": 48000, "controls":
 {"modulation_depth": 0.7}}``. Its report gives the package's version,
 the stimulus and what rendered it, the shape, the peak and RMS, and
 SHA-256 digests of the samples, as little-endian float64, of the
-arguments, and of the exact input Turtle bytes. Validation and rendering
-consume one parsed source snapshot. These identify a render on this
-installation, not an agreement between engines. ``--official`` validates
+arguments, and of the Turtle file's bytes. The tool reads the file once,
+so what it validates is what it renders. The digests identify a render
+on this installation, not an agreement between engines. ``--official`` validates
 against SSTIM's Full profile, and ``--sstim-version`` selects a different
 frozen release for that check. The report separates the package's
 baseline (0.20.0) from the release actually used for validation.

@@ -18,6 +18,12 @@ oscillator, phase, gain or random generator, so another engine can
 render a valid description differently and still be right. What the
 package can promise, it promises for its own renders.
 
+The `SSTIM stakeholder directory <https://w3c-cg.github.io/sstim/ecosystem/directory/>`_
+lists music as an auditory project at candidate review status. This
+is a source-backed listing, not a certification or a canonical SSTIM
+implementation record. Renato Fabbri maintains both projects. The
+package's own rendering conventions remain separate from SSTIM.
+
 Writing a stimulus, and rendering it back
 -----------------------------------------
 
@@ -325,10 +331,15 @@ From the command line
 where the JSON is ``{"sample_rate": 48000, "controls":
 {"modulation_depth": 0.7}}``. Its report gives the package's version,
 the stimulus and what rendered it, the shape, the peak and RMS, and
-SHA-256 digests of the samples, as little-endian float64, and of the
-arguments, which identify a render on this installation and nothing
-more. ``--official`` also validates the file against SSTIM's Full
-profile, and ``--wav`` writes the samples as 24-bit PCM.
+SHA-256 digests of the samples, as little-endian float64, of the
+arguments, and of the exact input Turtle bytes. Validation and rendering
+consume one parsed source snapshot. These identify a render on this
+installation, not an agreement between engines. ``--official`` validates
+against SSTIM's Full profile, and ``--sstim-version`` selects a different
+frozen release for that check. The report separates the package's
+baseline (0.20.0) from the release actually used for validation.
+Checking a newer release is not a declaration of full compatibility
+with it. ``--wav`` writes the samples as 24-bit PCM.
 
 None of this is an agreement between engines. A shared reference for
 phase and amplitude, a random stream, a localization model, calibration

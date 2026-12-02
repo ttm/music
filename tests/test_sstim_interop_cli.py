@@ -173,3 +173,21 @@ def test_version_and_source_bounds(tmp_path):
     large.write_bytes(b" " * (harness.MAX_TURTLE_BYTES + 1))
     with pytest.raises(ValueError, match="byte budget"):
         harness.check(large, ARGUMENTS)
+
+
+def test_invalid_utf8_turtle_has_a_read_error(tmp_path):
+    turtle = tmp_path / "invalid.ttl"
+    turtle.write_bytes(b"\xff")
+    with pytest.raises(ValueError, match="cannot read local Turtle file"):
+        harness.check(turtle, ARGUMENTS)
+
+
+def test_cli_version_requires_official(capsys):
+    with pytest.raises(SystemExit) as exc:
+        harness.main([str(TURTLE), str(ARGUMENTS),
+                      "--sstim-version", "0.21.0"])
+    assert exc.value.code == 2
+    error = capsys.readouterr().err
+    assert "--sstim-version requires --official" in error
+    assert "usage:" in error
+    assert "Traceback" not in error

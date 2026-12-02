@@ -19,17 +19,20 @@ import json
 from pathlib import Path
 
 import numpy as np
+from rdflib import Graph
 
 import music
 from music.stimulation.sstim import (
     SSTIM_VERSION, SstimBeat, SstimStimulus, from_sstim_graph, render_sstim,
     validate_sstim,
 )
+from music.stimulation.sstim._vocabulary import MAX_TURTLE_BYTES, read_graph
 
 _KEYS = {"sample_rate", "duration", "controls", "profile"}
 
 
-def check(turtle, arguments, *, official=False, wav=None):
+def check(turtle, arguments, *, official=False, wav=None,
+          official_version=None):
     """Report on rendering a local description with the given arguments."""
     path = Path(arguments)
     if not path.is_file() or path.stat().st_size > 8192:
@@ -44,22 +47,38 @@ def check(turtle, arguments, *, official=False, wav=None):
         raise ValueError(
             "the arguments must be an object of sample_rate, duration, "
             "controls and profile, its controls an object")
+    if official_version is not None and not official:
+        raise ValueError("official_version requires official validation")
+    validation_version = ((official_version or SSTIM_VERSION)
+                          if official else None)
+    # Hash and parse the same bounded input snapshot that both validation
+    # and rendering consume, rather than reopening a mutable path.
+    turtle_path = Path(turtle)
+    if not turtle_path.is_file():
+        raise ValueError("expected an existing local Turtle file")
+    with turtle_path.open("rb") as stream:
+        source = stream.read(MAX_TURTLE_BYTES + 1)
+    if len(source) > MAX_TURTLE_BYTES:
+        raise ValueError("Turtle input exceeds byte budget")
+    graph = read_graph(Graph().parse(data=source.decode("utf-8"),
+                                     format="turtle"))
     conforms = None
     if official:
-        conforms = bool(validate_sstim(Path(turtle),
-                                       version=SSTIM_VERSION).ok)
+        conforms = bool(validate_sstim(graph, version=validation_version).ok)
         if not conforms:
             raise ValueError(f"the description does not conform to SSTIM "
-                             f"{SSTIM_VERSION}'s Full profile")
-    described = from_sstim_graph(Path(turtle), **given)
+                             f"{validation_version}'s Full profile")
+    described = from_sstim_graph(graph, **given)
     if not isinstance(described, (SstimStimulus, SstimBeat)):
         raise ValueError("the tool renders a single stimulus, not a session")
-    samples = np.asarray(render_sstim(Path(turtle), **given), dtype=float)
+    samples = np.asarray(render_sstim(graph, **given), dtype=float)
     if samples.ndim not in (1, 2) or not np.isfinite(samples).all():
         raise ValueError("the render returned invalid samples")
     canonical = np.ascontiguousarray(samples, dtype="<f8")
     result = {
         "sstim_version": SSTIM_VERSION,
+        "validation_sstim_version": validation_version,
+        "source_sha256": sha256(source).hexdigest(),
         "sstim_full_profile_conforms": conforms,
         "engine": "music",
         "music_version": music.__version__,
@@ -92,11 +111,14 @@ def main(argv=None):
                         help="render_sstim's keyword arguments, in JSON")
     parser.add_argument("--official", action="store_true",
                         help="Validate against SSTIM's Full profile first")
+    parser.add_argument("--sstim-version",
+                        help="Frozen release to validate with --official")
     parser.add_argument("--wav", help="Also write the render, as PCM24 WAV")
     parser.add_argument("--json", help="Also write the report to this path")
     args = parser.parse_args(argv)
     result = check(args.turtle, args.arguments,
-                   official=args.official, wav=args.wav)
+                   official=args.official, wav=args.wav,
+                   official_version=args.sstim_version)
     encoded = json.dumps(result, indent=2) + "\n"
     print(encoded, end="")
     if args.json:

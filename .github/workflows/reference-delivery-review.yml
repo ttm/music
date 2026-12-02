@@ -1,0 +1,24 @@
+name: Reference delivery verification
+on:
+  push:
+    branches: [review/sstim-reference-delivery-20261202]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install '.[sstim]' 'sstim==0.2.1'
+      - run: python tools/delivery_reference_demo.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: music-reference-delivery-evidence
+          path: delivery-evidence/

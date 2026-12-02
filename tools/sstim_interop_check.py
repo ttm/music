@@ -56,12 +56,15 @@ def check(turtle, arguments, *, official=False, wav=None,
     turtle_path = Path(turtle)
     if not turtle_path.is_file():
         raise ValueError("expected an existing local Turtle file")
-    with turtle_path.open("rb") as stream:
-        source = stream.read(MAX_TURTLE_BYTES + 1)
-    if len(source) > MAX_TURTLE_BYTES:
-        raise ValueError("Turtle input exceeds byte budget")
-    graph = read_graph(Graph().parse(data=source.decode("utf-8"),
-                                     format="turtle"))
+    try:
+        with turtle_path.open("rb") as stream:
+            source = stream.read(MAX_TURTLE_BYTES + 1)
+        if len(source) > MAX_TURTLE_BYTES:
+            raise ValueError("Turtle input exceeds byte budget")
+        text = source.decode("utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise ValueError("cannot read local Turtle file") from exc
+    graph = read_graph(Graph().parse(data=text, format="turtle"))
     conforms = None
     if official:
         conforms = bool(validate_sstim(graph, version=validation_version).ok)
@@ -116,6 +119,8 @@ def main(argv=None):
     parser.add_argument("--wav", help="Also write the render, as PCM24 WAV")
     parser.add_argument("--json", help="Also write the report to this path")
     args = parser.parse_args(argv)
+    if args.sstim_version is not None and not args.official:
+        parser.error("--sstim-version requires --official")
     result = check(args.turtle, args.arguments,
                    official=args.official, wav=args.wav,
                    official_version=args.sstim_version)

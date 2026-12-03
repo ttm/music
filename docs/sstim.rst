@@ -333,9 +333,9 @@ the stimulus and what rendered it, the shape, the peak and RMS, and
 SHA-256 digests of the samples, as little-endian float64, of the
 arguments, and of the Turtle file's bytes. The tool reads the file once,
 so what it validates is what it renders. The digests identify a render
-on this installation, not an agreement between engines. ``--official`` validates
-against SSTIM's Full profile, and ``--sstim-version`` selects a different
-frozen release for that check. The report separates the package's
+on this installation and nothing more. ``--official`` validates against
+SSTIM's Full profile, and ``--sstim-version`` selects a different frozen
+release for that check. The report separates the package's
 baseline (0.20.0) from the release actually used for validation.
 Checking a newer release is not a declaration of full compatibility
 with it. ``--wav`` writes the samples as 24-bit PCM.

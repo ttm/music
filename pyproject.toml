@@ -28,7 +28,7 @@ optional-dependencies = { plot = [
     'scipy >= 1.11.1',
 ], sstim = [
     'rdflib >= 7.0',
-    'sstim >= 0.2.0, < 0.3',
+    'sstim >= 0.2.0, < 0.5',
 ], dev = [
     # The suite tests the structures, which need the extra's sympy.
     'music[structures]',

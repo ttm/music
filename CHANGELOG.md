@@ -2,6 +2,13 @@
 
 ### Changed
 
+- **The `sstim` extra accepts SSTIM's validator up to 0.4,** not only
+  0.2. Its 0.4 release can validate with explicit local context,
+  supplemental shapes and an implementation identity check, which
+  `sstim.validate` offers directly. The descriptions the package writes,
+  and the ones written elsewhere among its fixtures, conform to SSTIM's
+  Full profile under the validator's 0.2, 0.3 and 0.4 alike.
+
 - **The SSTIM interoperability checker identifies the exact input it renders.**
   It reads the Turtle once, records its SHA-256 digest, and reports the
   frozen release used for validation separately from the package's own

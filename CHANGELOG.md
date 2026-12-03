@@ -2,6 +2,12 @@
 
 ### Changed
 
+- **The SSTIM interoperability checker identifies the exact input it renders.**
+  It reads the Turtle once, records its SHA-256 digest, and reports the
+  frozen release used for validation separately from the package's own
+  SSTIM version. `--sstim-version` selects that release with `--official`.
+  The SSTIM documentation also links to the project's directory entry.
+
 - **The listening notebook closes with where to read further, how to cite
   the package and who supports it.** GitHub's New issue page offers
   commissioned work through BioSynCare, and the documentation's Install

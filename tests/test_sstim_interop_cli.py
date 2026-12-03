@@ -1,5 +1,6 @@
 """The tool that renders another tool's description, and its limits."""
 
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -23,6 +24,8 @@ def test_the_report_is_stable_and_claims_no_portable_samples(tmp_path):
     assert first["rendered_by"] == "music.amplitude_modulation"
     assert first["sstim_version"] == "0.20.0"
     assert first["sstim_full_profile_conforms"] is None
+    assert first["validation_sstim_version"] is None
+    assert first["source_sha256"] == sha256(TURTLE.read_bytes()).hexdigest()
     assert first["exact_pcm_cross_vendor"] is False
     assert first["rms"] > 0
     assert len(first["render_sha256"]) == 64
@@ -134,3 +137,57 @@ def test_the_three_conform_to_sstims_full_profile():
                                FIXTURES / (stem + ".render.json"),
                                official=True)
         assert result["sstim_full_profile_conforms"] is True
+
+
+def test_validation_and_render_use_the_same_source_snapshot(tmp_path,
+                                                          monkeypatch):
+    turtle = tmp_path / "stimulus.ttl"
+    original = TURTLE.read_bytes()
+    turtle.write_bytes(original)
+    received = []
+
+    class Result:
+        ok = True
+
+    def validate(graph, *, version):
+        received.append(version)
+        turtle.write_text("invalid Turtle", encoding="utf-8")
+        return Result()
+
+    monkeypatch.setattr(harness, "validate_sstim", validate)
+    report = harness.check(turtle, ARGUMENTS, official=True,
+                           official_version="0.21.0")
+    assert received == ["0.21.0"]
+    assert report["source_sha256"] == sha256(original).hexdigest()
+    assert report["validation_sstim_version"] == "0.21.0"
+    assert report["sstim_version"] == "0.20.0"
+    assert report["shape"] == [1920]
+
+
+def test_version_and_source_bounds(tmp_path):
+    with pytest.raises(ValueError, match="requires official"):
+        harness.check(TURTLE, ARGUMENTS, official_version="0.21.0")
+    with pytest.raises(ValueError, match="existing local Turtle"):
+        harness.check(tmp_path / "missing.ttl", ARGUMENTS)
+    large = tmp_path / "large.ttl"
+    large.write_bytes(b" " * (harness.MAX_TURTLE_BYTES + 1))
+    with pytest.raises(ValueError, match="byte budget"):
+        harness.check(large, ARGUMENTS)
+
+
+def test_invalid_utf8_turtle_has_a_read_error(tmp_path):
+    turtle = tmp_path / "invalid.ttl"
+    turtle.write_bytes(b"\xff")
+    with pytest.raises(ValueError, match="cannot read local Turtle file"):
+        harness.check(turtle, ARGUMENTS)
+
+
+def test_cli_version_requires_official(capsys):
+    with pytest.raises(SystemExit) as exc:
+        harness.main([str(TURTLE), str(ARGUMENTS),
+                      "--sstim-version", "0.21.0"])
+    assert exc.value.code == 2
+    error = capsys.readouterr().err
+    assert "--sstim-version requires --official" in error
+    assert "usage:" in error
+    assert "Traceback" not in error

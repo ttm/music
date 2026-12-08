@@ -10,12 +10,13 @@ from tools.check_wheel import (ROOT, SMOKE, WheelCheckError, check_wheel,
                                main, wheel_version)
 
 
-def _wheel(tmp_path, package, name='music', version='9.9.9'):
+def _wheel(tmp_path, package, name='music', version='9.9.9', description=''):
     """A local wheel fixture that pip can install without a build backend."""
     directory = f'{name}-{version}.dist-info'
     contents = {
         f'{directory}/METADATA': (
-            f'Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n'),
+            f'Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n'
+            + (f'\n{description}' if description else '')),
         f'{directory}/WHEEL': (
             'Wheel-Version: 1.0\nGenerator: music-wheel-test\n'
             'Root-Is-Purelib: true\nTag: py3-none-any\n'),
@@ -30,13 +31,19 @@ def _wheel(tmp_path, package, name='music', version='9.9.9'):
     return path
 
 
-def test_wheel_smoke_uses_the_installed_artifact_and_its_own_version(
-        tmp_path, monkeypatch):
-    """A fake release version distinguishes the artifact from the checkout."""
+def _checkout_package():
+    """The checkout's modules, as a wheel carries them."""
     package = {path.relative_to(ROOT).as_posix(): path.read_bytes()
                for path in (ROOT / 'music').rglob('*.py')}
     package['music/py.typed'] = b''
-    wheel = _wheel(tmp_path, package)
+    return package
+
+
+def test_wheel_smoke_uses_the_installed_artifact_and_its_own_version(
+        tmp_path, monkeypatch):
+    """A fake release version distinguishes the artifact from the checkout."""
+    wheel = _wheel(tmp_path, _checkout_package(),
+                   description=(ROOT / 'README.md').read_text('utf-8'))
     monkeypatch.setenv('PYTHONPATH', str(ROOT))
 
     report = check_wheel(wheel)
@@ -46,6 +53,20 @@ def test_wheel_smoke_uses_the_installed_artifact_and_its_own_version(
     installed = Path(report.splitlines()[0].split(' from ', 1)[1])
     assert not installed.is_relative_to(ROOT)
     assert not installed.exists(), 'the temporary install must be cleaned up'
+
+
+@pytest.mark.parametrize('description, failure', [
+    ('No code to copy.\n', 'no Python quickstart'),
+    ('```python\nimport numpy, music\n'
+     'music.write_wav_mono(numpy.zeros(143325), "scale.wav",'
+     ' normalize=False)\n```\n', 'scale.wav has a silent note'),
+])
+def test_the_quickstart_pypi_shows_must_run_and_be_heard(
+        tmp_path, description, failure):
+    """The wheel's description is the first code a newcomer copies."""
+    wheel = _wheel(tmp_path, _checkout_package(), description=description)
+    with pytest.raises(WheelCheckError, match=failure):
+        check_wheel(wheel)
 
 
 def test_a_wheel_without_music_cannot_borrow_the_editable_checkout(

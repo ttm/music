@@ -76,9 +76,14 @@ python tools/check_wheel.py --wheel dist/music-1.8.1-py3-none-any.whl
 The checker installs the selected wheel without dependencies or network
 access into a temporary directory. A separate Python process outside the
 checkout verifies that imports and distribution metadata came from that
-installation, checks its version and typing marker, then exercises
-normalization, mono/stereo WAV/FLAC fades at a nondefault rate, and short
-session transitions. Dependencies come from the current environment.
+installation, checks its version and typing marker, and runs the
+quickstart PyPI shows: the first Python block of the wheel's own
+description, in an empty folder. It reads the WAV that block writes back
+with the standard library (mono, 44.1 kHz, about 3.25 seconds, no silent
+note), then exercises normalization, mono/stereo WAV/FLAC fades at a
+nondefault rate, and short session transitions. A change to the README's
+first block changes the constants at the top of `tools/wheel_smoke.py`
+with it. Dependencies come from the current environment.
 The same check runs in CI on Linux, macOS and Windows with Python 3.12.
 Each job builds and installs the wheel with its runtime dependencies
 before checking a separate temporary installation outside the checkout.

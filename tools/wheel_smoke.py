@@ -4,8 +4,18 @@ from __future__ import annotations
 import argparse
 from importlib import metadata
 import importlib.util
+import os
 from pathlib import Path
+import re
 import sys
+import wave
+
+#: What the README's first block, the first code PyPI shows, writes:
+#: thirteen notes of a quarter second, mono, at the default 44.1 kHz.
+#: Change these with that block.
+QUICKSTART_WAV = 'scale.wav'
+QUICKSTART_NOTES = 13
+QUICKSTART_SECONDS = QUICKSTART_NOTES * 0.25
 
 
 def _require(condition: bool, message: str) -> None:
@@ -21,6 +31,49 @@ def _check_origins(target: Path) -> None:
                       and Path(location).resolve().is_relative_to(target))
             _require(inside,
                      f'{name} came from outside the wheel: {location}')
+
+
+def _run_the_quickstart(metadata_path: Path) -> None:
+    """Run the quickstart as a newcomer would, and check what it wrote.
+
+    The block is read from the installed metadata, whose description is
+    the README PyPI shows for this release, and runs in an empty folder
+    with no audio device or optional extra. The standard library, not
+    the library that wrote it, reads the WAV back.
+    """
+    import numpy as np
+
+    blocks = re.findall(r'```python\n(.*?)```',
+                        metadata_path.read_text(encoding='utf-8'), re.S)
+    _require(bool(blocks), 'the wheel description has no Python quickstart')
+    folder = Path('quickstart').resolve()
+    folder.mkdir()
+    previous = Path.cwd()
+    os.chdir(folder)
+    try:
+        exec(compile(blocks[0], 'the quickstart PyPI shows', 'exec'), {})
+    finally:
+        os.chdir(previous)
+    written = sorted(path.name for path in folder.iterdir())
+    _require(written == [QUICKSTART_WAV],
+             f'the quickstart wrote {written}, not {QUICKSTART_WAV}')
+    with wave.open(str(folder / QUICKSTART_WAV)) as reader:
+        layout = (reader.getnchannels(), reader.getsampwidth(),
+                  reader.getframerate())
+        frames = reader.readframes(reader.getnframes())
+    _require(layout == (1, 2, 44100),
+             f'{QUICKSTART_WAV} is not mono 16-bit at 44.1 kHz: {layout}')
+    samples = np.frombuffer(frames, dtype='<i2') / 32768
+    seconds = samples.size / 44100
+    _require(abs(seconds - QUICKSTART_SECONDS) < 0.01 * QUICKSTART_SECONDS,
+             f'{QUICKSTART_WAV} lasts {seconds:.3f} s, '
+             f'not about {QUICKSTART_SECONDS} s')
+    notes = samples[:samples.size - samples.size % QUICKSTART_NOTES]
+    loudness = np.sqrt(np.mean(
+        notes.reshape(QUICKSTART_NOTES, -1) ** 2, axis=1))
+    _require(loudness.min() > 0.01,
+             f'{QUICKSTART_WAV} has a silent note: '
+             f'RMS {loudness.min():.2g}')
 
 
 def smoke(target: Path, version: str) -> None:
@@ -58,6 +111,7 @@ def smoke(target: Path, version: str) -> None:
     _check_origins(target)
     _require(music.__version__ == version,
              f'imported version {music.__version__} != wheel {version}')
+    _run_the_quickstart(metadata_path)
     np.testing.assert_allclose(
         music.normalize_stereo([[0, 1], [1, 2]], remove_bias=False),
         [[-1, 0], [0, 1]], rtol=0, atol=1e-15)
@@ -114,8 +168,9 @@ def smoke(target: Path, version: str) -> None:
     _check_origins(target)
     print(f'installed music {version} from {package}')
     print(f'distribution metadata: {metadata_path}')
-    print('wheel smoke passed: py.typed, normalization, mono/stereo '
-          'WAV/FLAC fades at 8/48 kHz, and short session ramps')
+    print('wheel smoke passed: the quickstart PyPI shows, py.typed, '
+          'normalization, mono/stereo WAV/FLAC fades at 8/48 kHz, and '
+          'short session ramps')
 
 
 def main() -> int:

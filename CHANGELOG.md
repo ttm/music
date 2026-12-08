@@ -2,6 +2,14 @@
 
 ### Changed
 
+- **The installed-wheel check runs the quickstart PyPI shows.** Release
+  builds and CI's wheel job run the first Python block of the wheel's own
+  description, the README's chromatic scale, in an empty folder with no
+  audio device or optional extra. The standard library then reads the
+  WAV back: mono, 44.1 kHz, about 3.25 seconds, no silent note.
+  `tests/test_readme.py` ran that block from the checkout; nothing ran it
+  from a built wheel.
+
 - **The `sstim` extra accepts SSTIM's validator up to 0.4,** not only
   0.2. Its 0.4 release can validate with explicit local context,
   supplemental shapes and an implementation identity check, which

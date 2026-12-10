@@ -1,5 +1,41 @@
 ## [Unreleased]
 
+### Added
+
+- **An MCP server lets AI agents synthesize with the package.**
+  `pip install 'music[mcp]'` installs `music-mcp`, which offers nine
+  tools to Claude, Codex, Copilot and any other MCP client: notes,
+  noise, the seven auditory stimuli, sessions, SSTIM descriptions,
+  singing and sonification, each written to a WAV file, plus music
+  theory and the measurement of any file. An agent cannot listen, so
+  every render answers with measurements of what was written: its
+  length and level, each channel's strongest frequency, and how fast
+  and how deeply its loudness moves. The tests check those against
+  stimuli whose answer is known, a binaural beat's 195 and 205 Hz among
+  them. Renders are levelled to −20 dBFS RMS, named by their contents,
+  and refused past ten minutes or out of range with the reason; the two
+  tools that write nothing say so to the client. Its methods are
+  `music.mcp.Tools`, for programs without a client. The
+  [AI agents](https://ttm.github.io/music/agents.html) page configures
+  each client.
+
+- **Seven recipes, each answering a question a search would ask.**
+  Binaural, monaural and isochronic beats; auditory stimuli for PsychoPy
+  with their SSTIM descriptions and a BIDS events table; test signals
+  with a known pitch at every sample; data sonification; spatial audio;
+  singing; and change ringing on bells tuned as *Tintinnalogia* tunes
+  them. Each plays its sounds on the page and in a Colab notebook, and
+  `tests/test_recipes.py` runs every block in order. Writing them found
+  that a band-limited sawtooth rings past full scale, which
+  `normalize=False` rightly refuses; the page now halves it first.
+
+- **Files for agents that work on or with the package.** `AGENTS.md`
+  gives a coding agent the checks and the rules of `CONTRIBUTING.md`;
+  a Claude Code plugin, `claude plugin marketplace add ttm/music`, adds
+  the server and a skill on using the package, whose examples the tests
+  run; and the documentation serves `llms.txt`, a map of its pages for
+  language models.
+
 ### Changed
 
 - **The package says what it is for, and what it is not.** The README

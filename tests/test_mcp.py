@@ -1,0 +1,902 @@
+"""The MCP server's tools: what they render, measure, write and refuse.
+
+An agent cannot listen, so the measurements each tool returns are what it
+checks a render by. They are tested here against stimuli whose answer is
+known: a binaural beat's channels 10 Hz apart, a monaural beat's loudness
+moving at 10 Hz, an amplitude modulation's depth. The renders are tested
+through those measurements and through the files read back.
+
+The server itself needs the ``mcp`` extra; its tests skip without it.
+"""
+import asyncio
+import json
+from pathlib import Path
+import re
+import runpy
+import sys
+import textwrap
+
+import numpy as np
+import pytest
+import soundfile
+
+import music
+from music import mcp as tools_module
+from music.mcp import Tools, level, measure
+
+FIXTURES = Path(__file__).parent / "fixtures"
+AGENTS = Path(__file__).parent.parent / "docs" / "agents.rst"
+
+
+@pytest.fixture
+def tools(tmp_path):
+    return Tools(tmp_path / "renders")
+
+
+def _read(found):
+    sound, rate = soundfile.read(found["file"], always_2d=True)
+    return sound.T, rate
+
+
+# --- Levels and measurements ----------------------------------------------
+
+def test_level_brings_a_sound_to_an_rms_of_minus_20_db():
+    levelled = level(0.01 * music.note(440, duration=1))
+    assert 20 * np.log10(np.sqrt(np.mean(levelled ** 2))) == \
+        pytest.approx(-20)
+
+
+def test_level_stops_at_the_peak_when_the_rms_would_pass_it():
+    click = np.zeros(44100)
+    click[100] = 0.3
+    assert np.max(np.abs(level(click))) == pytest.approx(10 ** (-1 / 20))
+
+
+def test_level_scales_both_channels_by_one_factor():
+    stereo = np.vstack([music.note(440, duration=1),
+                        0.25 * music.note(440, duration=1)])
+    levelled = level(stereo)
+    assert np.max(np.abs(levelled[1])) / np.max(np.abs(levelled[0])) == \
+        pytest.approx(0.25)
+
+
+@pytest.mark.parametrize("sound, refusal", [
+    (np.zeros(100), "silent"), (np.array([1.0, np.nan]), "not finite")])
+def test_level_refuses_silence_and_what_is_not_finite(sound, refusal):
+    with pytest.raises(ValueError, match=refusal):
+        level(sound)
+
+
+def test_a_binaural_beat_measures_one_tone_to_each_ear_10_hz_apart():
+    found = measure(music.binaural_beats(200, 10, duration=2), 44100)
+    left, right = found["channels"]
+    assert (left["strongest_hz"], right["strongest_hz"]) == (195.0, 205.0)
+    assert left["loudness_moves_hz"] is None
+    assert left["loudness_depth"] == 0.0
+    assert found["seconds"] == 2.0 and found["sample_rate"] == 44100
+
+
+@pytest.mark.parametrize("stimulus, rate", [
+    (music.monaural_beats(200, 10, duration=2), 10.0),
+    (music.isochronic_tones(200, 6, duration=2), 6.0),
+    (music.amplitude_modulation(200, 7, 0.5, duration=2), 7.0),
+])
+def test_a_modulated_tone_measures_the_rate_its_loudness_moves_at(
+        stimulus, rate):
+    (channel,) = measure(stimulus, 44100)["channels"]
+    assert channel["loudness_moves_hz"] == rate
+
+
+def test_a_sound_of_an_odd_length_is_measured_as_one_of_an_even_one():
+    # The analytic signal has no Nyquist bin to halve at an odd length.
+    odd = music.monaural_beats(200, 10, number_of_samples=88201)
+    (channel,) = measure(odd, 44100)["channels"]
+    assert channel["loudness_moves_hz"] == 10.0
+    assert channel["loudness_depth"] == pytest.approx(
+        measure(odd[:-1], 44100)["channels"][0]["loudness_depth"], abs=1e-3)
+
+
+@pytest.mark.parametrize("depth", [0.2, 0.5, 0.8])
+def test_an_amplitude_modulation_measures_its_depth(depth):
+    stimulus = music.amplitude_modulation(200, 7, depth, duration=2)
+    (channel,) = measure(stimulus, 44100)["channels"]
+    assert channel["loudness_depth"] == pytest.approx(depth, abs=0.01)
+
+
+def test_a_tone_between_bins_is_measured_between_them():
+    # 2 s at 44.1 kHz puts a bin every 0.5 Hz; 440.2 Hz lies between two.
+    found = measure(music.note(440.2, duration=2), 44100)
+    assert found["channels"][0]["strongest_hz"] == pytest.approx(440.2,
+                                                                 abs=0.02)
+
+
+def test_the_strongest_frequency_can_be_the_last_bin():
+    nyquist = np.tile([1.0, -1.0], 500)
+    assert measure(nyquist, 1000)["channels"][0]["strongest_hz"] == 500.0
+
+
+def test_a_steady_tone_measures_no_movement_and_its_level():
+    found = measure(0.5 * music.bandlimited_note(440, duration=1), 44100)
+    assert found["peak_dbfs"] == pytest.approx(-6.02, abs=0.01)
+    assert found["rms_dbfs"] == pytest.approx(-9.03, abs=0.01)
+    assert found["channels"][0]["loudness_moves_hz"] is None
+
+
+def test_silence_measures_none_where_it_has_no_value():
+    found = measure(np.zeros(4410), 44100)
+    (channel,) = found["channels"]
+    assert found["peak_dbfs"] is None and found["rms_dbfs"] is None
+    assert channel == {"strongest_hz": None, "loudness_moves_hz": None,
+                       "loudness_depth": 0.0}
+
+
+def test_a_sound_too_short_for_two_cycles_of_movement_names_none():
+    # A tenth of a second has no two cycles below 20 Hz, and nothing
+    # in it moves faster.
+    found = measure(music.note(440, duration=0.004), 44100)
+    assert found["channels"][0]["loudness_moves_hz"] is None
+
+
+def test_the_measurements_are_plain_numbers_json_can_carry():
+    found = measure(music.binaural_beats(200, 10, duration=1), 44100)
+    assert json.loads(json.dumps(found)) == found
+
+
+# --- Where the tools write ---------------------------------------------
+
+def test_the_folder_is_the_one_given(tmp_path):
+    assert Tools(tmp_path).out == tmp_path.resolve()
+
+
+def test_without_one_the_environment_names_it(tmp_path, monkeypatch):
+    monkeypatch.setenv("MUSIC_MCP_OUT", str(tmp_path / "elsewhere"))
+    assert Tools().out == (tmp_path / "elsewhere").resolve()
+
+
+def test_without_either_it_is_a_folder_in_the_working_directory(
+        tmp_path, monkeypatch):
+    monkeypatch.delenv("MUSIC_MCP_OUT", raising=False)
+    monkeypatch.chdir(tmp_path)
+    assert Tools().out == (tmp_path / "music-renders").resolve()
+
+
+def test_the_folder_is_made_when_a_tool_first_writes(tools):
+    assert not tools.out.exists()
+    tools.render_noise(duration=0.2, seed=1)
+    assert tools.out.is_dir()
+
+
+def test_asking_again_finds_the_same_file_and_asking_otherwise_another(
+        tools):
+    first = tools.render_noise("pink", duration=0.5, seed=3)
+    again = tools.render_noise("pink", duration=0.5, seed=3)
+    other = tools.render_noise("pink", duration=0.5, seed=4)
+    assert first["file"] == again["file"] != other["file"]
+    assert len(list(tools.out.iterdir())) == 2
+
+
+def test_a_file_is_written_at_its_rate_and_level_as_16_bit_wav(tools):
+    found = tools.render_notes([{"freq": 440, "duration": 1}],
+                               sample_rate=48000)
+    sound, rate = _read(found)
+    info = soundfile.info(found["file"])
+    assert (info.format, info.subtype, rate) == ("WAV", "PCM_16", 48000)
+    assert 20 * np.log10(np.sqrt(np.mean(sound ** 2))) == \
+        pytest.approx(-20, abs=0.01)
+    assert found["rms_dbfs"] == -20.0
+
+
+@pytest.mark.parametrize("rate", [4000, 500000, 44100.5, "44100", True])
+def test_a_rate_out_of_range_or_not_a_number_is_refused(tools, rate):
+    with pytest.raises(ValueError, match="sample_rate"):
+        tools.render_noise(duration=0.2, sample_rate=rate)
+
+
+def test_without_a_rate_the_package_default_is_used(tools):
+    with music.set_sample_rate(22050):
+        found = tools.render_noise(duration=0.2, seed=1)
+    assert found["sample_rate"] == 22050
+
+
+# --- render_notes -------------------------------------------------------
+
+def test_a_note_is_rendered_at_its_frequency_and_length(tools):
+    found = tools.render_notes([{"freq": 330, "duration": 1.5}])
+    assert found["channels"][0]["strongest_hz"] == pytest.approx(330,
+                                                                 abs=0.1)
+    assert found["seconds"] == 1.5
+
+
+def test_notes_without_a_start_follow_each_other(tools):
+    found = tools.render_notes([{"freq": 440, "duration": 0.5},
+                                {"freq": 550, "duration": 0.25},
+                                {"freq": 660, "duration": 0.25}])
+    sound, rate = _read(found)
+    assert found["seconds"] == 1.0
+    # The second note sounds in its quarter second, and only there.
+    second = sound[0, int(0.55 * rate):int(0.7 * rate)]
+    assert measure(second, rate)["channels"][0]["strongest_hz"] == \
+        pytest.approx(550, abs=4)
+
+
+def test_notes_with_one_start_sound_together_at_their_gains(tools):
+    found = tools.render_notes([
+        {"freq": 440, "duration": 1, "start": 0},
+        {"freq": 660, "duration": 1, "start": 0, "gain_db": -12}])
+    sound, rate = _read(found)
+    spectrum = np.abs(np.fft.rfft(sound[0] * np.hanning(sound.shape[1])))
+    bins = np.fft.rfftfreq(sound.shape[1], 1 / rate)
+    ratio = spectrum[np.argmin(np.abs(bins - 660))] / \
+        spectrum[np.argmin(np.abs(bins - 440))]
+    assert 20 * np.log10(ratio) == pytest.approx(-12, abs=0.1)
+    assert found["seconds"] == 1.0
+
+
+def test_a_later_start_leaves_silence_before_it(tools):
+    found = tools.render_notes([{"freq": 440, "duration": 0.5,
+                                 "start": 0.5}])
+    sound, rate = _read(found)
+    assert found["seconds"] == 1.0
+    assert not sound[0, :int(0.5 * rate)].any()
+
+
+def test_a_fixed_pitch_has_no_partial_above_the_nyquist_frequency(tools):
+    # A sawtooth at 5 kHz: its fourth harmonic and above would fold.
+    found = tools.render_notes([{"freq": 5000, "duration": 1}],
+                               waveform="sawtooth")
+    sound, rate = _read(found)
+    spectrum = np.abs(np.fft.rfft(sound[0] * np.hanning(sound.shape[1])))
+    bins = np.fft.rfftfreq(sound.shape[1], 1 / rate)
+    harmonics = np.min(np.abs(bins[:, None] % 5000 - [0, 5000]), axis=1)
+    between = spectrum[(harmonics > 200) & (bins > 1000)]
+    assert np.max(between) < 1e-3 * np.max(spectrum)
+
+
+def test_a_note_with_a_vibrato_moves_around_its_pitch(tools):
+    found = tools.render_notes([{"freq": 440, "duration": 2,
+                                 "vibrato_freq": 5,
+                                 "vibrato_semitones": 1}])
+    sound, rate = _read(found)
+    # Its instantaneous frequency, from the phase of the analytic signal,
+    # swings a semitone each way about 440 Hz.
+    n = sound.shape[1]
+    gain = np.zeros(n)
+    gain[0], gain[1:n // 2], gain[n // 2] = 1, 2, 1
+    phase = np.unwrap(np.angle(np.fft.ifft(np.fft.fft(sound[0]) * gain)))
+    inst = np.diff(phase)[rate // 4:-rate // 4] * rate / (2 * np.pi)
+    assert np.max(inst) == pytest.approx(440 * 2 ** (1 / 12), rel=0.01)
+    assert np.min(inst) == pytest.approx(440 * 2 ** (-1 / 12), rel=0.01)
+
+
+def test_a_vibrato_of_no_depth_is_a_fixed_pitch(tools):
+    plain = tools.render_notes([{"freq": 440, "duration": 0.5}])
+    still = tools.render_notes([{"freq": 440, "duration": 0.5,
+                                 "vibrato_freq": 5}])
+    np.testing.assert_array_equal(_read(plain)[0], _read(still)[0])
+
+
+@pytest.mark.parametrize("notes, refusal", [
+    ([], "between 1 and"),
+    ([{"freq": 440}], "needs a freq and a duration"),
+    ([{"duration": 1}], "needs a freq and a duration"),
+    ([{"freq": 440, "duration": 1, "pitch": 3}], r"\['pitch'\]"),
+    ([{"freq": 30000, "duration": 1}], "freq must be at most 22050"),
+    ([{"freq": 0, "duration": 1}], "freq must be more than 0"),
+    ([{"freq": 440, "duration": -1}], "duration must be more than 0"),
+    ([{"freq": 440, "duration": 1, "start": -1}], "start must be at least"),
+    ([{"freq": 440, "duration": 1, "gain_db": 3}], "gain_db must be at"),
+    ([{"freq": 440, "duration": 1, "vibrato_semitones": 13}],
+     "vibrato_semitones must be at most 12"),
+    ([{"freq": 440, "duration": 1, "vibrato_freq": -1}],
+     "vibrato_freq must be at least 0"),
+    ([{"freq": "440", "duration": 1}], "freq must be a number"),
+])
+def test_render_notes_refuses_what_it_cannot_render(tools, notes, refusal):
+    with pytest.raises(ValueError, match=refusal):
+        tools.render_notes(notes)
+
+
+def test_render_notes_refuses_a_waveform_there_is_not(tools):
+    with pytest.raises(ValueError, match="no waveform 'organ'; there are "
+                                         "sine, sawtooth, square, triangle"):
+        tools.render_notes([{"freq": 440, "duration": 1}], waveform="organ")
+
+
+def test_render_notes_refuses_more_notes_than_it_takes(tools, monkeypatch):
+    monkeypatch.setattr(tools_module, "MAX_EVENTS", 2)
+    with pytest.raises(ValueError, match="between 1 and 2 notes"):
+        tools.render_notes([{"freq": 440, "duration": 0.1}] * 3)
+
+
+def test_render_notes_refuses_notes_that_last_too_long(tools, monkeypatch):
+    monkeypatch.setattr(tools_module, "MAX_SECONDS", 1.0)
+    with pytest.raises(ValueError, match="the notes last 1.5 s"):
+        tools.render_notes([{"freq": 440, "duration": 0.75}] * 2)
+
+
+# --- render_noise -------------------------------------------------------
+
+@pytest.mark.parametrize("colour, slope", [("white", 0), ("pink", -3),
+                                           ("brown", -6), (3.0, 3)])
+def test_noise_has_its_colour_s_slope(tools, colour, slope):
+    found = tools.render_noise(colour, duration=4, seed=1)
+    sound, rate = _read(found)
+    spectrum = np.abs(np.fft.rfft(sound[0])) ** 2
+    bins = np.fft.rfftfreq(sound.shape[1], 1 / rate)
+    octaves = [np.mean(spectrum[(bins >= low) & (bins < 2 * low)])
+               for low in (500, 1000, 2000, 4000)]
+    per_octave = 10 * np.diff(np.log10(octaves))
+    assert np.mean(per_octave) == pytest.approx(slope, abs=0.5)
+
+
+def test_noise_with_a_seed_is_the_same_noise_again(tools, tmp_path):
+    other = Tools(tmp_path / "other")
+    np.testing.assert_array_equal(
+        _read(tools.render_noise(duration=0.3, seed=9))[0],
+        _read(other.render_noise(duration=0.3, seed=9))[0])
+
+
+@pytest.mark.parametrize("colour", ["grey", "3"])
+def test_noise_refuses_a_colour_there_is_not(tools, colour):
+    with pytest.raises(ValueError):
+        tools.render_noise(colour, duration=0.2)
+
+
+def test_noise_refuses_a_duration_too_long(tools):
+    with pytest.raises(ValueError, match="duration must be at most 600"):
+        tools.render_noise(duration=601)
+
+
+# --- render_stimulus ----------------------------------------------------
+
+def test_a_binaural_beat_is_rendered_as_asked(tools):
+    found = tools.render_stimulus(
+        "binaural_beats", 2, {"carrier_freq": 300, "beat_freq": 6})
+    left, right = found["channels"]
+    assert (left["strongest_hz"], right["strongest_hz"]) == (297.0, 303.0)
+    assert "sstim" not in found
+
+
+def test_a_stimulus_takes_the_package_defaults_for_what_is_left_out(tools):
+    found = tools.render_stimulus("isochronic_tones", 2)
+    assert found["channels"][0]["loudness_moves_hz"] == 10.0
+
+
+def test_modulated_noise_takes_its_colour_by_name(tools):
+    found = tools.render_stimulus("modulated_noise", 3, {
+        "noise_type": "pink", "modulation_freq": 4, "seed": 2})
+    assert found["channels"][0]["loudness_moves_hz"] == 4.0
+
+
+@pytest.mark.parametrize("technique, parameters, refusal", [
+    ("binaural", {}, "no stimulus named 'binaural'; the seven are "
+                     "binaural_beats, monaural_beats"),
+    ("binaural_beats", {"beat": 4}, "binaural_beats has no parameter "
+                                    "'beat'; it takes carrier_freq, "
+                                    "beat_freq$"),
+    ("binaural_beats", {"waveform_table": 1}, "no parameter "
+                                              "'waveform_table'"),
+    ("binaural_beats", {"beat_freq": "4"}, "beat_freq must be a number"),
+    ("amplitude_modulation", {"noise_type": "pink"}, "no parameter"),
+])
+def test_render_stimulus_refuses_what_it_cannot_render(
+        tools, technique, parameters, refusal):
+    with pytest.raises(ValueError, match=refusal):
+        tools.render_stimulus(technique, 1, parameters)
+
+
+def test_a_stimulus_is_described_in_sstim_beside_its_file(tools):
+    pytest.importorskip("rdflib")
+    from music.stimulation.sstim import from_sstim_graph, render_sstim
+
+    found = tools.render_stimulus(
+        "binaural_beats", 2, {"carrier_freq": 300, "beat_freq": 6},
+        describe=True, base="https://lab.example/stimuli/")
+    assert found["sstim"] == found["file"][:-4] + ".ttl"
+    described = from_sstim_graph(found["sstim"])
+    assert described.generator == "binaural_beats"
+    assert "lab.example/stimuli/" in open(found["sstim"]).read()
+    np.testing.assert_allclose(
+        level(render_sstim(found["sstim"])), _read(found)[0],
+        atol=2 ** -14)
+
+
+def test_the_seven_stimuli_are_sstim_s_and_the_package_s():
+    from music.stimulation import stimuli
+
+    assert set(tools_module.STIMULI) == set(stimuli.__all__)
+    if __import__("importlib").util.find_spec("rdflib"):
+        from music.stimulation.sstim import STIMULI
+
+        assert tools_module.STIMULI == STIMULI
+
+
+def test_a_stimulus_renders_without_the_sstim_extra(tools, monkeypatch):
+    monkeypatch.setitem(sys.modules, "music.stimulation.sstim", None)
+    found = tools.render_stimulus("monaural_beats", 1, {"beat_freq": 4})
+    assert found["channels"][0]["loudness_moves_hz"] == 4.0
+
+
+def test_an_integer_parameter_stays_one(tools, monkeypatch):
+    given = {}
+    real = music.modulated_noise
+
+    @__import__("functools").wraps(real)
+    def recorded(**arguments):
+        given.update(arguments)
+        return real(**arguments)
+
+    monkeypatch.setattr(music, "modulated_noise", recorded)
+    tools.render_stimulus("modulated_noise", 1, {"seed": 7,
+                                                 "modulation_freq": 4})
+    assert type(given["seed"]) is int and given["seed"] == 7
+    assert type(given["modulation_freq"]) is int
+
+
+def test_describing_without_the_sstim_extra_says_what_to_install(
+        tools, monkeypatch):
+    monkeypatch.setitem(sys.modules, "music.stimulation.sstim", None)
+    with pytest.raises(ValueError, match=r"pip install 'music\[sstim\]'"):
+        tools.render_stimulus("binaural_beats", 1, describe=True)
+
+
+# --- render_session -----------------------------------------------------
+
+PHASES = [
+    {"technique": "binaural_beats", "duration": 2,
+     "parameters": {"carrier_freq": 200, "beat_freq": 10}},
+    {"technique": "modulated_noise", "duration": 2, "ramp": 0.5,
+     "label": "pink", "parameters": {"noise_type": "pink", "seed": 1}},
+]
+
+
+def test_a_session_lasts_the_sum_of_its_phases_and_lists_them(tools):
+    found = tools.render_session(PHASES, end_ramp=0.25)
+    assert found["seconds"] == 4.0
+    assert found["phases"] == [
+        {"technique": "binaural_beats", "duration": 2.0,
+         "carrier_freq": 200.0, "beat_freq": 10.0},
+        {"technique": "modulated_noise", "duration": 2.0,
+         "noise_type": "pink", "seed": 1.0}]
+
+
+def test_a_session_plays_its_phases_in_order(tools):
+    found = tools.render_session(PHASES)
+    sound, rate = _read(found)
+    first = measure(sound[:, :int(1.2 * rate)], rate)["channels"]
+    assert [channel["strongest_hz"] for channel in first] == \
+        pytest.approx([195, 205], abs=1)
+
+
+def test_a_session_is_described_in_sstim_and_reads_back(tools):
+    pytest.importorskip("rdflib")
+    from music.stimulation.sstim import render_sstim
+
+    found = tools.render_session(PHASES, describe=True)
+    np.testing.assert_allclose(level(render_sstim(found["sstim"])),
+                               _read(found)[0], atol=2 ** -14)
+
+
+@pytest.mark.parametrize("phases, refusal", [
+    ([], "at least one phase"),
+    ([{"technique": "binaural_beats"}], "needs a technique and a duration"),
+    ([{"duration": 1}], "needs a technique and a duration"),
+    ([{"technique": "binaural_beats", "duration": 1, "volume": 1}],
+     r"\['volume'\]"),
+    ([{"technique": "binaural_beats", "duration": 1, "gain": -1}],
+     "gain must be at least 0"),
+    ([{"technique": "binaural_beats", "duration": 1, "ramp": -1}],
+     "ramp must be at least 0"),
+    ([{"technique": "binaural_beats", "duration": 0}],
+     "duration must be more than 0"),
+])
+def test_render_session_refuses_what_it_cannot_render(tools, phases,
+                                                      refusal):
+    with pytest.raises(ValueError, match=refusal):
+        tools.render_session(phases)
+
+
+def test_render_session_refuses_a_session_too_long(tools, monkeypatch):
+    monkeypatch.setattr(tools_module, "MAX_SECONDS", 3.0)
+    with pytest.raises(ValueError, match="the session lasts 4 s"):
+        tools.render_session(PHASES)
+
+
+def test_render_session_refuses_a_negative_end_ramp(tools):
+    with pytest.raises(ValueError, match="end_ramp must be at least 0"):
+        tools.render_session(PHASES, end_ramp=-1)
+
+
+# --- render_sstim -------------------------------------------------------
+
+def test_a_description_another_tool_wrote_is_rendered_with_its_controls(
+        tools):
+    pytest.importorskip("rdflib")
+    from music.stimulation.sstim import render_sstim
+
+    given = json.loads((FIXTURES / "sstim_third_party_am.render.json")
+                       .read_text())
+    path = str(FIXTURES / "sstim_third_party_am.ttl")
+    found = tools.render_sstim(path, controls=given["controls"],
+                               sample_rate=given["sample_rate"])
+    # The description states 40 ms: too short for its 9 Hz modulation to
+    # show, so the file is checked against the package's own render.
+    assert (found["seconds"], found["sample_rate"]) == (0.04, 48000)
+    np.testing.assert_allclose(
+        _read(found)[0][0],
+        level(render_sstim(path, controls=given["controls"],
+                           sample_rate=48000)), atol=2 ** -14)
+
+
+def test_a_duration_the_description_contradicts_is_refused(tools):
+    pytest.importorskip("rdflib")
+    with pytest.raises(ValueError, match=r"the description states 0.04 "
+                                         r"\(a stimulus, rendered as "
+                                         r"amplitude_modulation; it needs "
+                                         r"sample_rate, modulation_depth\)"):
+        tools.render_sstim(str(FIXTURES / "sstim_third_party_am.ttl"),
+                           duration=2.0)
+
+
+def test_a_description_short_of_a_control_says_what_it_needs(tools):
+    pytest.importorskip("rdflib")
+    with pytest.raises(ValueError, match=r"a stimulus, rendered as "
+                                         r"amplitude_modulation; it needs "
+                                         r"sample_rate, modulation_depth"):
+        tools.render_sstim((FIXTURES / "sstim_third_party_am.ttl")
+                           .read_text())
+
+
+def test_what_is_not_turtle_is_refused_with_the_reader_s_reason(tools):
+    pytest.importorskip("rdflib")
+    with pytest.raises(ValueError, match="URI RDF input denied"):
+        tools.render_sstim("https://example.org/a.ttl")
+
+
+def test_a_graph_naming_no_stimulus_says_it_renders_nothing_known(tools):
+    pytest.importorskip("rdflib")
+    turtle = ("@prefix ex: <https://example.org/> .\n"
+              "ex:a ex:b ex:c .\n")
+    with pytest.raises(ValueError, match="nothing known"):
+        tools.render_sstim(turtle)
+
+
+def test_render_sstim_takes_a_duration_and_refuses_one_too_long(tools):
+    pytest.importorskip("rdflib")
+    with pytest.raises(ValueError, match="duration must be at most"):
+        tools.render_sstim("x", duration=601)
+
+
+def test_rendering_sstim_without_the_extra_says_what_to_install(
+        tools, monkeypatch):
+    monkeypatch.setitem(sys.modules, "music.stimulation.sstim", None)
+    with pytest.raises(ValueError, match=r"pip install 'music\[sstim\]'"):
+        tools.render_sstim("x")
+
+
+def test_a_duration_given_is_the_duration_rendered(tools):
+    pytest.importorskip("rdflib")
+    from music.stimulation.sstim import to_sstim_graph
+
+    turtle = to_sstim_graph("isochronic_tones", duration=4.0).serialize(
+        format="turtle")
+    found = tools.render_sstim(turtle)
+    assert found["seconds"] == 4.0
+    assert tools.render_sstim(turtle, duration=4.0)["seconds"] == 4.0
+
+
+# --- sing -----------------------------------------------------------------
+
+def test_singing_without_its_programs_says_what_to_install(tools,
+                                                           monkeypatch):
+    from music.singing import psola
+
+    monkeypatch.setattr(psola, "missing_requirements",
+                        lambda effect=None: ["espeak-ng",
+                                             "praat-parselmouth"])
+    with pytest.raises(ValueError, match="singing needs espeak-ng and "
+                                         "praat-parselmouth"):
+        tools.sing("la", [0], [1])
+
+
+def test_sing_passes_the_score_to_the_singer_in_abc_s_terms(tools,
+                                                            monkeypatch):
+    from music.singing import psola
+
+    heard = {}
+
+    def singer(**score):
+        heard.update(score)
+        return music.note(262, duration=1)
+
+    monkeypatch.setattr(psola, "missing_requirements", lambda effect=None: [])
+    monkeypatch.setattr(music, "sing", singer)
+    found = tools.sing("Si-_lent night", [7, 9, 7, 4], [1.5, 0.5, 1, 3],
+                       meter="6/8", unit="1/8", tempo=100, language="de",
+                       effect="tremolo")
+    assert heard == {"text": "Si-_lent night", "notes": (7, 9, 7, 4),
+                     "durs": (1.5, 0.5, 1, 3), "M": "6/8", "L": "1/8",
+                     "Q": 100.0, "lang": "de", "effect": "tremolo"}
+    assert found["channels"][0]["strongest_hz"] == pytest.approx(262,
+                                                                 abs=0.1)
+
+
+def test_a_song_longer_than_a_tool_renders_is_refused(tools, monkeypatch):
+    from music.singing import psola
+
+    monkeypatch.setattr(psola, "missing_requirements", lambda effect=None: [])
+    monkeypatch.setattr(music, "sing",
+                        lambda **score: music.note(262, duration=2))
+    monkeypatch.setattr(tools_module, "MAX_SECONDS", 1.0)
+    with pytest.raises(ValueError, match="the sound would last 2 s"):
+        tools.sing("la", [0], [4])
+
+
+def test_sing_refuses_a_tempo_that_is_not_positive(tools, monkeypatch):
+    from music.singing import psola
+
+    monkeypatch.setattr(psola, "missing_requirements", lambda effect=None: [])
+    with pytest.raises(ValueError, match="tempo must be more than 0"):
+        tools.sing("la", [0], [1], tempo=0)
+
+
+# --- sonify -------------------------------------------------------------
+
+def test_the_value_furthest_from_the_mean_lies_an_octave_from_it(tools):
+    found = tools.sonify([1, 2, 3])
+    assert found["mapping"] == {
+        "reference_value": 2.0, "reference_hz": 440.0,
+        "semitones_per_unit": 12.0, "seconds_per_value": 0.1,
+        "lowest_hz": 220.0, "highest_hz": 880.0}
+    assert found["seconds"] == pytest.approx(0.3)
+
+
+def test_each_value_sounds_at_the_pitch_its_mapping_gives(tools):
+    found = tools.sonify([0, 1, 2], seconds_per_value=0.5,
+                         reference_value=0, reference_hz=220,
+                         semitones_per_unit=7)
+    sound, rate = _read(found)
+    heard = [measure(sound[:, int((i + 0.1) * 0.5 * rate):
+                           int((i + 0.9) * 0.5 * rate)], rate)
+             ["channels"][0]["strongest_hz"] for i in range(3)]
+    assert heard == pytest.approx([220 * 2 ** (7 * i / 12)
+                                   for i in range(3)], abs=1)
+
+
+def test_a_scale_moves_each_note_to_its_nearest_degree_and_says_how_far(
+        tools):
+    found = tools.sonify([0, 1, 6, 13, -1], reference_value=0,
+                         semitones_per_unit=1, scale="major")
+    # 1 is a semitone from both 0 and 2; 6 is between 5 and 7; 13 is an
+    # octave and a semitone; -1 is a degree, an octave down.
+    assert found["largest_move_semitones"] == 1.0
+    assert found["mapping"]["scale"] == "major"
+    assert found["mapping"]["highest_hz"] == pytest.approx(
+        440 * 2 ** (12 / 12), abs=1e-3)
+
+
+def test_a_series_that_does_not_move_is_one_pitch(tools):
+    found = tools.sonify([5, 5, 5])
+    assert found["mapping"]["semitones_per_unit"] == 0.0
+    assert found["mapping"]["lowest_hz"] == found["mapping"]["highest_hz"] \
+        == 440.0
+
+
+@pytest.mark.parametrize("arguments, refusal", [
+    ({"values": []}, "between 1 and"),
+    ({"values": [1, "a"]}, "a value must be a number"),
+    ({"values": [1, float("nan")]}, "a value must be finite"),
+    ({"values": [1, 2], "seconds_per_value": 0.01},
+     "seconds_per_value must be at least 0.05"),
+    ({"values": [0, 200], "semitones_per_unit": 1},
+     "keep them between 20 Hz"),
+    ({"values": [1, 2], "reference_hz": 0}, "reference_hz must be more"),
+    ({"values": [1, 2], "scale": "blues"}, "blues"),
+])
+def test_sonify_refuses_what_it_cannot_render(tools, arguments, refusal):
+    with pytest.raises((ValueError, KeyError), match=refusal):
+        tools.sonify(**arguments)
+
+
+def test_sonify_refuses_a_melody_too_long(tools, monkeypatch):
+    monkeypatch.setattr(tools_module, "MAX_SECONDS", 1.0)
+    with pytest.raises(ValueError, match="the melody would last 2 s"):
+        tools.sonify([1] * 20)
+
+
+def test_sonify_refuses_more_values_than_it_takes(tools, monkeypatch):
+    monkeypatch.setattr(tools_module, "MAX_EVENTS", 2)
+    with pytest.raises(ValueError, match="between 1 and 2 values"):
+        tools.sonify([1, 2, 3])
+
+
+# --- music_theory -------------------------------------------------------
+
+def test_without_a_name_it_lists_the_names(tools):
+    assert tools.music_theory("chord")["names"] == sorted(music.CHORDS)
+    assert tools.music_theory()["names"] == sorted(music.SCALES)
+
+
+def test_a_scale_s_frequencies_from_its_tonic(tools):
+    found = tools.music_theory("scale", "dorian", tonic_hz=220)
+    assert found["semitones"] == [0, 2, 3, 5, 7, 9, 10]
+    assert found["frequencies"][4] == pytest.approx(220 * 2 ** (7 / 12),
+                                                    abs=1e-4)
+
+
+def test_a_chord_s_frequencies_from_its_root(tools):
+    found = tools.music_theory("chord", "minor seventh", tonic_hz=110)
+    assert found["semitones"] == [0, 3, 7, 10]
+    assert found["frequencies"][0] == 110.0
+
+
+@pytest.mark.parametrize("kind, name, refusal", [
+    ("mode", None, "kind is 'scale' or 'chord'"),
+    ("scale", "blues", "no scale named 'blues'; there are aeolian"),
+])
+def test_music_theory_refuses_what_there_is_not(tools, kind, name,
+                                                refusal):
+    with pytest.raises(ValueError, match=refusal):
+        tools.music_theory(kind, name)
+
+
+def test_music_theory_writes_nothing(tools):
+    tools.music_theory("scale", "major")
+    assert not tools.out.exists()
+
+
+# --- measure_audio ------------------------------------------------------
+
+def test_a_file_is_measured_as_it_was_written(tools, tmp_path):
+    path = tmp_path / "beat.wav"
+    soundfile.write(str(path), music.binaural_beats(250, 8, duration=2).T,
+                    44100)
+    found = tools.measure_audio(str(path))
+    assert found["file"] == str(path.resolve())
+    assert [c["strongest_hz"] for c in found["channels"]] == [246.0, 254.0]
+
+
+def test_measure_audio_refuses_a_file_it_cannot_read(tools, tmp_path):
+    with pytest.raises(ValueError, match="cannot read"):
+        tools.measure_audio(str(tmp_path / "nothing.wav"))
+
+
+def test_measure_audio_refuses_more_than_two_channels(tools, tmp_path):
+    path = tmp_path / "three.wav"
+    soundfile.write(str(path), np.zeros((100, 3)), 8000)
+    with pytest.raises(ValueError, match="has 3 channels"):
+        tools.measure_audio(str(path))
+
+
+def test_measure_audio_refuses_a_file_too_long(tools, tmp_path,
+                                               monkeypatch):
+    path = tmp_path / "long.wav"
+    soundfile.write(str(path), np.zeros(16000), 8000)
+    monkeypatch.setattr(tools_module, "MAX_SECONDS", 1.0)
+    with pytest.raises(ValueError, match="lasts 2 s"):
+        tools.measure_audio(str(path))
+
+
+# --- The server ---------------------------------------------------------
+
+def _server(tmp_path):
+    pytest.importorskip("mcp.server.mcpserver")
+    return tools_module.server(tmp_path / "renders")
+
+
+def test_the_server_offers_every_tool_with_its_docstring(tmp_path):
+    app = _server(tmp_path)
+    listed = asyncio.run(app.list_tools())
+    assert [tool.name for tool in listed] == list(Tools.OFFERED)
+    for tool in listed:
+        assert tool.description.startswith(
+            getattr(Tools, tool.name).__doc__.strip().split("\n")[0])
+        assert tool.annotations.read_only_hint is Tools.OFFERED[tool.name]
+        assert tool.annotations.destructive_hint is False
+        assert tool.annotations.open_world_hint is False
+        assert "self" not in tool.input_schema["properties"]
+
+
+def test_a_tool_called_through_the_server_writes_into_its_folder(tmp_path):
+    app = _server(tmp_path)
+    result = asyncio.run(app.call_tool("render_stimulus", {
+        "technique": "binaural_beats", "duration": 1,
+        "parameters": {"beat_freq": 4}}))
+    assert not result.is_error
+    found = result.structured_content
+    assert found["file"].startswith(str((tmp_path / "renders").resolve()))
+    assert [c["strongest_hz"] for c in found["channels"]] == [198.0, 202.0]
+
+
+def test_a_refusal_reaches_the_agent_with_its_reason(tmp_path):
+    from mcp.server.mcpserver.exceptions import (ToolError,
+                                                 UnexpectedToolError)
+
+    app = _server(tmp_path)
+    with pytest.raises(ToolError, match="no stimulus named 'binaural'") \
+            as raised:
+        asyncio.run(app.call_tool("render_stimulus", {
+            "technique": "binaural", "duration": 1}))
+    assert not isinstance(raised.value, UnexpectedToolError)
+
+
+def test_the_server_says_what_to_install_without_the_extra(tmp_path,
+                                                           monkeypatch):
+    monkeypatch.setitem(sys.modules, "mcp.server.mcpserver", None)
+    with pytest.raises(ImportError, match=r"pip install 'music\[mcp\]'"):
+        tools_module.server(tmp_path)
+
+
+def test_the_instructions_say_a_stimulus_is_not_a_prescription():
+    assert "described, not prescribed" in tools_module.INSTRUCTIONS
+    assert "no claim about what any" in " ".join(
+        tools_module.INSTRUCTIONS.split())
+
+
+def test_main_runs_the_server_on_the_folder_given(tmp_path, monkeypatch):
+    ran = []
+
+    class Fake:
+        def __init__(self, out):
+            self.out = out
+
+        def run(self):
+            ran.append(self.out)
+
+    monkeypatch.setattr(tools_module, "server", Fake)
+    tools_module.main(["--out", str(tmp_path)])
+    monkeypatch.setattr(sys, "argv", ["music-mcp"])
+    tools_module.main()
+    assert ran == [str(tmp_path), None]
+
+
+def test_run_as_a_module_it_answers_its_version(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["music-mcp", "--version"])
+    with pytest.raises(SystemExit) as raised:
+        runpy.run_path(tools_module.__file__, run_name="__main__")
+    assert raised.value.code == 0
+    assert capsys.readouterr().out.strip() == \
+        f"music-mcp {music.__version__}"
+
+
+# --- The documentation ------------------------------------------------------
+
+def _shown(language):
+    return [textwrap.dedent(match.group(1)) for match in re.finditer(
+        rf"^\.\. code-block:: {language}\n\n((?:(?:   [^\n]*)?\n)+)",
+        AGENTS.read_text(), re.M)]
+
+
+def test_the_agents_page_lists_every_tool_in_order():
+    listed = re.findall(r"^   \* - ``(\w+)``", AGENTS.read_text(), re.M)
+    assert listed == list(Tools.OFFERED)
+
+
+def test_the_agents_page_configurations_start_the_same_server():
+    """Each client's configuration parses, and each runs the command the
+    package installs, from the extra that installs it."""
+    configurations = [json.loads(block) for block in _shown("json")]
+    found = [block["mcpServers"]["music"] for block in configurations
+             if "mcpServers" in block]
+    found += [block["servers"]["music"] for block in configurations
+              if "servers" in block]
+    tomllib = pytest.importorskip("tomllib")    # Python 3.11 on
+    (codex,) = [tomllib.loads(block) for block in _shown("toml")]
+    found.append(codex["mcp_servers"]["music"])
+    assert len(found) == 3
+    for server in found:
+        assert server["command"] == "uvx"
+        assert server["args"][:3] == ["--from", "music[mcp]", "music-mcp"]
+    console = "\n".join(_shown("console"))
+    assert "uvx --from 'music[mcp]' music-mcp" in console
+
+
+def test_the_agents_page_shows_an_answer_the_server_gives(tools):
+    """The example answer is the binaural beat the page says it is."""
+    (shown,) = [block for block in map(json.loads, _shown("json"))
+                if "channels" in block]
+    found = tools.render_stimulus("binaural_beats", 10, {
+        "carrier_freq": 200, "beat_freq": 10})
+    assert Path(shown["file"]).name == Path(found["file"]).name
+    del shown["file"], found["file"]
+    assert shown == found

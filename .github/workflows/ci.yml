@@ -25,7 +25,7 @@ jobs:
       - name: Install the package and its dev extras
         run: |
           python -m pip install --upgrade pip
-          pip install -e '.[dev,antialias,sstim]'
+          pip install -e '.[dev,antialias,sstim,mcp]'
 
       - name: Lint
         run: ruff check music tests examples tools conftest.py
@@ -149,11 +149,11 @@ jobs:
       - name: Sing, and measure it
         # The engine tests, the timing experiment's, which hold its
         # vibrato variant to the package's singer sample for sample, and
-        # the tutorial and the Listen page, whose singing blocks the test
-        # jobs leave out.
+        # the tutorial, the Listen page and the recipes, whose singing
+        # blocks the test jobs leave out.
         run: >-
           pytest -v tests/test_singing_engine.py tests/test_singing_timing.py
-          tests/test_tutorial.py tests/test_listen.py
+          tests/test_tutorial.py tests/test_listen.py tests/test_recipes.py
       - name: Compare the backends
         run: python tools/compare_singing.py --out singing-comparison
       - name: Sing the examples that compare the backends
@@ -218,7 +218,7 @@ jobs:
           # The extras' floors too. They were installed at their newest,
           # which said nothing about the versions pyproject names.
           pip install pytest pytest-cov 'scipy==1.11.1' 'rdflib==7.0.0' \
-                      'sstim==0.2.0' 'sounddevice==0.4.6'
+                      'sstim==0.2.0' 'sounddevice==0.4.6' 'mcp==2.3.0'
           pip install --no-deps -e .
       - name: Test
         run: pytest -q

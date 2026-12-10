@@ -28,17 +28,23 @@ recursive-include tools *.py
 
 # tests/test_tutorial.py runs the tutorial's code blocks, and
 # tests/test_docs_pages.py those of the other pages; three tests in
-# test_public_api.py read the API reference.
-include docs/api.rst
-include docs/tutorial.rst
-include docs/index.rst
-include docs/bandlimited_synthesis.rst
-include docs/sstim.rst
+# test_public_api.py read the API reference, and tests/test_agent_files.py
+# checks that llms.txt lists every page.
+include docs/*.rst
 include docs/conf.py
-# tests/test_listen.py runs the Listen page's sounds, and holds the
-# notebook written from them to the page.
-include docs/listen.rst
+include docs/_extra/llms.txt
+# tests/test_listen.py runs the Listen page's sounds, and
+# tests/test_recipes.py the recipes', and each holds the notebooks
+# written from them to their pages.
+recursive-include docs/recipes *.rst
 include examples/listen.ipynb
+recursive-include examples/recipes *.ipynb
+
+# tests/test_agent_files.py holds the files written for AI agents to the
+# package: the notes for coding agents, and the Claude Code plugin.
+include AGENTS.md
+include .claude-plugin/marketplace.json
+recursive-include plugins *.json *.md
 
 # tests/test_artifacts.py runs two examples to count their clicks and
 # tests/test_sonification.py measures what a third writes, and a reader

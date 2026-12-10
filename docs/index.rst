@@ -185,6 +185,35 @@ import without it, and building one says what to install:
    pip install 'music[play]'
    pip install 'music[structures]'
 
+The MCP server, with which an AI agent renders sounds and measures them,
+is an extra too, and :doc:`agents` configures each client:
+
+.. code-block:: console
+
+   pip install 'music[mcp]'
+
+Recipes
+-------
+
+Short pages, each answering one question with sounds to hear and code to
+run, and each with a notebook that plays them in Google Colab:
+
+- :doc:`recipes/binaural_beats`: three ways to make a beat, measured,
+  and a session of them
+- :doc:`recipes/psychopy_bids`: stimulus files, their SSTIM descriptions
+  and a BIDS events table for an experiment
+- :doc:`recipes/test_signals`: a sound and its pitch at every sample,
+  to test a pitch tracker against
+- :doc:`recipes/sonification`: a value a note, with the mapping written
+  down and checked by ear
+- :doc:`recipes/spatial_audio`: a source moved between the ears, and
+  measured HRTFs
+- :doc:`recipes/singing`: a lyric sung to a score, in any language
+  espeak-ng speaks
+- :doc:`recipes/change_ringing`: peals rung on bells tuned as in 1668
+
+An AI agent can use the package too: :doc:`agents` says how.
+
 Where things live
 -----------------
 
@@ -257,7 +286,20 @@ consultancy, help in projects and companies, and commissioned features:
    choosing_an_api
    bandlimited_synthesis
    sstim
+   agents
    api
+
+.. toctree::
+   :caption: Recipes
+   :hidden:
+
+   recipes/binaural_beats
+   recipes/psychopy_bids
+   recipes/test_signals
+   recipes/sonification
+   recipes/spatial_audio
+   recipes/singing
+   recipes/change_ringing
 
 .. toctree::
    :caption: Project

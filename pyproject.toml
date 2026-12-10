@@ -32,6 +32,9 @@ optional-dependencies = { plot = [
     # stale the day it was raised. .github/workflows/sstim-latest.yml
     # runs the SSTIM tests against its newest release every week instead.
     'sstim >= 0.2.0',
+], mcp = [
+    # The 2.x SDK: its server is MCPServer, which 1.x called FastMCP.
+    'mcp >= 2.3.0, < 3',
 ], dev = [
     # The suite tests the structures, which need the extra's sympy.
     'music[structures]',
@@ -114,6 +117,9 @@ keywords = [
     'vibrato'
 ]
 
+[project.scripts]
+music-mcp = 'music.mcp:main'
+
 [project.urls]
 Homepage = 'https://ttm.github.io/music/'
 Documentation = 'https://ttm.github.io/music/'
@@ -127,6 +133,12 @@ BioSynCare = 'https://biosyncare.com'
 [build-system]
 requires = ['setuptools>=77.0']
 build-backend = 'setuptools.build_meta'
+
+[tool.setuptools.packages.find]
+# The package alone. Left to discover it, setuptools refuses a checkout
+# with a second top-level folder, and plugins/ holds the Claude Code
+# plugin.
+include = ['music*']
 
 [tool.setuptools.package-data]
 music = ['py.typed']

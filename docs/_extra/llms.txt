@@ -1,0 +1,34 @@
+# music
+
+> Extreme-fidelity sound synthesis in Python: notes, envelopes, band-limited waveforms, noise, spatialization, binaural, monaural and isochronic beats and the other auditory stimuli, sessions of them and their SSTIM descriptions, singing, change ringing and music theory, each routine checked sample by sample against the equation it implements. `pip install music`; MIT licensed.
+
+The package renders sound offline to NumPy arrays and files; it is not a real-time engine, an analysis library, a notation tool, a generative model or a medical device. Frequencies are in hertz, durations in seconds, levels in decibels and pitch deviations in semitones. A mono sound is a 1-D array, a stereo one has shape (2, n). The sample rate is 44,100 unless set.
+
+An AI agent can use it through its MCP server, `music-mcp` (`pip install 'music[mcp]'`), which answers each render with a WAV file and measurements of it.
+
+## Docs
+
+- [Overview](https://ttm.github.io/music/index.html): what it is for, what it does, how to install it and where things live
+- [Tutorial](https://ttm.github.io/music/tutorial.html): from a single note to a short stereo piece, every block runnable
+- [Listen](https://ttm.github.io/music/listen.html): every kind of sound the package makes, with the code that makes it
+- [Choosing an API](https://ttm.github.io/music/choosing_an_api.html): which of the package's layers to use for a task
+- [Band-limited synthesis](https://ttm.github.io/music/bandlimited_synthesis.html): oscillators with no partial above Nyquist
+- [Stimuli in SSTIM](https://ttm.github.io/music/sstim.html): describing stimuli and sessions in the SSTIM vocabulary, and rendering descriptions
+- [AI agents](https://ttm.github.io/music/agents.html): the MCP server, its tools and how to configure each client
+- [API reference](https://ttm.github.io/music/api.html): every public routine, its parameters and the equation behind it
+
+## Recipes
+
+- [Binaural beats, monaural beats and isochronic tones](https://ttm.github.io/music/recipes/binaural_beats.html): three ways to make a beat, measured, and a session of them
+- [Auditory stimuli for PsychoPy and BIDS](https://ttm.github.io/music/recipes/psychopy_bids.html): stimulus files, their SSTIM descriptions and a BIDS events table
+- [Test signals with a known pitch](https://ttm.github.io/music/recipes/test_signals.html): a sound and its pitch at every sample, for testing a pitch tracker
+- [Sonify data](https://ttm.github.io/music/recipes/sonification.html): a value a note, with the mapping written down
+- [Spatial audio](https://ttm.github.io/music/recipes/spatial_audio.html): interaural differences and measured HRTFs
+- [Singing synthesis](https://ttm.github.io/music/recipes/singing.html): a lyric sung to a score, in any language espeak-ng speaks
+- [Change ringing](https://ttm.github.io/music/recipes/change_ringing.html): peals as permutations acting on bells' frequencies
+
+## Optional
+
+- [Source code](https://github.com/ttm/music): the repository, with examples, tests and the changelog
+- [PyPI](https://pypi.org/project/music/): releases
+- [Citing](https://doi.org/10.5281/zenodo.22151793): the Zenodo record; `python -m music` prints a citation

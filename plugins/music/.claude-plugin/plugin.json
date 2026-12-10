@@ -1,0 +1,14 @@
+{
+  "name": "music",
+  "displayName": "music: sound synthesis",
+  "version": "0.1.0",
+  "description": "Render notes, noise, auditory stimuli, sessions, SSTIM descriptions, songs and sonifications with the music Python package, and measure each render.",
+  "author": {
+    "name": "Renato Fabbri",
+    "url": "https://github.com/ttm"
+  },
+  "homepage": "https://ttm.github.io/music/agents.html",
+  "repository": "https://github.com/ttm/music",
+  "license": "MIT",
+  "keywords": ["audio", "sound-synthesis", "psychoacoustics", "binaural-beats", "sonification", "sstim", "mcp"]
+}

@@ -625,6 +625,18 @@ AREAS = {
         ),
         'dataclass_adapter': None,
     },
+    # Added with the MCP server, which renders for agents and measures
+    # what it rendered; the measurements are what an agent checks a render
+    # by, so they are what most needs a test to notice when they change.
+    'agents': {
+        'sources': (
+            'music/mcp.py',
+        ),
+        'tests': (
+            'tests/test_mcp.py',
+        ),
+        'dataclass_adapter': None,
+    },
 }
 
 

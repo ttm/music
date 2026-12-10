@@ -65,6 +65,9 @@ html_theme = "furo"
 html_title = "music: extreme-fidelity sound synthesis in Python"
 templates_path = ["_templates"]
 html_static_path = ["_static"]
+# Copied to the site's root as they are: llms.txt, the map of these pages
+# for language models, at https://ttm.github.io/music/llms.txt.
+html_extra_path = ["_extra"]
 html_css_files = ["sounds.css"]
 html_theme_options = {
     "source_repository": "https://github.com/ttm/music/",

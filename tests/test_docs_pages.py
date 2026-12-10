@@ -31,7 +31,8 @@ _BLOCK = re.compile(
 
 #: Each page, and how many blocks it is known to hold, so a change of the
 #: directive's formatting cannot leave this testing nothing.
-PAGES = {"bandlimited_synthesis.rst": 5, "sstim.rst": 9, "index.rst": 1}
+PAGES = {"bandlimited_synthesis.rst": 5, "sstim.rst": 9, "index.rst": 1,
+         "agents.rst": 1}
 
 
 def _blocks(page):

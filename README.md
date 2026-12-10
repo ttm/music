@@ -41,6 +41,12 @@ note to a short stereo piece.
 few routines a common task needs.
 📖 **[API reference](https://ttm.github.io/music/)** — every routine documented
 with an example, and each the article describes with its equation.
+🧪 **[Recipes](https://ttm.github.io/music/#recipes)** — binaural beats,
+stimuli for PsychoPy and BIDS, test signals, sonification, spatial audio,
+singing and change ringing: a page each, with its sounds and a notebook.
+🤖 **[AI agents](https://ttm.github.io/music/agents.html)** — an MCP server
+with which Claude, Codex or Copilot renders sounds and measures what it
+rendered.
 
 ## What it is for
 
@@ -207,6 +213,14 @@ import without it, and building one says what to install:
 ```console
 pip install 'music[play]'
 pip install 'music[structures]'
+```
+
+The MCP server, with which an AI agent renders sounds and measures them,
+is an extra too; [AI agents](https://ttm.github.io/music/agents.html)
+configures each client:
+
+```console
+pip install 'music[mcp]'
 ```
 
 To hack on it, install from a checkout so your edits take effect immediately:
@@ -522,6 +536,8 @@ The modules are:
 * **tables** for the generation of lookup tables for some basic waveforms.
 * **utils** for various functions regarding conversions, mix, etc.
 * **sequencer** for scheduling notes into a timeline and exporting audio.
+* **mcp** for the MCP server, `music-mcp`, and the `Tools` it offers AI
+  agents, which the `mcp` extra installs.
 
 ## Plans
 

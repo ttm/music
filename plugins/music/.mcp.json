@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "music": {
+      "command": "uvx",
+      "args": ["--from", "music[mcp]", "music-mcp"]
+    }
+  }
+}

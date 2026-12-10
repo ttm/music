@@ -1,0 +1,15 @@
+{
+  "name": "music",
+  "description": "Sound synthesis with the music Python package, for Claude Code.",
+  "owner": {
+    "name": "Renato Fabbri",
+    "url": "https://github.com/ttm"
+  },
+  "plugins": [
+    {
+      "name": "music",
+      "source": "./plugins/music",
+      "description": "Render and measure notes, noise, auditory stimuli, sessions, SSTIM descriptions, songs and sonifications."
+    }
+  ]
+}

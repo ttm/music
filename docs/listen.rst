@@ -273,3 +273,11 @@ espeak-ng and ``pip install 'music[singing]'``.
        notes=(2, 7, 11, 7, 11, 9, 7, 4, 2, 2, 7, 11, 7, 11, 9, 14),
        durs=(1, 2, 0.5, 0.5, 2, 1, 2, 1, 2, 1, 2, 0.5, 0.5, 2, 1, 3),
        M="3/4", Q=80)
+
+Made something?
+---------------
+
+A piece, a sound installation, a stimulus set, a sonification, a paper
+or a course made with the package: `share it
+<https://github.com/ttm/music/issues/new?template=piece.yml>`_, and,
+with your permission, the documentation will link to it and name you.

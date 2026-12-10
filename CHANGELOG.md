@@ -36,6 +36,11 @@
   run; and the documentation serves `llms.txt`, a map of its pages for
   language models.
 
+- **A form for sharing what was made with the package.** A piece, a
+  stimulus set, a sonification, a paper or a course can be shared from
+  GitHub's New issue page, saying whether the documentation may link to
+  it and name its maker. The Listen page ends by inviting it.
+
 ### Changed
 
 - **The package says what it is for, and what it is not.** The README

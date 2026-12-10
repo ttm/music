@@ -1,0 +1,41 @@
+name: A piece, a stimulus set or a study made with music
+description: Share what you made, so others can hear it and the package can point to it
+labels: ["piece"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Thank you for sharing. Pieces, sound installations, stimulus sets,
+        sonifications, papers and courses made with the package are all
+        welcome. With your permission, the documentation may link to it
+        and name you.
+  - type: input
+    id: title
+    attributes:
+      label: What it is called, and who made it
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Where to hear, see or read it
+      description: A recording, a page, a repository, a DOI.
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How the package was used
+      description: >-
+        The routines, a short excerpt of the code, or what you would like
+        the package to have done that it did not.
+  - type: dropdown
+    id: permission
+    attributes:
+      label: May the documentation link to it and name you?
+      options:
+        - "Yes"
+        - "Yes, without my name"
+        - "No, this is only to let you know"
+    validations:
+      required: true

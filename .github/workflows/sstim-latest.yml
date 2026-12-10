@@ -1,0 +1,37 @@
+name: SSTIM, newest client
+
+# The sstim extra has no upper bound, because SSTIM's client releases
+# weekly and a cap went stale the day it was raised. This runs the SSTIM
+# tests against its newest release instead, every week and on demand, so
+# a release that breaks the package shows here as a red run rather than
+# as an install that fails for someone else. SSTIM_LIVE=1 lets the tests
+# fetch SSTIM's releases and validate what the package writes.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'    # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+jobs:
+  sstim:
+    name: SSTIM tests, newest client
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install the package with the newest SSTIM client
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[dev,sstim]'
+          pip install --upgrade sstim
+          python -c "import sstim; print('sstim', sstim.__version__)"
+      - name: Test
+        env:
+          SSTIM_LIVE: '1'
+        run: >-
+          pytest -q tests/test_sstim_audit.py tests/test_sstim_inspect.py
+          tests/test_sstim_interop_cli.py tests/test_sstim_io_limits.py
+          tests/test_sstim_others.py tests/test_sstim_sessions.py
+          tests/test_sstim_stimuli.py tests/test_docs_pages.py

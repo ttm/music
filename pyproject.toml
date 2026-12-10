@@ -28,7 +28,10 @@ optional-dependencies = { plot = [
     'scipy >= 1.11.1',
 ], sstim = [
     'rdflib >= 7.0',
-    'sstim >= 0.2.0, < 0.5',
+    # No upper bound: SSTIM's client releases weekly, and a cap went
+    # stale the day it was raised. .github/workflows/sstim-latest.yml
+    # runs the SSTIM tests against its newest release every week instead.
+    'sstim >= 0.2.0',
 ], dev = [
     # The suite tests the structures, which need the extra's sympy.
     'music[structures]',

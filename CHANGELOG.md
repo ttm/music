@@ -10,12 +10,16 @@
   `tests/test_readme.py` ran that block from the checkout; nothing ran it
   from a built wheel.
 
-- **The `sstim` extra accepts SSTIM's validator up to 0.4,** not only
-  0.2. Its 0.4 release can validate with explicit local context,
-  supplemental shapes and an implementation identity check, which
-  `sstim.validate` offers directly. The descriptions the package writes,
-  and the ones written elsewhere among its fixtures, conform to SSTIM's
-  Full profile under the validator's 0.2, 0.3 and 0.4 alike.
+- **The `sstim` extra accepts every SSTIM validator from 0.2 on,** where
+  2.3.0 accepted only 0.2. With 2.3.0, `pip install sstim 'music[sstim]'`
+  installed SSTIM's 0.2.1 client, without the term search, the
+  `Stimulus` builder, the validation options and the starter graphs its
+  later releases added. The client has released weekly, and a cap went
+  stale the day it was raised, so there is none; a weekly workflow runs
+  the SSTIM tests, live, against its newest release instead. The
+  descriptions the package writes, and the ones written elsewhere among
+  its fixtures, conform to SSTIM's Full profile under the validator's
+  0.2, 0.3, 0.4 and 0.5.1 alike.
 
 - **The SSTIM interoperability checker identifies the exact input it renders.**
   It reads the Turtle once, records its SHA-256 digest, and reports the

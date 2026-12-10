@@ -9,6 +9,11 @@ from here, as ``music.note``, ``music.adsr`` or ``music.write_wav_mono``;
 the oscillators for a pitch that moves are in ``music.core.synths``, and
 SSTIM descriptions in ``music.stimulation.sstim``.
 
+It is for work where the sound must be exactly what was specified:
+science, art, teaching, the testing of audio software, and products.
+It renders offline, analyses nothing, learns nothing, and makes no claim
+about what any sound does to a listener.
+
 The tutorial and the reference are at https://ttm.github.io/music/.
 Its development is supported by BioSynCare, https://biosyncare.com.
 """

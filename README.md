@@ -42,6 +42,46 @@ few routines a common task needs.
 📖 **[API reference](https://ttm.github.io/music/)** — every routine documented
 with an example, and each the article describes with its equation.
 
+## What it is for
+
+Work where the sound must be exactly what was specified, and where
+someone may need to check that it is:
+
+* **Science.** Stimuli for psychophysics and psychoacoustics, whose
+  every frequency, duration, envelope and spatial cue is known to the
+  sample. Sensory-stimulation research, with each stimulus described in
+  [SSTIM](https://w3id.org/sstim) so that a methods section can say
+  exactly what was played. Auditory display and data sonification, with
+  the mapping from data to sound stated rather than implied.
+* **Art.** Composition and sound art: synthesis that follows its
+  equations, permutations and change-ringing peals as melodies, notes
+  whose vibrato and tremolo are bound to their pitch, and songs sung in
+  any language espeak speaks.
+* **Teaching.** Acoustics, signal processing and music theory, where an
+  equation can be read in a docstring and heard in its sound: aliasing,
+  beats, filters, the harmonic series against the tempered scale.
+* **Testing audio software.** Reference signals whose parameters are
+  known at every sample — a vibrato's pitch, a glide, a beat, a seeded
+  noise of a given slope — for checking pitch trackers, codecs, filters
+  and models against what they should find.
+* **Products.** Sounds and stimulus sessions rendered to files for an
+  app, a device or an installation to play, under the MIT license.
+
+What it is not:
+
+* **Not real-time.** It computes arrays and files; `play_audio` plays one
+  once it is finished. For live synthesis, use SuperCollider, Csound, Pure
+  Data or pyo.
+* **Not analysis.** It makes sound rather than describing recordings,
+  which is what librosa and Essentia do.
+* **Not notation or musicology.** Its theory gives scales, chords and
+  intervals in semitones, to make sound with; for scores and corpora,
+  use music21.
+* **Not a generative model.** Nothing is learned: every sound comes from
+  an equation you can read.
+* **Not a medical device.** A stimulus is described, not prescribed. The
+  package makes no claim about what any sound does to a listener.
+
 ## Core features
 
 * **Sample-based synthesis.** State is updated at every sample. A note with a
@@ -621,7 +661,10 @@ to discuss scope.
 
 ## Further information
 
-Music is primarily intended for artistic use, psychophysics experiments and [data sonification](https://github.com/ttm/music/tree/master/examples/sonification.py).
+[What it is for](#what-it-is-for), above, says who the package serves:
+science, art, teaching, the testing of audio software, and products. Its
+[sonification example](https://github.com/ttm/music/tree/master/examples/sonification.py)
+turns a temperature record into sound three ways.
 
 [BioSynCare](https://biosyncare.com) makes sessions for iOS, Android and the
 web from techniques the stimulation toolkit also renders, among them

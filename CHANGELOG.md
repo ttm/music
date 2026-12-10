@@ -2,6 +2,17 @@
 
 ### Changed
 
+- **The package says what it is for, and what it is not.** The README
+  and the documentation's first page have a section on it: work where the
+  sound must be exactly what was specified, in science, art, teaching,
+  the testing of audio software and products; and not real-time
+  synthesis, analysis, notation, a generative model or a medical device,
+  with the packages to use instead where there are some. The README had
+  said the package was "primarily intended for artistic use,
+  psychophysics experiments and data sonification", which left out
+  teaching, testing and products. The package's docstring, the Zenodo
+  description and `CITATION.cff`'s abstract say it too.
+
 - **The installed-wheel check runs the quickstart PyPI shows.** Release
   builds and CI's wheel job run the first Python block of the wheel's own
   description, the README's chromatic scale, in an empty folder with no

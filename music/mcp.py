@@ -31,7 +31,6 @@ import inspect
 import json
 import os
 from pathlib import Path
-import sys
 from typing import Any
 
 import numpy as np
@@ -136,15 +135,21 @@ def _strongest(channel, rate):
     None for silence.
 
     Under a Hann window, and placed between bins by the parabola through
-    the log magnitudes of the peak and its neighbours.
+    the log magnitudes of the peak and its neighbours; a peak in the first
+    bin or the last is named at it. An offset is taken away first: under
+    the window it would spill into the bins beside 0 Hz, and a sound
+    with one was named as moving at a hertz.
     """
-    spectrum = np.abs(np.fft.rfft(channel * np.hanning(len(channel))))
+    spectrum = np.abs(np.fft.rfft(
+        (channel - np.mean(channel)) * np.hanning(len(channel))))
     spectrum[0] = 0
     if not spectrum.any():
         return None
     k = int(np.argmax(spectrum))
     offset = 0.0
-    if 0 < k < len(spectrum) - 1:
+    # The first bin's neighbour below is the one zeroed at 0 Hz, which
+    # would pull the parabola towards it, so a peak there keeps its bin.
+    if 1 < k < len(spectrum) - 1:
         a, b, c = np.log(spectrum[k - 1:k + 2] + 1e-300)
         offset = 0.5 * (a - c) / (a - 2 * b + c)
     return round(float((k + offset) * rate / len(channel)), 3)
@@ -154,7 +159,10 @@ def _envelope(channel, rate):
     """The rate at which a channel's loudness moves most, and how far it
     falls.
 
-    The loudness is the magnitude of the channel's analytic signal. Its
+    The loudness is the magnitude of the channel's analytic signal, with
+    its offset taken away: left in, an offset would add to the tone on
+    one half of each cycle and take from it on the other, and a steady
+    tone with one was named as moving at its own frequency. Its
     strongest component between 0.5 and 200 Hz, with at least two cycles
     in the sound, gives the rate; where that component is less than a
     twentieth of the mean loudness, nothing moves enough to name, and the
@@ -165,8 +173,8 @@ def _envelope(channel, rate):
     out.
     """
     n = len(channel)
+    # The gain at 0 Hz stays zero, which is what takes the offset away.
     gain = np.zeros(n)
-    gain[0] = 1
     gain[1:(n + 1) // 2] = 2
     if n % 2 == 0:
         gain[n // 2] = 1
@@ -224,7 +232,7 @@ def measure(sound, rate):
                          "loudness_moves_hz": moves,
                          "loudness_depth": depth})
     return {
-        "seconds": round(sound.shape[-1] / rate, 6),
+        "seconds": round(sound.shape[1] / rate, 6),
         "sample_rate": int(rate),
         "peak_dbfs": _db(np.max(np.abs(sound))),
         "rms_dbfs": _db(np.sqrt(np.mean(sound ** 2))),
@@ -323,8 +331,9 @@ class Tools:
         import soundfile
 
         sound = level(sound)
+        # A request is what an agent sent, so JSON can always carry it.
         digest = hashlib.sha256(json.dumps(
-            request, sort_keys=True, default=str).encode()).hexdigest()
+            request, sort_keys=True).encode()).hexdigest()
         self.out.mkdir(parents=True, exist_ok=True)
         path = self.out / f"{kind}-{digest[:12]}.wav"
         soundfile.write(str(path), sound.T, rate, subtype="PCM_16")
@@ -338,8 +347,7 @@ class Tools:
             raise ValueError("describing a stimulus in SSTIM needs "
                              "pip install 'music[sstim]'") from error
         turtle = Path(path).with_suffix(".ttl")
-        to_sstim_graph(source, base=base, **options).serialize(
-            str(turtle), format="turtle")
+        to_sstim_graph(source, base=base, **options).serialize(str(turtle))
         return str(turtle)
 
     def render_notes(self, notes: list[dict[str, float]],
@@ -828,10 +836,11 @@ class Tools:
             mapping["scale"] = scale
             semitones = moved
         freqs = tonic * 2 ** (semitones / 12)
-        if freqs.min() < 20 or freqs.max() > rate / 2:
+        # A note at the Nyquist frequency is silent, so it is refused too.
+        if freqs.min() < 20 or freqs.max() >= rate / 2:
             raise ValueError(f"the mapping puts notes from "
                              f"{freqs.min():g} to {freqs.max():g} Hz; "
-                             f"keep them between 20 Hz and {rate / 2:g} Hz")
+                             f"keep them from 20 Hz to below {rate / 2:g} Hz")
         mapping["lowest_hz"] = round(float(freqs.min()), 3)
         mapping["highest_hz"] = round(float(freqs.max()), 3)
         # The triangle the sonification example plays, without the
@@ -922,7 +931,7 @@ class Tools:
         if info.frames > MAX_SECONDS * info.samplerate:
             raise ValueError(f"{path} lasts {info.duration:g} s; this "
                              f"measures at most {MAX_SECONDS:g} s")
-        sound, rate = soundfile.read(path, always_2d=True)
+        sound, rate = soundfile.read(path)
         return {"file": str(Path(path).resolve()),
                 **measure(sound.T, rate)}
 
@@ -984,8 +993,9 @@ def server(out=None):
                     website_url="https://ttm.github.io/music/agents.html")
     for name, reads_only in Tools.OFFERED.items():
         method = getattr(tools, name)
+        # Named as the method is, which the wrapper keeps.
         app.add_tool(
-            _anticipated(method, ToolError), name=name,
+            _anticipated(method, ToolError),
             description=inspect.getdoc(method),
             annotations=ToolAnnotations(
                 read_only_hint=reads_only, destructive_hint=False,
@@ -1009,7 +1019,8 @@ def main(argv=None):
                         f"(default: $MUSIC_MCP_OUT, or ./{DEFAULT_FOLDER})")
     parser.add_argument("--version", action="version",
                         version=f"music-mcp {music.__version__}")
-    options = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    # Without arguments, argparse reads the command line's.
+    options = parser.parse_args(argv)
     server(options.out).run()
 
 

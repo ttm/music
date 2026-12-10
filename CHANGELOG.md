@@ -12,7 +12,11 @@
   length and level, each channel's strongest frequency, and how fast
   and how deeply its loudness moves. The tests check those against
   stimuli whose answer is known, a binaural beat's 195 and 205 Hz among
-  them. Renders are levelled to −20 dBFS RMS, named by their contents,
+  them, and a mutation audit of the server, the package's twentieth
+  area, reviewed every mutant they leave alive. It found the measures
+  misled by an offset, which named a tone with one as a hertz and as
+  moving at its own frequency; both now take the offset away first.
+  Renders are levelled to −20 dBFS RMS, named by their contents,
   and refused past ten minutes or out of range with the reason; the two
   tools that write nothing say so to the client. Its methods are
   `music.mcp.Tools`, for programs without a client. The

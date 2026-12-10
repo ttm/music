@@ -17,7 +17,9 @@ were measured again on 2026-10-31, the ten a review after the release
 changed on 2026-11-16, the areas two more readings of it changed the same
 day, the nine a fourth changed on 2026-11-17, and the three a fifth
 changed on 2026-11-18, and `singing`, which held syllables changed,
-on 2026-11-27. The table holds the latest run of each.
+on 2026-11-27. A twentieth area, `agents`, the MCP server 2.3.1
+adds, was measured first on 2026-12-10. The table holds the latest run
+of each.
 [2.0.0 — every area again](#200--every-area-again-2026-10-29) says what
 they found and gives each area's surviving mutants now. The sections
 after it are each area's earlier audits, kept as the record of what
@@ -45,6 +47,7 @@ edit to a function renumbers its mutants.
 | `bandlimited` | `synths/bandlimited.py`, `frequency_path.py`, `mipmap.py`, `oversampling.py`, `polyblep.py` | 2026-11-17 | 987 | 912 | 75 | all |
 | `sstim` | `stimulation/sstim/`: `__init__.py`, `_capabilities.py`, `_others.py`, `_sessions.py`, `_stimuli.py`, `_vocabulary.py` | 2026-11-16 | 3015 | 2904 | 111 | all |
 | `foundations` | `_rate.py`, `_deprecation.py`, `_warn.py`, `structures/_sympy.py` | 2026-11-17 | 91 | 90 | 1 | all |
+| `agents` | `mcp.py` | 2026-12-10 | 1348 | 1320 | 28 | all |
 
 Each area names the files it mutates and the tests that judge them, and the
 tests must cover every line and branch of those files between them, or
@@ -53,12 +56,13 @@ mutmut reports mutants no test reaches. All areas report none.
 Every area ran with eight workers, and *Detected* includes the mutants
 that hang, which a suite that finishes never accepts -- 21 in
 `structures`' peals, 5 in `legacy`, 4 in `oscillators`' `trill`, 4 in
-`utils`' `mix_many_with_offsets`, one in `envelopes` and one in
+`utils`' `mix_many_with_offsets`, two in `agents`' `render_noise`
+that lift its limit on a noise's length, one in `envelopes` and one in
 `singing` -- and the singing resampler's ten that crash the interpreter.
 A mutant that runs out of time because the machine slept through its run
 counts as detected too, which could hide a survivor, and on 2026-10-29
 the machine slept through several. The areas they hit were run again,
-and every run since, from 2026-10-31 to 2026-11-27, was awake, none
+and every run since, from 2026-10-31 to 2026-12-10, was awake, none
 for more than four and a half minutes.
 
 ## 2.0.0 — every area again, 2026-10-29
@@ -259,6 +263,7 @@ gives it -- and each was run again alone and detected there too.
 | `legacy` | 491 | As its section has them: the piece's 444 and `Being.__init__`'s 38, `Being.stay` 24, `_fit` 1, and `CanonicalSynth.adsrApply` 9, 36, 38 and `adsrSetup` 36, 38, 53, 56, its 6, 33, 35 and 30, 32, 47, 50 renumbered. `rawRender` and `tremoloEnvelope`, which now count a duration by `sample_count`, have every mutant detected. |
 | `bandlimited` | 75 | As 2026-10-31's run gave them, renumbered where `whole` replaced four checks and `bandlimited_note` checks its waveform with its other arguments: `bandlimited_frequency_path` 13, 25, 36, 48, 58, 59, 72, 73, 77, 79, 95, 111, 113, 129, 158, 163, 175, 180, 204, 205, `bandlimited_note` 12, 24, 33, 43, 51, 70, 72, and `render_oversampled` 11, 23, 31, 39, 51, 53, 59, 62–65, 69, 71, 88, 89, 91, 92, 96, 114, 116, the last two lists renumbered again by a fourth reading, which reads their counts by `whole_count`; with `MipmapOscillator.render` 41, as its section accepts it. |
 | `sstim` | 111 | As its section has them, `checked`'s 25 renumbered 26 by its reading of the rate as a whole number, and `render_sstim`'s 27, 29 and 30 renumbered 30, 32 and 33 by the count of its samples and of its limit. |
+| `agents` | 28 | As its section has them. |
 
 ## `export` — normalization, export and session envelopes
 
@@ -2061,7 +2066,97 @@ with eight workers. All 76 survivors are reviewed below.
 | `PolyBLEPOscillator.render`, `MipmapOscillator.render` | 45, 105, 106; 45 | A whole cycle added to the phase, and `- .5` or `+ 1.5` for `+ .5`, modulo one. |
 | `MipmapOscillator.render` | 78 | `searchsorted` from the left rather than the right. The two differ only where exactly a table's count of partials fits, and there the right reads the table below at full weight, and the left the same table at full weight from the step below: the crossfade makes them one. |
 
-**Expand to another bounded area when changing it.** All nineteen
+## `agents` — the MCP server's tools and measurements
+
+`music/mcp.py`, the server `music-mcp` that 2.3.1 adds: nine tools that
+render notes, noise, stimuli, sessions, SSTIM descriptions and
+sonifications to files, sing, and measure what an agent cannot hear,
+with the levelling, limits and file naming they share. Judged by
+`tests/test_mcp.py`. Measured on 2026-12-10 at `dbff530`, first with
+the tests the module was written with, then four times over the working
+tree as the tests and fixes below were made.
+
+### Result
+
+The first run made 1,365 mutants and detected 1,073: 292 survived, in
+55 seconds with eight workers. The tests and changes below brought a
+fifth run over the working tree to 1,320 of 1,348, in 100 seconds; the
+second, third and fourth left 42, 31 and 29. Two of the 1,320 ran out
+of time rather than failing: each lifts `render_noise`'s limit on a
+noise's length, and a test that asks for too long a noise then renders
+it. All 28 survivors are reviewed below.
+
+### What it found
+
+- **No test rendered at another rate, or compared a render with what
+  it renders.** The tests the module was written with checked that a
+  file was written, its length and its level. Each tool's file is now
+  compared, at 48 kHz, with the routine it calls called the same way,
+  levelled as the tool levels it; a description is rendered and compared
+  with the stimulus it describes; and defaults are read off calls that
+  leave them out.
+- **Nothing read a file's name.** Names are a kind and a digest of the
+  request, so the same request reuses its file; a test now names a file
+  for each of the seven kinds, and for two requests of each that
+  differ.
+- **Limits were tested past themselves, not on themselves.** Exactly the
+  longest render, the most notes and the extreme rates are now accepted,
+  the first value past each refused, and each length refused by its own
+  name -- a note's, a phase's, a value's -- where the total would have
+  refused it anyway. A description lasting 120 s, longer than SSTIM's
+  default budget of samples, is rendered.
+- **A sound with an offset was measured as moving.** The strongest
+  frequency was read from a Hann-windowed spectrum with the bin at 0 Hz
+  zeroed, but the window spreads an offset into the bin beside it, so a
+  tone with an offset was named as a hertz. Its loudness, the magnitude
+  of its analytic signal, kept the offset, which adds to the tone on one
+  half of each cycle and takes from it on the other: a steady 100 Hz
+  tone with an offset of a fifth of its amplitude was named as moving at
+  100 Hz and falling by a third. Both now take the offset away first.
+  The survivors that pointed there were the windowing's and the analytic
+  signal's gain at 0 Hz.
+- **A peak in the first bin was drawn towards 0 Hz.** The parabola that
+  places a peak between bins read the zeroed bin below the first, and
+  moved a peak there towards 0 Hz; a peak in the first bin or the last
+  is now named at its bin. A test of the second bin keeps the parabola
+  honest where it applies.
+- **A note at the Nyquist frequency was accepted.** `sonify` refused
+  notes above half the rate, but one at it renders as silence. It is
+  refused too.
+- **Measurement edges were unasserted.** The lowest and highest rates a
+  movement is named at, the two cycles it needs, the twentieth of the
+  loudness below which nothing is named, a modulation's depth against
+  the percentiles that define it, a carrier at 16 kHz, a quiet tone, and
+  beats whose lower tone lies in the bin a third of the way to the
+  Nyquist frequency each have a test.
+- **What the server says of itself was unread.** Its name, title,
+  version, site and instructions, each tool's description, read whole,
+  and its hints, the command line's `--version` with and without
+  arguments, and its `--help`, now each have a test, and so does each
+  refusal's message.
+- **Code nothing needed.** A request was written to JSON with a
+  fallback to `str` for values JSON cannot hold, which an agent cannot
+  send; a description was serialized naming Turtle, RDFLib's default; a
+  file was read with `always_2d`, which the measure's own `atleast_2d`
+  makes redundant; each tool was named as its method, which the wrapper
+  already keeps; and the command line was given `sys.argv`, which
+  `argparse` reads by itself. Each is gone.
+
+### Accepted survivors
+
+| Function | IDs | Why accepted |
+|---|---|---|
+| `_envelope` | 5, 7, 8 | The analytic signal's doubled bins starting at 2 rather than 1, or ending one lower or higher. Bin 1 is one cycle over the whole sound, below anything named; the bins at the top are at or just below the Nyquist frequency, where a sound meant to be heard holds nothing, and one past is the Nyquist bin, which the next line sets. |
+| `_envelope` | 10 | The doubled bins tripled, which, with the offset taken away, scales the loudness by 3/2: its depth, its rate and the threshold are all ratios of it. |
+| `_envelope` | 11, 12, 13, 14, 18 | The gain at the Nyquist bin, set for no length, for the wrong one, or as 2: only a component at the Nyquist frequency, or at the bin just below, is weighed otherwise. |
+| `_envelope` | 52 | The loudness's mean added to it rather than taken away before its spectrum. Under a Hann window a constant falls in the bins at 0 Hz and beside it, and the movement is sought from two cycles over the sound's length up. |
+| `_envelope` | 87 | `<=` for `<` at the twentieth of the loudness, which a measured spectrum meets exactly only by rounding. |
+| `_strongest` | 24 | `- 1e-300` for `+ 1e-300` in the guard that keeps a logarithm off zero: no bin beside a peak of a windowed spectrum is so small. |
+| `level`, `measure` | 3, 5; 4, 6 | A dtype of `float64` dropped where the data's own is `float64`: every render the tools level is, and SoundFile reads as `float64`. |
+| `Tools._written` | 30, 34, 37 | A WAV written with no subtype, or `"pcm_16"`: 16-bit PCM is SoundFile's default for WAV, and it reads the name in either case. |
+| `Tools.render_noise`, `Tools.render_notes`, `Tools.sonify` | 43, 44, 49; 177, 178, 180, 183; 170, 185 | An envelope's `attack_ms=20` or `release_ms=50` dropped, which are `adsr`'s defaults; and its `decay_ms` dropped or made 1, which changes nothing at a sustain of 0 dB: the decay falls from full level to full level. |
+
+**Expand to another bounded area when changing it.** All twenty
 areas now have reviewed survivors. Pick later areas by measuring which tests reach
 their modules with per-test coverage contexts, then add a separate entry to
 `AREAS` rather than widening an existing area. These bounded measurements
@@ -2132,6 +2227,11 @@ What the areas have taught, worth carrying:
   test refused a plan one sample past 7,200 s, which the range check
   refuses first, with the same message, so the mutant it was written for
   survived. Put the case where only the check under test can refuse it.
+- **Give a measurement what it would misread.** The MCP server's
+  measures were tested on clean tones, and named a tone with an offset
+  as a hertz and as moving at its own frequency. The survivors in the
+  window and in the analytic signal's gain at 0 Hz were where to look;
+  an offset was the input that showed it.
 
 Keep the sample-based assertions when refactoring these paths. Resolve the
 property/decorator coverage limitation before interpreting any future

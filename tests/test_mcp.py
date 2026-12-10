@@ -9,6 +9,7 @@ through those measurements and through the files read back.
 The server itself needs the ``mcp`` extra; its tests skip without it.
 """
 import asyncio
+import inspect
 import json
 from pathlib import Path
 import re
@@ -61,7 +62,8 @@ def test_level_scales_both_channels_by_one_factor():
 
 
 @pytest.mark.parametrize("sound, refusal", [
-    (np.zeros(100), "silent"), (np.array([1.0, np.nan]), "not finite")])
+    (np.zeros(100), "^the sound is silent$"),
+    (np.array([1.0, np.nan]), "^the sound holds a value that is not finite$")])
 def test_level_refuses_silence_and_what_is_not_finite(sound, refusal):
     with pytest.raises(ValueError, match=refusal):
         level(sound)
@@ -186,7 +188,8 @@ def test_a_file_is_written_at_its_rate_and_level_as_16_bit_wav(tools):
     assert found["rms_dbfs"] == -20.0
 
 
-@pytest.mark.parametrize("rate", [4000, 500000, 44100.5, "44100", True])
+@pytest.mark.parametrize("rate", [4000, 7999, 384001, 500000, 44100.5,
+                                  "44100", True])
 def test_a_rate_out_of_range_or_not_a_number_is_refused(tools, rate):
     with pytest.raises(ValueError, match="sample_rate"):
         tools.render_noise(duration=0.2, sample_rate=rate)
@@ -689,7 +692,7 @@ def test_a_series_that_does_not_move_is_one_pitch(tools):
     ({"values": [1, 2], "seconds_per_value": 0.01},
      "seconds_per_value must be at least 0.05"),
     ({"values": [0, 200], "semitones_per_unit": 1},
-     "keep them between 20 Hz"),
+     "keep them from 20 Hz to below"),
     ({"values": [1, 2], "reference_hz": 0}, "reference_hz must be more"),
     ({"values": [1, 2], "scale": "blues"}, "blues"),
 ])
@@ -777,6 +780,512 @@ def test_measure_audio_refuses_a_file_too_long(tools, tmp_path,
         tools.measure_audio(str(path))
 
 
+# --- What the mutation audit asked --------------------------------------
+#
+# The first audit of this module left 292 of 1,365 mutants alive: no test
+# rendered at a rate other than the default, compared a render with the
+# routine it calls, read a file's name, or stood exactly on a limit. These
+# do, and the measurements' edges are checked where they lie.
+
+def _as_written(sound):
+    """What a tool writes of `sound`: levelled, a row a channel."""
+    return np.atleast_2d(level(sound))
+
+
+def _same(found, expected, rate):
+    sound, read_rate = _read(found)
+    assert read_rate == rate == found["sample_rate"]
+    np.testing.assert_allclose(sound, _as_written(expected), atol=2 ** -14)
+
+
+def _modulated(depth=0.5, modulation=10.0, carrier=200.0, seconds=2.0,
+               rate=44100):
+    return music.amplitude_modulation(
+        carrier_freq=carrier, modulation_freq=modulation,
+        modulation_depth=depth, duration=seconds, sample_rate=rate)
+
+
+@pytest.mark.parametrize("depth", [0.2, 0.5, 0.8])
+def test_a_modulation_s_depth_is_the_one_its_percentiles_give(depth):
+    """The loudness runs from 1 - depth to 1 as a cosine, and the measure
+    is its 5th percentile below its 95th, over the 95th."""
+    c = np.cos(0.05 * np.pi)
+    expected = round(depth * c / (1 - depth / 2 * (1 - c)), 3)
+    (channel,) = measure(_modulated(depth), 44100)["channels"]
+    assert channel["loudness_depth"] == expected
+
+
+def test_a_carrier_high_up_is_measured_as_one_low_down():
+    low = measure(_modulated(carrier=200), 44100)["channels"][0]
+    high = measure(_modulated(carrier=16000), 44100)["channels"][0]
+    assert high["loudness_moves_hz"] == low["loudness_moves_hz"] == 10.0
+    assert high["loudness_depth"] == low["loudness_depth"]
+
+
+def test_beats_with_a_tone_at_a_third_of_the_rate_are_measured_whole():
+    """The analytic signal doubles every bin between 0 Hz and the Nyquist
+    frequency alike, so beats whose lower tone is 16 kHz at 48 kHz, the
+    bin a third of the way, fall as far as the same beats at 2 kHz."""
+    def beats(carrier):
+        sound = music.monaural_beats(carrier, 10, duration=1,
+                                     sample_rate=48000)
+        found = measure(sound, 48000)["channels"][0]
+        return found["loudness_moves_hz"], found["loudness_depth"]
+
+    assert beats(16005) == beats(2005) == (10.0, 0.921)
+
+
+@pytest.mark.parametrize("modulation, seconds", [
+    (0.5, 4.0),    # the lowest rate named: half a hertz
+    (1.0, 4.0),
+    (2.0, 1.0),    # the lowest rate named in a second: two cycles
+    (1.5, 2.0),    # between whole hertz, named to a thousandth
+    (200.0, 1.0),  # the highest rate named
+])
+def test_movement_is_named_from_its_lowest_rate_to_200_hz(modulation,
+                                                          seconds):
+    found = measure(_modulated(modulation=modulation, carrier=2000,
+                               seconds=seconds), 44100)
+    assert found["channels"][0]["loudness_moves_hz"] == modulation
+
+
+def test_movement_faster_than_200_hz_is_not_named_at_its_rate():
+    found = measure(_modulated(modulation=201, carrier=2000, seconds=1),
+                    44100)
+    moves = found["channels"][0]["loudness_moves_hz"]
+    assert moves is None or moves <= 200
+
+
+@pytest.mark.parametrize("depth, moves", [(0.08, None), (0.12, 10.0)])
+def test_movement_under_a_twentieth_of_the_loudness_is_not_named(depth,
+                                                                  moves):
+    """A depth m moves the loudness by m / 2 around 1 - m / 2: below a
+    twentieth of it for 0.08, above for 0.12."""
+    found = measure(_modulated(depth), 44100)
+    assert found["channels"][0]["loudness_moves_hz"] == moves
+
+
+def test_an_offset_is_not_the_strongest_frequency():
+    t = np.arange(44100) / 44100
+    found = measure(0.6 + 0.3 * np.sin(2 * np.pi * 440 * t), 44100)
+    assert found["channels"][0]["strongest_hz"] == 440.0
+
+
+@pytest.mark.parametrize("depth", [0.0, 0.5])
+def test_an_offset_does_not_move_the_loudness(depth):
+    """An offset is not heard, so a 100 Hz tone, steady or modulated,
+    measures as it does without one; with the offset left in, the
+    steady tone was named as moving at 100 Hz and falling by a third."""
+    tone = 0.5 * _modulated(depth, carrier=100, seconds=1)
+    alone = measure(tone, 44100)["channels"][0]
+    offset = measure(0.1 + tone, 44100)["channels"][0]
+    assert offset == alone
+    assert alone["loudness_moves_hz"] == (10.0 if depth else None)
+
+
+def test_a_quiet_tone_is_placed_as_a_loud_one_to_a_thousandth():
+    t = np.arange(44100) / 44100
+    tone = np.sin(2 * np.pi * 440.37 * t)
+    loud = measure(tone, 44100)["channels"][0]["strongest_hz"]
+    quiet = measure(1e-5 * tone, 44100)["channels"][0]["strongest_hz"]
+    assert quiet == loud == round(loud, 3)
+    assert loud == pytest.approx(440.37, abs=0.02)
+
+
+def test_a_peak_in_the_first_bin_is_named_at_it():
+    t = np.arange(8000) / 8000
+    found = measure(np.sin(2 * np.pi * 1.3 * t), 8000)
+    assert found["channels"][0]["strongest_hz"] == 1.0
+
+
+def test_a_peak_in_the_second_bin_is_placed_between_bins():
+    t = np.arange(8000) / 8000
+    found = measure(np.sin(2 * np.pi * 2.3 * t), 8000)
+    assert found["channels"][0]["strongest_hz"] == pytest.approx(2.3,
+                                                                 abs=0.05)
+
+
+def test_movement_seen_for_less_than_two_cycles_is_not_named_at_its_rate():
+    found = measure(_modulated(modulation=1, carrier=2000, seconds=1), 44100)
+    moves = found["channels"][0]["loudness_moves_hz"]
+    assert moves is None or moves >= 2
+
+
+def test_a_peak_next_to_the_last_bin_is_placed_between_bins():
+    t = np.arange(8000) / 8000
+    found = measure(np.sin(2 * np.pi * 3998.6 * t), 8000)
+    assert found["channels"][0]["strongest_hz"] == pytest.approx(3998.6,
+                                                                 abs=0.05)
+
+
+def test_levels_are_named_to_a_hundredth_of_a_decibel():
+    found = measure(np.full(1000, 0.5), 1000)
+    assert found["peak_dbfs"] == found["rms_dbfs"] == -6.02
+
+
+def test_a_length_is_named_to_a_microsecond():
+    found = measure(music.bandlimited_note(440, number_of_samples=44101),
+                    44100)
+    assert found["seconds"] == 1.000023
+
+
+def _description(tmp_path, seconds=1.0, rate=44100):
+    pytest.importorskip("rdflib")
+    from music.stimulation.sstim import to_sstim_graph
+
+    path = tmp_path / f"beat-{seconds}-{rate}.ttl"
+    to_sstim_graph(music.binaural_beats, carrier_freq=200, beat_freq=10,
+                   duration=seconds, sample_rate=rate).serialize(str(path))
+    return str(path)
+
+
+def _sung(monkeypatch, samples=4410):
+    from music.singing import psola
+
+    monkeypatch.setattr(psola, "missing_requirements", lambda effect: [])
+    monkeypatch.setattr(music, "sing", lambda **score: np.sin(
+        np.arange(samples) * 2 * np.pi * 440 / 44100) * (
+            1 + len(score["text"]) / 10))
+
+
+@pytest.mark.parametrize("kind", ["notes", "noise", "stimulus", "session",
+                                  "sstim", "sing", "sonify"])
+def test_each_tool_names_its_file_for_its_kind_and_its_request(
+        tools, tmp_path, monkeypatch, kind):
+    _sung(monkeypatch)
+    one, other = {
+        "notes": lambda: (tools.render_notes([{"freq": 440, "duration": 1}]),
+                          tools.render_notes([{"freq": 441, "duration": 1}])),
+        "noise": lambda: (tools.render_noise(seed=1, duration=0.5),
+                          tools.render_noise(seed=2, duration=0.5)),
+        "stimulus": lambda: (
+            tools.render_stimulus("binaural_beats", 1),
+            tools.render_stimulus("binaural_beats", 1, {"beat_freq": 4})),
+        "session": lambda: (
+            tools.render_session([{"technique": "binaural_beats",
+                                   "duration": 1}]),
+            tools.render_session([{"technique": "monaural_beats",
+                                   "duration": 1}])),
+        "sstim": lambda: (tools.render_sstim(_description(tmp_path, 1.0)),
+                          tools.render_sstim(_description(tmp_path, 2.0))),
+        "sing": lambda: (tools.sing("la", [0], [1]),
+                         tools.sing("la la", [0, 2], [1, 1])),
+        "sonify": lambda: (tools.sonify([1, 2, 3]), tools.sonify([3, 2, 1])),
+    }[kind]()
+    names = [Path(found["file"]).name for found in (one, other)]
+    assert all(re.fullmatch(rf"{kind}-[0-9a-f]{{12}}\.wav", name)
+               for name in names)
+    assert names[0] != names[1]
+    assert sorted(path.name for path in tools.out.iterdir()
+                  if path.suffix == ".wav") == sorted(names)
+
+
+def test_the_folder_is_made_however_deep_it_lies(tmp_path):
+    deep = Tools(tmp_path / "a" / "b" / "c")
+    found = deep.render_noise(duration=0.5)
+    assert Path(found["file"]).parent == (tmp_path / "a" / "b" / "c")
+
+
+def test_a_note_is_the_band_limited_note_under_its_envelope(tools):
+    found = tools.render_notes([{"freq": 330, "duration": 0.5}],
+                               waveform="square", sample_rate=48000)
+    _same(found, music.adsr(
+        sonic_vector=music.bandlimited_note(330, 0.5, waveform="square",
+                                            sample_rate=48000),
+        attack_ms=20, decay_ms=0, sustain_level=0, release_ms=50,
+        sample_rate=48000), 48000)
+
+
+def test_a_note_with_a_vibrato_is_the_package_s_under_its_envelope(tools):
+    found = tools.render_notes(
+        [{"freq": 330, "duration": 0.5, "vibrato_freq": 5,
+          "vibrato_semitones": 1}], waveform="sawtooth", sample_rate=48000)
+    _same(found, music.adsr(
+        sonic_vector=music.note_with_vibrato(
+            330, 0.5, vibrato_freq=5, max_pitch_dev=1, sample_rate=48000,
+            waveform_table=music.waveform_table("sawtooth")),
+        attack_ms=20, decay_ms=0, sustain_level=0, release_ms=50,
+        sample_rate=48000), 48000)
+
+
+def test_a_vibrato_depth_without_a_rate_is_a_fixed_pitch(tools):
+    found = tools.render_notes([{"freq": 330, "duration": 0.5,
+                                 "vibrato_semitones": 1}])
+    _same(found, music.adsr(
+        sonic_vector=music.bandlimited_note(330, 0.5),
+        attack_ms=20, decay_ms=0, sustain_level=0, release_ms=50), 44100)
+
+
+def test_noise_is_the_package_s_noise_under_its_envelope(tools):
+    found = tools.render_noise("pink", duration=1, seed=3,
+                               sample_rate=48000)
+    _same(found, music.adsr(
+        sonic_vector=music.noise("pink", duration=1, seed=3,
+                                 sample_rate=48000),
+        attack_ms=20, decay_ms=0, sustain_level=0, release_ms=20,
+        sample_rate=48000), 48000)
+
+
+def test_noise_lasts_two_seconds_unless_asked_otherwise(tools):
+    assert tools.render_noise(seed=1)["seconds"] == 2.0
+
+
+def test_a_stimulus_is_the_package_s_at_the_rate_asked(tools):
+    found = tools.render_stimulus(
+        "binaural_beats", 1.5, {"carrier_freq": 300, "beat_freq": 6},
+        sample_rate=48000)
+    _same(found, music.binaural_beats(300, 6, duration=1.5,
+                                      sample_rate=48000), 48000)
+
+
+def test_a_stimulus_s_description_renders_the_file_s_samples(tools):
+    pytest.importorskip("rdflib")
+    from music.stimulation.sstim import render_sstim
+
+    found = tools.render_stimulus(
+        "isochronic_tones", 1.5, {"carrier_freq": 300, "pulse_rate": 6},
+        sample_rate=48000, describe=True)
+    again = render_sstim(Path(found["sstim"]).read_text())
+    _same(found, again, 48000)
+    np.testing.assert_array_equal(again, music.isochronic_tones(
+        300, 6, duration=1.5, sample_rate=48000))
+
+
+def test_a_session_is_the_package_s_session(tools):
+    found = tools.render_session(
+        [{"technique": "binaural_beats", "duration": 1,
+          "parameters": {"beat_freq": 4}},
+         {"technique": "isochronic_tones", "duration": 1, "ramp": 0.5,
+          "gain": 0.5}],
+        end_ramp=0.25, ramp_shape="linear", sample_rate=48000)
+    session = music.StimulationSession(sample_rate=48000, end_ramp=0.25,
+                                       ramp_shape="linear")
+    session.add(music.binaural_beats, duration=1, beat_freq=4)
+    session.add(music.isochronic_tones, duration=1, ramp=0.5, gain=0.5)
+    _same(found, session.render(), 48000)
+
+
+def test_a_session_takes_the_package_s_defaults_and_no_description(tools):
+    found = tools.render_session(
+        [{"technique": "binaural_beats", "duration": 1},
+         {"technique": "monaural_beats", "duration": 1}])
+    session = music.StimulationSession()
+    session.add(music.binaural_beats, duration=1)
+    session.add(music.monaural_beats, duration=1)
+    _same(found, session.render(), 44100)
+    assert "sstim" not in found
+
+
+def test_a_session_s_description_keeps_its_labels_under_its_base(tools):
+    rdflib = pytest.importorskip("rdflib")
+    from music.stimulation.sstim import from_sstim_graph
+
+    found = tools.render_session(
+        [{"technique": "binaural_beats", "duration": 1, "label": "warm-up"},
+         {"technique": "isochronic_tones", "duration": 1, "ramp": 0.2}],
+        describe=True, base="https://example.org/lab/")
+    turtle = Path(found["sstim"]).read_text()
+    assert "https://example.org/lab/" in turtle
+    session = from_sstim_graph(rdflib.Graph().parse(data=turtle))
+    assert [phase.label for phase in session.phases] == ["warm-up", ""]
+
+
+def test_a_melody_is_band_limited_triangles_under_their_envelopes(tools):
+    found = tools.sonify([0, 1, 2], seconds_per_value=0.2,
+                         reference_value=0, semitones_per_unit=2,
+                         sample_rate=48000)
+    _same(found, music.horizontal_stack(*[music.adsr(
+        sonic_vector=music.bandlimited_note(
+            440 * 2 ** (2 * value / 12), duration=0.2, waveform="triangle",
+            sample_rate=48000),
+        attack_ms=10, decay_ms=0, sustain_level=0, release_ms=20,
+        sample_rate=48000) for value in (0, 1, 2)]), 48000)
+
+
+def test_without_a_mapping_the_furthest_value_lies_an_octave_away(tools):
+    found = tools.sonify([0, 4])
+    assert found["mapping"]["semitones_per_unit"] == 6.0
+
+
+def test_a_scale_moves_notes_across_octaves_to_their_nearest_degree(tools):
+    found = tools.sonify([11.8, 25.2, 3.1234], reference_value=0,
+                         reference_hz=300, semitones_per_unit=1,
+                         scale="major")
+    heard = [found["mapping"]["lowest_hz"], found["mapping"]["highest_hz"]]
+    assert heard == [round(300 * 2 ** (4 / 12), 3),
+                     round(300 * 2 ** (26 / 12), 3)] == [377.976, 1346.954]
+    assert found["largest_move_semitones"] == round(4 - 3.1234, 3) == 0.877
+    unmoved = tools.sonify([12, 26, 4], reference_value=0,
+                           reference_hz=300, semitones_per_unit=1)
+    assert _read(found)[0].tolist() == _read(unmoved)[0].tolist()
+
+
+@pytest.mark.parametrize("hz", [20, 3000])
+def test_notes_from_20_hz_to_below_the_nyquist_frequency_are_kept(tools,
+                                                                  hz):
+    found = tools.sonify([1, 2], reference_hz=hz, semitones_per_unit=0,
+                         sample_rate=8000)
+    assert found["mapping"]["lowest_hz"] == found["mapping"]["highest_hz"] \
+        == hz
+
+
+@pytest.mark.parametrize("values, hz", [([0, 1], 19.0), ([0, 1], 4000.0)])
+def test_a_note_out_of_hearing_is_refused_on_its_own(tools, values, hz):
+    with pytest.raises(ValueError, match="keep them from 20 Hz to below "
+                                         "4000 Hz"):
+        tools.sonify(values, reference_hz=hz, semitones_per_unit=0,
+                     sample_rate=8000)
+
+
+def test_many_short_values_make_a_melody_as_long_as_they_add_to(tools):
+    found = tools.sonify(list(range(100)), seconds_per_value=0.1)
+    assert found["seconds"] == 10.0
+
+
+def test_exactly_the_limits_are_accepted(tools, tmp_path, monkeypatch):
+    monkeypatch.setattr(tools_module, "MAX_SECONDS", 1.0)
+    monkeypatch.setattr(tools_module, "MAX_EVENTS", 2)
+    _sung(monkeypatch, samples=44100)
+    lasting = [
+        tools.render_notes([{"freq": 440, "duration": 0.5},
+                            {"freq": 550, "duration": 0.5}]),
+        tools.render_noise(duration=1),
+        tools.render_stimulus("binaural_beats", 1),
+        tools.render_session([{"technique": "binaural_beats",
+                               "duration": 1}]),
+        tools.sonify([1, 2], seconds_per_value=0.5),
+        tools.sing("la", [0], [1]),
+    ]
+    assert [found["seconds"] for found in lasting] == [1.0] * len(lasting)
+    measured = tools.measure_audio(lasting[1]["file"])
+    assert measured["seconds"] == 1.0
+
+
+def test_a_description_of_more_samples_than_sstim_s_default_renders(tools,
+                                                                    tmp_path):
+    """SSTIM's renderer stops at five million samples unless told
+    otherwise; a tool renders up to its own limit."""
+    found = tools.render_sstim(_description(tmp_path, 120.0))
+    assert found["seconds"] == 120.0
+
+
+@pytest.mark.parametrize("call, refusal", [
+    (lambda t: t.render_notes([{"freq": 440, "duration": 2}]), "duration"),
+    (lambda t: t.render_session([{"technique": "binaural_beats",
+                                  "duration": 2}]), "duration"),
+    (lambda t: t.sonify([1], seconds_per_value=2), "seconds_per_value"),
+])
+def test_a_length_too_long_on_its_own_is_refused_by_its_name(
+        tools, monkeypatch, call, refusal):
+    """Before anything is rendered, and by the name the agent gave it."""
+    monkeypatch.setattr(tools_module, "MAX_SECONDS", 1.0)
+    with pytest.raises(ValueError, match=f"^{refusal} must be at most 1.0"):
+        call(tools)
+
+
+@pytest.mark.parametrize("call, refusal", [
+    (lambda t: t.render_noise(duration=0), "duration must be more than 0"),
+    (lambda t: t.render_noise(duration=601), "duration must be at most"),
+    (lambda t: t.render_noise(colour=[1]), "colour must be a number"),
+    (lambda t: t.render_noise(sample_rate=4000),
+     "sample_rate must be at least 8000"),
+    (lambda t: t.render_stimulus("binaural_beats", 0),
+     "duration must be more than 0"),
+    (lambda t: t.render_stimulus("binaural_beats", "1"),
+     "duration must be a number"),
+    (lambda t: t.render_stimulus("binaural_beats", 601),
+     "duration must be at most"),
+    (lambda t: t.sonify([1, 2], reference_value="a"),
+     "reference_value must be a number"),
+    (lambda t: t.sonify([1, 2], semitones_per_unit="a"),
+     "semitones_per_unit must be a number"),
+    (lambda t: t.music_theory("chord", "major", tonic_hz=0),
+     "tonic_hz must be more than 0"),
+    (lambda t: t.music_theory("chord", "major", tonic_hz="a"),
+     "tonic_hz must be a number"),
+    (lambda t: t.render_notes([{"freq": 440, "duration": 1,
+                                "vibrato_semitones": -1}]),
+     "vibrato_semitones must be at least 0"),
+    (lambda t: t.render_notes([{"freq": 440, "duration": 1,
+                                "gain_db": 0.5}]),
+     "gain_db must be at most 0"),
+    (lambda t: t.render_notes([{"freq": 440, "duration": 1, "pan": 0}]),
+     "a note has duration, freq, gain_db, start, vibrato_freq, "
+     "vibrato_semitones$"),
+    (lambda t: t.render_session([]), "^a session needs at least one phase$"),
+    (lambda t: t.render_session([{"technique": "binaural_beats",
+                                  "duration": 1, "pan": 0}]),
+     "a phase has duration, gain, label, parameters, ramp, technique$"),
+    (lambda t: t.music_theory("scale", "blues"),
+     "^no scale named 'blues'; there are " + ", ".join(
+         sorted(music.SCALES)) + "$"),
+])
+def test_a_refusal_names_what_it_refuses(tools, call, refusal):
+    with pytest.raises(ValueError, match=refusal):
+        call(tools)
+
+
+def test_render_sstim_refuses_a_duration_of_nothing(tools, tmp_path):
+    with pytest.raises(ValueError, match="duration must be more than 0"):
+        tools.render_sstim(_description(tmp_path), duration=0)
+
+
+@pytest.mark.parametrize("rate", [8000, 384000])
+def test_the_rates_at_either_end_are_accepted(tools, rate):
+    found = tools.render_noise(duration=0.05, sample_rate=rate)
+    assert (found["sample_rate"], found["seconds"]) == (rate, 0.05)
+
+
+def test_a_complete_description_that_cannot_render_needs_nothing_more(
+        tools, tmp_path):
+    with pytest.raises(ValueError, match=r"rendered as binaural_beats; it "
+                                         r"needs nothing more\)$"):
+        tools.render_sstim(_description(tmp_path, 1.0), duration=2.0)
+
+
+def test_a_graph_naming_no_stimulus_renders_as_nothing_known(tools):
+    pytest.importorskip("rdflib")
+    with pytest.raises(ValueError, match="rendered as nothing known; it "
+                                         "needs"):
+        tools.render_sstim("@prefix ex: <https://example.org/> .\n"
+                           "ex:a ex:b ex:c .\n")
+
+
+def test_the_extras_messages_name_sstim_as_it_is_written(tools, monkeypatch):
+    monkeypatch.setitem(sys.modules, "music.stimulation.sstim", None)
+    with pytest.raises(ValueError, match=r"^rendering SSTIM needs pip "
+                                         r"install 'music\[sstim\]'$"):
+        tools.render_sstim("x")
+    with pytest.raises(ValueError, match=r"^describing a stimulus in SSTIM "
+                                         r"needs pip install "
+                                         r"'music\[sstim\]'$"):
+        tools.render_stimulus("binaural_beats", 1, describe=True)
+
+
+def test_a_scale_or_chord_is_answered_whole(tools):
+    assert tools.music_theory("chord", "major") == {
+        "kind": "chord", "name": "major", "semitones": [0, 4, 7],
+        "frequencies": [440.0, 554.3653, 659.2551]}
+    assert tools.music_theory("scale") == {
+        "kind": "scale", "names": sorted(music.SCALES)}
+
+
+def test_sing_takes_four_four_in_quarters_at_120_in_english(tools,
+                                                            monkeypatch):
+    from music.singing import psola
+
+    asked, sung = [], []
+    monkeypatch.setattr(psola, "missing_requirements",
+                        lambda effect: asked.append(effect) or [])
+    monkeypatch.setattr(music, "sing", lambda **score: sung.append(score)
+                        or music.bandlimited_note(440, 0.5))
+    tools.sing("la", [0], [1])
+    tools.sing("la", [0], [1], effect="flite")
+    assert asked == [None, "flite"]
+    assert {key: sung[0][key] for key in ("M", "L", "Q", "lang")} == {
+        "M": "4/4", "L": "1/4", "Q": 120.0, "lang": "en"}
+
+
 # --- The server ---------------------------------------------------------
 
 def _server(tmp_path):
@@ -789,12 +1298,20 @@ def test_the_server_offers_every_tool_with_its_docstring(tmp_path):
     listed = asyncio.run(app.list_tools())
     assert [tool.name for tool in listed] == list(Tools.OFFERED)
     for tool in listed:
-        assert tool.description.startswith(
-            getattr(Tools, tool.name).__doc__.strip().split("\n")[0])
+        assert tool.description == inspect.getdoc(getattr(Tools, tool.name))
         assert tool.annotations.read_only_hint is Tools.OFFERED[tool.name]
         assert tool.annotations.destructive_hint is False
+        assert tool.annotations.idempotent_hint is True
         assert tool.annotations.open_world_hint is False
         assert "self" not in tool.input_schema["properties"]
+
+
+def test_the_server_names_itself_its_version_and_its_page(tmp_path):
+    app = _server(tmp_path)
+    assert (app.name, app.title, app.version, app.website_url) == (
+        "music", "music: sound synthesis", music.__version__,
+        "https://ttm.github.io/music/agents.html")
+    assert app.instructions == tools_module.INSTRUCTIONS
 
 
 def test_a_tool_called_through_the_server_writes_into_its_folder(tmp_path):
@@ -823,7 +1340,8 @@ def test_a_refusal_reaches_the_agent_with_its_reason(tmp_path):
 def test_the_server_says_what_to_install_without_the_extra(tmp_path,
                                                            monkeypatch):
     monkeypatch.setitem(sys.modules, "mcp.server.mcpserver", None)
-    with pytest.raises(ImportError, match=r"pip install 'music\[mcp\]'"):
+    with pytest.raises(ImportError, match=r"^the MCP server needs pip "
+                                          r"install 'music\[mcp\]'$"):
         tools_module.server(tmp_path)
 
 
@@ -848,6 +1366,26 @@ def test_main_runs_the_server_on_the_folder_given(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["music-mcp"])
     tools_module.main()
     assert ran == [str(tmp_path), None]
+
+
+@pytest.mark.parametrize("argv", [["--version"], None])
+def test_main_answers_its_version(monkeypatch, capsys, argv):
+    monkeypatch.setattr(sys, "argv", ["music-mcp", "--version"])
+    with pytest.raises(SystemExit) as raised:
+        tools_module.main(argv)
+    assert raised.value.code == 0
+    assert capsys.readouterr().out == f"music-mcp {music.__version__}\n"
+
+
+def test_main_says_what_it_is_and_where_it_writes(capsys):
+    with pytest.raises(SystemExit):
+        tools_module.main(["--help"])
+    out = capsys.readouterr().out
+    assert out.split("\n\n")[1] == tools_module.__doc__.split("\n")[0]
+    shown = " ".join(out.split())
+    assert shown.startswith("usage: music-mcp [-h] [--out OUT] [--version] ")
+    assert ("--out OUT the folder renders are written to (default: "
+            "$MUSIC_MCP_OUT, or ./music-renders)") in shown
 
 
 def test_run_as_a_module_it_answers_its_version(monkeypatch, capsys):

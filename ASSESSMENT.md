@@ -257,13 +257,14 @@ either documented in the code or tracked in the issue list.
   degenerate parameters now checks the mean as well, with these seven
   registered, so the class has somewhere to be recorded.
 
-- **Mutation testing covers every module, in nineteen areas.** The
+- **Mutation testing covers every module, in twenty areas.** The
   audits change each module with code to mutate, one operation at a
   time: the 36 that 1.10.0 had, in sixteen areas, the SSTIM package and
-  the band-limited oscillators added since, in two more, and the four
-  modules 2.0.0 added, in a nineteenth; everything but
-  `structures/symmetry.py`, which only re-exports. All nineteen areas
-  are complete, with their surviving mutants individually reviewed.
+  the band-limited oscillators added since, in two more, the four
+  modules 2.0.0 added, in a nineteenth, and the MCP server, in a
+  twentieth; everything but `structures/symmetry.py`, which only
+  re-exports. All twenty areas are complete, with their surviving
+  mutants individually reviewed.
   These tests exposed timing, gain, modulation, envelope-rate, phase,
   padding, naming, permutation and refusal defects that line and branch
   coverage had not revealed. `noises`, `stimuli` and `singing` were
@@ -691,5 +692,5 @@ documented, and clean under both the default lint set and the type
 checker. Until the review after 1.8.3 it also built its noise tail at
 44.1 kHz whatever rate it was given, and nothing measured that. Coverage
 says a line ran; it cannot say the line was right. The mutation audits
-come closest to asking, and they cover every module, in nineteen areas,
+come closest to asking, and they cover every module, in twenty areas,
 each against its own tests: not a whole-package score.

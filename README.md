@@ -544,7 +544,7 @@ The modules are:
 See [the findings and prioritized roadmap](ROADMAP.md) for the September
 2026 review, the correctness patches since 1.8.1, the review for 2.0.0
 and the one after it, the [mutation audits](MUTATION_AUDIT.md) of all
-nineteen areas of the package, every module it has, and the band-limited
+twenty areas of the package, every module it has, and the band-limited
 synthesis and SSTIM work since 1.10.0.
 
 Concrete things the code itself is waiting for, rather than a wish list:

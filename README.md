@@ -63,9 +63,11 @@ someone may need to check that it is:
   equations, permutations and change-ringing peals as melodies, notes
   whose vibrato and tremolo are bound to their pitch, and songs sung in
   any language espeak speaks.
-* **Teaching.** Acoustics, signal processing and music theory, where an
-  equation can be read in a docstring and heard in its sound: aliasing,
-  beats, filters, the harmonic series against the tempered scale.
+* **Teaching.** Programming, acoustics, signal processing and music
+  theory. A sound is an array of numbers, so a first program can be one
+  the class hears: a scale is one list comprehension. And an equation
+  can be read in a docstring and heard in its sound: aliasing, beats,
+  filters, the harmonic series against the tempered scale.
 * **Testing audio software.** Reference signals whose parameters are
   known at every sample — a vibrato's pitch, a glide, a beat, a seeded
   noise of a given slope — for checking pitch trackers, codecs, filters
@@ -678,8 +680,8 @@ to discuss scope.
 ## Further information
 
 [What it is for](#what-it-is-for), above, says who the package serves:
-science, art, teaching, the testing of audio software, and products. Its
-[sonification example](https://github.com/ttm/music/tree/master/examples/sonification.py)
+science, art, teaching programming and sound, the testing of audio
+software, and products. Its [sonification example](https://github.com/ttm/music/tree/master/examples/sonification.py)
 turns a temperature record into sound three ways.
 
 [BioSynCare](https://biosyncare.com) makes sessions for iOS, Android and the

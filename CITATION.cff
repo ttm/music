@@ -31,8 +31,9 @@ abstract: >-
   sensory-stimulation toolkit that writes its stimuli as SSTIM
   descriptions, renders them back and renders those other tools write,
   and singing by speech synthesis and pitch-synchronous overlap-add.
-  It is for science, art, teaching, the testing of audio software and
-  products, wherever a sound must be exactly what was specified.
+  It is for science, art, teaching programming and sound, the testing
+  of audio software and products, wherever a sound must be exactly what
+  was specified.
 keywords:
   - audio
   - music

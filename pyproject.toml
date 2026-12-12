@@ -119,6 +119,7 @@ keywords = [
 
 [project.scripts]
 music-mcp = 'music.mcp:main'
+music-sonify = 'music.sonify:main'
 
 [project.urls]
 Homepage = 'https://ttm.github.io/music/'

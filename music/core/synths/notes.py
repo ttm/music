@@ -134,7 +134,8 @@ def note_with_doppler(freq=220, duration=2, waveform_table=WAVEFORM_TRIANGULAR,
     freq : scalar
         The frequency of the note in Hertz.
     duration : scalar
-        The duration of the note in seconds.
+        The duration of the note in seconds. Stereo output is longer by
+        the initial interaural delay, as under `number_of_samples`.
     waveform_table : array_like
         The table with the waveform to synthesize the sound.
     x : iterable of scalars
@@ -1697,7 +1698,9 @@ def trill(freqs=(440, 440 * 2 ** (2 / 12)), notes_per_second=17, duration=5,
     Returns
     -------
     s : ndarray
-        The PCM samples of the resulting sound.
+        The PCM samples of the resulting sound: as many whole notes as
+        fit in `duration`, or in `number_of_samples`, so that none is
+        cut short, and no samples where not even one fits.
 
     Raises
     ------

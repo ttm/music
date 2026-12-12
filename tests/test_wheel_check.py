@@ -1,5 +1,6 @@
 """A wheel check must not quietly test the editable checkout instead."""
 from pathlib import Path
+import re
 import subprocess
 import sys
 import zipfile
@@ -8,9 +9,11 @@ import pytest
 
 from tools.check_wheel import (ROOT, SMOKE, WheelCheckError, check_wheel,
                                main, wheel_version)
+from tools.wheel_smoke import COMMANDS
 
 
-def _wheel(tmp_path, package, name='music', version='9.9.9', description=''):
+def _wheel(tmp_path, package, name='music', version='9.9.9', description='',
+           commands=()):
     """A local wheel fixture that pip can install without a build backend."""
     directory = f'{name}-{version}.dist-info'
     contents = {
@@ -22,6 +25,10 @@ def _wheel(tmp_path, package, name='music', version='9.9.9', description=''):
             'Root-Is-Purelib: true\nTag: py3-none-any\n'),
         **package,
     }
+    if commands:
+        contents[f'{directory}/entry_points.txt'] = (
+            '[console_scripts]\n' + ''.join(
+                f'{command} = {target}\n' for command, target in commands))
     record = f'{directory}/RECORD'
     contents[record] = ''.join(f'{path},,\n' for path in [*contents, record])
     path = tmp_path / f'{name}-{version}-py3-none-any.whl'
@@ -39,11 +46,26 @@ def _checkout_package():
     return package
 
 
+def _declared_commands():
+    """The commands pyproject.toml declares, as (name, target) pairs."""
+    section = re.search(r'^\[project\.scripts\]\n(.*?)(?=^\[|\Z)',
+                        (ROOT / 'pyproject.toml').read_text('utf-8'),
+                        re.S | re.M)
+    return re.findall(r'^([\w.-]+)\s*=\s*["\']([^"\']+)["\']',
+                      section.group(1), re.M)
+
+
+def test_the_smoke_runs_the_commands_pyproject_declares():
+    """The smoke cannot read the checkout, so it keeps its own copy."""
+    assert COMMANDS == _declared_commands()
+
+
 def test_wheel_smoke_uses_the_installed_artifact_and_its_own_version(
         tmp_path, monkeypatch):
     """A fake release version distinguishes the artifact from the checkout."""
     wheel = _wheel(tmp_path, _checkout_package(),
-                   description=(ROOT / 'README.md').read_text('utf-8'))
+                   description=(ROOT / 'README.md').read_text('utf-8'),
+                   commands=COMMANDS)
     monkeypatch.setenv('PYTHONPATH', str(ROOT))
 
     report = check_wheel(wheel)
@@ -65,6 +87,28 @@ def test_the_quickstart_pypi_shows_must_run_and_be_heard(
         tmp_path, description, failure):
     """The wheel's description is the first code a newcomer copies."""
     wheel = _wheel(tmp_path, _checkout_package(), description=description)
+    with pytest.raises(WheelCheckError, match=failure):
+        check_wheel(wheel)
+
+
+@pytest.mark.parametrize('commands, server, failure', [
+    ((), None, r"declares the commands \[\], not \[\('music-mcp'"),
+    ((('music-mcp', 'music.mcp:serve'),), None,
+     r"declares the commands \[\('music-mcp', 'music.mcp:serve'\)\]"),
+    (COMMANDS, 'def main(argv):\n    print("music-mcp 0.0.0")\n',
+     r"music-mcp --version said 'music-mcp 0.0.0\\n'"),
+    (COMMANDS, 'def main(argv):\n    raise SystemExit(2)\n',
+     'music-mcp --version exited with 2'),
+])
+def test_the_command_the_wheel_declares_must_answer_for_its_version(
+        tmp_path, commands, server, failure):
+    """The tests import the server from the checkout, never the wheel's."""
+    package = _checkout_package()
+    if server is not None:
+        package['music/mcp.py'] = server.encode()
+    wheel = _wheel(tmp_path, package,
+                   description=(ROOT / 'README.md').read_text('utf-8'),
+                   commands=commands)
     with pytest.raises(WheelCheckError, match=failure):
         check_wheel(wheel)
 

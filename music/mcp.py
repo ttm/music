@@ -137,8 +137,8 @@ def _strongest(channel, rate):
     Under a Hann window, and placed between bins by the parabola through
     the log magnitudes of the peak and its neighbours; a peak in the first
     bin or the last is named at it. An offset is taken away first: under
-    the window it would spill into the bins beside 0 Hz, and a sound
-    with one was named as moving at a hertz.
+    the window it would spill into the bin beside 0 Hz, where it could
+    outweigh the tone, and a tone with one was named as a hertz.
     """
     spectrum = np.abs(np.fft.rfft(
         (channel - np.mean(channel)) * np.hanning(len(channel))))
@@ -270,6 +270,9 @@ def _arguments(technique, parameters):
     """A stimulus's parameters, checked against what its routine takes."""
     accepted = [name for name in inspect.signature(
         _stimulus(technique)).parameters if name not in _SET_BY_TOOL]
+    if parameters is not None and not isinstance(parameters, dict):
+        raise ValueError(f"the parameters of {technique} are an object of "
+                         f"names and values, not {parameters!r}")
     checked: dict[str, Any] = {}
     for name, value in (parameters or {}).items():
         if name not in accepted:
@@ -358,10 +361,11 @@ class Tools:
         Each note is an object with ``freq`` (hertz) and ``duration``
         (seconds), and optionally ``start`` (seconds from the beginning;
         by default right after the note before), ``vibrato_freq``
-        (hertz) with ``vibrato_semitones`` (each way), and ``gain_db``.
-        Notes that overlap sound together, so a chord is notes with one
-        start. Each is shaped by an envelope -- 20 ms in, 50 ms out --
-        so that notes join without clicks.
+        (hertz) with ``vibrato_semitones`` (each way), and ``gain_db``
+        (at most 0: the file is levelled as a whole, so a gain sets a
+        note against the others). Notes that overlap sound together, so
+        a chord is notes with one start. Each is shaped by an envelope --
+        20 ms in, 50 ms out -- so that notes join without clicks.
 
         Parameters
         ----------
@@ -400,6 +404,9 @@ class Tools:
                 "vibrato_semitones", "gain_db"}
         placed, end = [], 0.0
         for index, given in enumerate(notes):
+            if not isinstance(given, dict):
+                raise ValueError(f"note {index} is {given!r}; a note is an "
+                                 f"object with a freq and a duration")
             unknown = set(given) - keys
             if unknown:
                 raise ValueError(f"note {index} has {sorted(unknown)}; a "
@@ -489,19 +496,34 @@ class Tools:
                         base: str | None = None) -> dict[str, Any]:
         """Render one of the seven auditory stimuli to a WAV file.
 
-        The techniques are named as SSTIM names them:
-        ``binaural_beats`` (stereo: one tone to each ear, ``beat_freq``
-        apart, around ``carrier_freq``; heard as beats only through
-        headphones), ``monaural_beats``, ``isochronic_tones``
-        (``pulse_rate``, ``duty_cycle``, ``ramp_duration``),
-        ``amplitude_modulation`` (``modulation_freq``,
-        ``modulation_depth``), ``frequency_modulation``
-        (``modulation_freq``, ``frequency_deviation``),
-        ``modulated_noise`` (``noise_type``, ``modulation_freq``,
-        ``modulation_depth``, ``seed``) and ``spatial_motion`` (stereo:
-        ``motion_rate``, ``theta1``, ``theta2``, ``dist``). Each takes
-        ``carrier_freq`` but the noise. Describing a stimulus is not a
-        claim about what it does to a listener.
+        The techniques are named as SSTIM names them, and take these
+        parameters, in hertz unless said:
+
+        - ``binaural_beats``, stereo: ``carrier_freq`` and ``beat_freq``,
+          one tone to each ear, ``beat_freq`` apart around
+          ``carrier_freq``; heard as beats only through headphones.
+        - ``monaural_beats``: the same two tones, in one channel.
+        - ``isochronic_tones``: ``carrier_freq``, ``pulse_rate``,
+          ``duty_cycle`` (the fraction of each pulse the tone is on) and
+          ``ramp_duration`` (a fade at each edge, in seconds).
+        - ``amplitude_modulation``: ``carrier_freq``, ``modulation_freq``
+          and ``modulation_depth`` (0 to 1).
+        - ``frequency_modulation``: ``carrier_freq``, ``modulation_freq``
+          and ``frequency_deviation`` (the peak departure from the
+          carrier).
+        - ``modulated_noise``: ``noise_type`` (a colour, as
+          :meth:`render_noise` takes it), ``min_freq`` and ``max_freq``
+          (its band), ``modulation_freq``, ``modulation_depth`` and
+          ``seed``.
+        - ``spatial_motion``, stereo: ``carrier_freq``, ``motion_rate``
+          (round trips a second), ``theta1`` and ``theta2`` (the
+          azimuths it moves between, in degrees: 0 the right ear's side,
+          180 the left), ``dist`` (the orbit's radius), ``zeta`` (the
+          distance between the ears) and ``air_temp`` (in Celsius); the
+          lengths are in metres.
+
+        Describing a stimulus is not a claim about what it does to a
+        listener.
 
         Parameters
         ----------
@@ -606,6 +628,9 @@ class Tools:
                 "parameters"}
         listed = []
         for index, phase in enumerate(phases):
+            if not isinstance(phase, dict):
+                raise ValueError(f"phase {index} is {phase!r}; a phase is an "
+                                 f"object with a technique and a duration")
             unknown = set(phase) - keys
             if unknown:
                 raise ValueError(f"phase {index} has {sorted(unknown)}; a "

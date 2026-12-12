@@ -136,15 +136,15 @@ What it is not:
   description another tool wrote is rendered from SSTIM's own terms, given
   only what they cannot say.
 * **Singing.** `sing` sings a lyric to a melody, a syllable a note or
-  held over several, in any language espeak speaks. The package's own singer has espeak-ng say
-  each syllable and Praat's PSOLA hold it at its note's pitch: a syllable
-  shorter than its note is said again more slowly, only the middle of its
-  vowel is lengthened so the consonants keep the length they were said
-  with, a long note gets a vibrato, and the strong beats of the meter are
-  sung louder. The
-  [eCantorix](https://github.com/ttm/ecantorix) engine sings the same score
-  as a second backend, kept as the reference, and both sing its tremolo,
-  melted and flite voices.
+  held over several, in any language espeak speaks. The package's own
+  singer has espeak-ng say each syllable and Praat's PSOLA hold it at its
+  note's pitch: a syllable shorter than its note is said again more
+  slowly, only the middle of its vowel is lengthened so the consonants
+  keep the length they were said with, a long note gets a vibrato, and
+  the strong beats of the meter are sung louder. The
+  [eCantorix](https://github.com/ttm/ecantorix) engine sings the same
+  score as a second backend, kept as the reference, and both sing its
+  tremolo, melted and flite voices.
 * **`play_audio`** to listen to a result without saving a file, with the
   `play` extra.
 
@@ -500,6 +500,7 @@ shapes for a level-matched listening review, and
 Inside [the examples folder](https://github.com/ttm/music/tree/master/examples) you can find some scripts that use the main features of Music.
 
 * [listen.ipynb](https://github.com/ttm/music/tree/master/examples/listen.ipynb): every sound on [the Listen page](https://ttm.github.io/music/listen.html), each cell playing the one it computes; it [opens in Colab](https://colab.research.google.com/github/ttm/music/blob/master/examples/listen.ipynb) with nothing installed.
+* [recipes](https://github.com/ttm/music/tree/master/examples/recipes): a notebook for each of [the recipe pages](https://ttm.github.io/music/#recipes), playing its sounds, each opening in Colab from its page.
 * [chromatic_scale](https://github.com/ttm/music/tree/master/examples/chromatic_scale.py): writes twelve notes into a WAV file from a sequence of frequencies.
 * [penta_effects](https://github.com/ttm/music/tree/master/examples/penta_effects.py): writes a pentatonic scale five times, plain, gliding up 30 Hz on each note, with a vibrato, with a Doppler shift and with FM, into a stereo WAV file.
 * [noisy](https://github.com/ttm/music/tree/master/examples/noisy.py): writes into a WAV file a sequence of different noises.

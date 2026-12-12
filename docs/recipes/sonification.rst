@@ -68,10 +68,10 @@ distance a note was moved, here in units of the data.
            attack_ms=10, decay_ms=0, sustain_level=0, release_ms=20)
        for step in moved])
 
-A whole tone, the largest gap in a diatonic scale, is the most a degree
-can be from a semitone's position, so the move is at most one semitone,
-half a unit here. Whether that is too much depends on what the listener
-is to hear in the data.
+No two neighbouring degrees of a diatonic scale are more than a whole
+tone apart, so no pitch is more than a semitone from the nearest: the
+move is at most one semitone, half a unit here. Whether that is too much
+depends on what the listener is to hear in the data.
 
 Checking it
 -----------

@@ -16,8 +16,9 @@ python tools/run_examples.py                 # run every example
 python tools/assessment_figures.py --fast    # the figures the docs quote
 ```
 
-CI runs all of these on Python 3.10 to 3.14, and a further job against the
-exact lower bounds `pyproject.toml` declares. Coverage below 100% fails.
+CI runs the lint, the type check and the suite on Python 3.10 to 3.14,
+the rest once, and the suite again against the exact lower bounds
+`pyproject.toml` declares. Coverage below 100% fails.
 
 ## What a change must do
 

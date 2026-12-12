@@ -109,6 +109,8 @@ What it does
   eCantorix engine as a second backend that sings the same score.
 - **Input and output**: reading, writing and playing audio, mono and
   stereo, and a sequencer that schedules notes into a timeline.
+- **AI agents**: an MCP server that offers the synthesis as tools, and
+  answers every render with measurements of what it wrote.
 
 What makes it precise
 ---------------------
@@ -207,7 +209,7 @@ run, and each with a notebook that plays them in Google Colab:
 - :doc:`recipes/test_signals`: a sound and its pitch at every sample,
   to test a pitch tracker against
 - :doc:`recipes/sonification`: a value a note, with the mapping written
-  down and checked by ear
+  down and measured back
 - :doc:`recipes/spatial_audio`: a source moved between the ears, and
   measured HRTFs
 - :doc:`recipes/singing`: a lyric sung to a score, in any language
@@ -254,6 +256,8 @@ Where things live
    * - :doc:`legacy <api>`
      - The ``CanonicalSynth``, ``IteratorSynth`` and ``Being``
        synthesizer classes
+   * - :doc:`mcp <agents>`
+     - The MCP server, ``music-mcp``, and the tools it offers AI agents
 
 Everything in the :doc:`api` is re-exported flat from the top level, so
 ``music.note(...)`` works regardless of which submodule defines it.

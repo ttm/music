@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 from importlib import metadata
 import importlib.util
+import io
 import os
 from pathlib import Path
 import re
@@ -16,6 +18,10 @@ import wave
 QUICKSTART_WAV = 'scale.wav'
 QUICKSTART_NOTES = 13
 QUICKSTART_SECONDS = QUICKSTART_NOTES * 0.25
+
+#: The commands ``[project.scripts]`` in pyproject.toml declares, which a
+#: test holds this to.
+COMMANDS = [('music-mcp', 'music.mcp:main')]
 
 
 def _require(condition: bool, message: str) -> None:
@@ -76,6 +82,31 @@ def _run_the_quickstart(metadata_path: Path) -> None:
              f'RMS {loudness.min():.2g}')
 
 
+def _run_the_command(distribution: metadata.Distribution,
+                     version: str) -> None:
+    """Run the command the wheel declares, as an installer would.
+
+    The tests import the server from the checkout, so a wheel whose entry
+    point named nothing, or that declared none, would pass every one of
+    them. ``--version`` answers without the ``mcp`` extra, which this
+    check does not install.
+    """
+    commands = [entry for entry in distribution.entry_points
+                if entry.group == 'console_scripts']
+    declared = [(entry.name, entry.value) for entry in commands]
+    _require(declared == COMMANDS,
+             f'the wheel declares the commands {declared}, not {COMMANDS}')
+    answer = io.StringIO()
+    with contextlib.redirect_stdout(answer):
+        try:
+            commands[0].load()(['--version'])
+        except SystemExit as stop:
+            _require(stop.code in (0, None),
+                     f'music-mcp --version exited with {stop.code}')
+    _require(answer.getvalue().strip() == f'music-mcp {version}',
+             f'music-mcp --version said {answer.getvalue()!r}')
+
+
 def smoke(target: Path, version: str) -> None:
     """Check artifact provenance before exercising representative behavior."""
     target = target.resolve()
@@ -112,6 +143,7 @@ def smoke(target: Path, version: str) -> None:
     _require(music.__version__ == version,
              f'imported version {music.__version__} != wheel {version}')
     _run_the_quickstart(metadata_path)
+    _run_the_command(distribution, version)
     np.testing.assert_allclose(
         music.normalize_stereo([[0, 1], [1, 2]], remove_bias=False),
         [[-1, 0], [0, 1]], rtol=0, atol=1e-15)
@@ -168,9 +200,9 @@ def smoke(target: Path, version: str) -> None:
     _check_origins(target)
     print(f'installed music {version} from {package}')
     print(f'distribution metadata: {metadata_path}')
-    print('wheel smoke passed: the quickstart PyPI shows, py.typed, '
-          'normalization, mono/stereo WAV/FLAC fades at 8/48 kHz, and '
-          'short session ramps')
+    print('wheel smoke passed: the quickstart PyPI shows, music-mcp '
+          '--version, py.typed, normalization, mono/stereo WAV/FLAC fades '
+          'at 8/48 kHz, and short session ramps')
 
 
 def main() -> int:

@@ -160,6 +160,30 @@ def test_the_bids_recipe_writes_what_it_says(tmp_path, monkeypatch):
             48000, "PCM_24", float(duration))
 
 
+def test_the_bids_recipe_gives_each_file_s_level_as_it_is(tmp_path,
+                                                           monkeypatch):
+    """The page quotes each stimulus's RMS; read them from the files."""
+    import soundfile
+
+    monkeypatch.chdir(tmp_path)
+    page = listen.RECIPES / "psychopy_bids.rst"
+    prose = " ".join(page.read_text().split())
+    quoted = re.search(r"the binaural beat's RMS is (\d\.\d\d) in each ear, "
+                       r"the monaural one's (\d\.\d\d) and the isochronic "
+                       r"one's (\d\.\d\d)\.", prose)
+    assert quoted, "the sentence giving the levels has changed"
+    kind, code, *_ = next(block for block in _blocks(page)
+                          if block[0] == "code")
+    exec(compile(code, page.name, "exec"), {})
+    folder = tmp_path / "dataset/stimuli/beats"
+    for name, stated in zip(("binaural", "monaural", "isochronic"),
+                            quoted.groups()):
+        sound, _ = soundfile.read(str(folder / f"{name}.wav"),
+                                  always_2d=True)
+        rms = np.sqrt(np.mean(sound ** 2, axis=0))
+        assert [f"{level:.2f}" for level in rms] == [stated] * len(rms)
+
+
 def test_sound_names_differ_across_every_page():
     """The build writes every page's clips into one folder, by name."""
     names = [block.name for block in listen.blocks()]

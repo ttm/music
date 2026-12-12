@@ -79,9 +79,9 @@ of the path's trapezoidal sum, to the last bit.
    assert np.max(np.abs(sine - np.sin(phase))) < 1e-9
 
 So an estimate's error is the estimator's. The phase of the analytic
-signal, for one, is within about a tenth of a hertz in the middle of
-these notes, and wildly wrong where they jump, which is what a test
-case with jumps is for:
+signal, for one, is a tenth of a hertz off at the median, and wildly
+wrong where the notes jump, which is what a test case with jumps is
+for:
 
 .. code-block:: python
 

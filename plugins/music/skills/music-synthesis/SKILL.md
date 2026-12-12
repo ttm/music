@@ -28,14 +28,15 @@ triangle by default, as the MASS framework does, and folds partials back
 when they pass Nyquist. Prefer `bandlimited_note` unless the MASS sound
 is what is wanted.
 
-Shape each note with `music.adsr` before joining notes, or every join
-clicks. `music.horizontal_stack` plays sounds one after another;
-`music.mix_many` plays them at once, by adding them.
+Shape each note with `music.adsr` before joining notes, or the joins
+click: a note ends wherever its phase lands. `music.horizontal_stack`
+plays sounds one after another; `music.mix_many` plays them at once, by
+adding them.
 
 ```python
 import music
 
-semitones = music.scale("major")                 # (0, 2, 4, 5, 7, 9, 11, 12)
+semitones = music.scale("major")                 # (0, 2, 4, 5, 7, 9, 11)
 freqs = music.pitch_to_freq(220, semitones)
 melody = music.horizontal_stack(*[
     music.adsr(sonic_vector=music.bandlimited_note(freq, 0.3,

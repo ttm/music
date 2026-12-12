@@ -1,6 +1,6 @@
 # music
 
-> Extreme-fidelity sound synthesis in Python: notes, envelopes, band-limited waveforms, noise, spatialization, binaural, monaural and isochronic beats and the other auditory stimuli, sessions of them and their SSTIM descriptions, singing, change ringing and music theory, each routine checked sample by sample against the equation it implements. `pip install music`; MIT licensed.
+> Extreme-fidelity sound synthesis in Python: notes, envelopes, band-limited waveforms, noise, spatialization, binaural, monaural and isochronic beats and the other auditory stimuli, sessions of them and their SSTIM descriptions, singing, change ringing and music theory, each routine the MASS article describes checked sample by sample against its equation. `pip install music`; MIT licensed.
 
 The package renders sound offline to NumPy arrays and files; it is not a real-time engine, an analysis library, a notation tool, a generative model or a medical device. Frequencies are in hertz, durations in seconds, levels in decibels and pitch deviations in semitones. A mono sound is a 1-D array, a stereo one has shape (2, n). The sample rate is 44,100 unless set.
 
@@ -12,7 +12,7 @@ An AI agent can use it through its MCP server, `music-mcp` (`pip install 'music[
 - [Tutorial](https://ttm.github.io/music/tutorial.html): from a single note to a short stereo piece, every block runnable
 - [Listen](https://ttm.github.io/music/listen.html): every kind of sound the package makes, with the code that makes it
 - [Choosing an API](https://ttm.github.io/music/choosing_an_api.html): which of the package's layers to use for a task
-- [Band-limited synthesis](https://ttm.github.io/music/bandlimited_synthesis.html): oscillators with no partial above Nyquist
+- [Band-limited synthesis](https://ttm.github.io/music/bandlimited_synthesis.html): notes and oscillators that keep partials from folding back past Nyquist, and how well each does
 - [Stimuli in SSTIM](https://ttm.github.io/music/sstim.html): describing stimuli and sessions in the SSTIM vocabulary, and rendering descriptions
 - [AI agents](https://ttm.github.io/music/agents.html): the MCP server, its tools and how to configure each client
 - [API reference](https://ttm.github.io/music/api.html): every public routine, its parameters and the equation behind it

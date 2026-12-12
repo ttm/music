@@ -1,6 +1,6 @@
 name: A routine computes the wrong thing
 description: The samples are not what the equation, the article, or your ears say they should be
-labels: ["defect"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:

@@ -68,6 +68,9 @@ html_static_path = ["_static"]
 # Copied to the site's root as they are: llms.txt, the map of these pages
 # for language models, at https://ttm.github.io/music/llms.txt.
 html_extra_path = ["_extra"]
+# SSTIM's terms are hash IRIs, names rather than places on a page: w3id
+# serves the vocabulary's Turtle to a link checker, which has no anchors.
+linkcheck_anchors_ignore_for_url = [r"https://w3id\.org/sstim/.*"]
 html_css_files = ["sounds.css"]
 html_theme_options = {
     "source_repository": "https://github.com/ttm/music/",

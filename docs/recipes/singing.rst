@@ -76,12 +76,13 @@ in stereo.
 How well it is heard
 --------------------
 
-With this timing, Whisper, a speech recogniser, heard 69 of 192 sung
-test words, against 44 with the plain stretch it replaced and 59 with
-eCantorix, the engine the package kept as its second backend
-(``backend="ecantorix"``). The README's *Singing* section says what that
-backend needs, and ``tools/compare_singing.py`` measures both against
-the score: the pitch of every note, the length and the render time.
+Whisper, a speech recogniser, hears more of the sung words with this
+timing than with the plain stretch it replaced, or with eCantorix, the
+engine the package kept as its second backend
+(``backend="ecantorix"``). The README's *Singing* section gives the
+counts and says what that backend needs, and
+``tools/compare_singing.py`` measures both against the score: the pitch
+of every note, the length and the render time.
 
 An AI agent can sing a score through the package's :doc:`MCP server
 <../agents>`, whose ``sing`` tool takes the same score.

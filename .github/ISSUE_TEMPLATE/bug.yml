@@ -1,6 +1,6 @@
 name: Something raises, hangs, or will not install
 description: A crash, a traceback, or an installation that does not work
-labels: ["defect"]
+labels: ["bug"]
 body:
   - type: textarea
     id: code

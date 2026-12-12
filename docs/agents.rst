@@ -120,9 +120,10 @@ The tools
 The two that write nothing, ``music_theory`` and ``measure_audio``, say
 so to the client, which may then run them without asking. A render is
 brought to an RMS of −20 dBFS, its peak kept below −1 dBFS, written in
-16 bits and named by its contents, so asking twice for the same sound
-gives the same file. A sound longer than ten minutes is refused, and so
-is a parameter out of range, with a message that says which and why.
+16 bits and named for what was asked, so asking twice for the same
+sound gives the same file. A sound longer than ten minutes is refused,
+and so is a parameter out of range, with a message that says which and
+why.
 
 Asked for a 10 Hz binaural beat on a 200 Hz carrier, for ten seconds,
 the server answers:

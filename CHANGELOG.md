@@ -16,8 +16,8 @@
   area, reviewed every mutant they leave alive. It found the measures
   misled by an offset, which named a tone with one as a hertz and as
   moving at its own frequency; both now take the offset away first.
-  Renders are levelled to −20 dBFS RMS, named by their contents,
-  and refused past ten minutes or out of range with the reason; the two
+  Renders are levelled to −20 dBFS RMS, named for what was asked, and
+  refused past ten minutes or out of range with the reason; the two
   tools that write nothing say so to the client. Its methods are
   `music.mcp.Tools`, for programs without a client. The
   [AI agents](https://ttm.github.io/music/agents.html) page configures
@@ -58,13 +58,16 @@
   teaching, testing and products. The package's docstring, the Zenodo
   description and `CITATION.cff`'s abstract say it too.
 
-- **The installed-wheel check runs the quickstart PyPI shows.** Release
-  builds and CI's wheel job run the first Python block of the wheel's own
-  description, the README's chromatic scale, in an empty folder with no
-  audio device or optional extra. The standard library then reads the
-  WAV back: mono, 44.1 kHz, about 3.25 seconds, no silent note.
-  `tests/test_readme.py` ran that block from the checkout; nothing ran it
-  from a built wheel.
+- **The installed-wheel check runs the quickstart PyPI shows, and
+  `music-mcp`.** Release builds and CI's wheel job run the first Python
+  block of the wheel's own description, the README's chromatic scale, in
+  an empty folder with no audio device or optional extra. The standard
+  library then reads the WAV back: mono, 44.1 kHz, about 3.25 seconds, no
+  silent note. They also run the command the wheel declares, which must
+  be `music-mcp` and answer `--version` with the wheel's own version.
+  `tests/test_readme.py` ran that block from the checkout, and the
+  server's tests import it from there; nothing ran either from a built
+  wheel.
 
 - **The `sstim` extra accepts every SSTIM validator from 0.2 on,** where
   2.3.0 accepted only 0.2. With 2.3.0, `pip install sstim 'music[sstim]'`
@@ -87,6 +90,23 @@
   the package and who supports it.** GitHub's New issue page offers
   commissioned work through BioSynCare, and the documentation's Install
   section names `python -m music`.
+
+### Documentation
+
+- **`trill` and `note_with_doppler` say how long their sounds are.**
+  `trill` returns as many whole notes as fit in its duration, so that
+  none is cut short, and nothing where not even one fits; its docstring
+  had called the duration a maximum without saying why. The stereo output
+  of `note_with_doppler` is longer than its duration by the initial
+  interaural delay, which its docstring had said only of
+  `number_of_samples`.
+
+### Maintenance
+
+- **Reports from the issue forms are labelled.** The forms for something
+  that raises and for a wrong result asked GitHub for a `defect` label,
+  which the repository has never had, so GitHub applied none; they now
+  ask for `bug`.
 
 ## [2.3.0] - 2026-11-30
 

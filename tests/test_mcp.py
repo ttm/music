@@ -1219,6 +1219,16 @@ def test_a_length_too_long_on_its_own_is_refused_by_its_name(
     (lambda t: t.music_theory("scale", "blues"),
      "^no scale named 'blues'; there are " + ", ".join(
          sorted(music.SCALES)) + "$"),
+    # A client's SDK checks these types; a program calling the methods
+    # is told what each is instead of seeing a string's letters as keys.
+    (lambda t: t.render_notes([440]),
+     "^note 0 is 440; a note is an object with a freq and a duration$"),
+    (lambda t: t.render_session(["binaural_beats"]),
+     "^phase 0 is 'binaural_beats'; a phase is an object with a technique "
+     "and a duration$"),
+    (lambda t: t.render_stimulus("binaural_beats", 1, [200, 10]),
+     r"^the parameters of binaural_beats are an object of names and "
+     r"values, not \[200, 10\]$"),
 ])
 def test_a_refusal_names_what_it_refuses(tools, call, refusal):
     with pytest.raises(ValueError, match=refusal):

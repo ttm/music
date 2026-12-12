@@ -216,6 +216,10 @@ run, and each with a notebook that plays them in Google Colab:
   espeak-ng speaks
 - :doc:`recipes/change_ringing`: peals rung on bells tuned as in 1668
 
+- :doc:`recipes/temperament`: a just major third and an equal-tempered
+  one, and the beat between the tempered third and the fifth harmonic,
+  computed and measured.
+
 An AI agent can use the package too: :doc:`agents` says how.
 
 Where things live
@@ -306,6 +310,7 @@ consultancy, help in projects and companies, and commissioned features:
    recipes/spatial_audio
    recipes/singing
    recipes/change_ringing
+   recipes/temperament
 
 .. toctree::
    :caption: Project

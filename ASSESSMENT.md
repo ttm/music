@@ -44,19 +44,19 @@ does is not a figure. Everything collected that runs, passes.
 ## Figures
 
 <!-- BEGIN FIGURES: written by `python tools/assessment_figures.py --write`; change the script, not the table. -->
-Measured **2026-11-30**, at `music` 2.3.0.
+Measured **2026-12-12**, at `music` 2.3.1.
 
 | Figure | Value |
 |---|---|
-| Package | 64 modules, 19,374 lines |
+| Package | 65 modules, 20,435 lines |
 | Public API | 131 names |
-| Tests | 9,114 collected by `pytest`, in 31,737 lines |
-| Docstring examples | 139 docstrings, each run as a doctest |
+| Tests | 9,514 collected by `pytest`, in 33,673 lines |
+| Docstring examples | 142 docstrings, each run as a doctest |
 | Examples | 19 scripts, every one run by `tools/run_examples.py` |
-| Line and branch coverage | 100 % of 5,021 statements and 1,732 branches: 0 statements missed, 0 branches taken only one way |
-| Annotation coverage | 216 / 381 functions (57 %); 68 / 102 exported (67 %) |
-| Docstring coverage | 245 / 254 public definitions (96 %) |
-| Extended lint, `ruff check --select ALL music` | 3,366 findings, the largest kinds 808 quote-style, 422 missing argument annotations and 82 missing return annotations |
+| Line and branch coverage | 100 % of 5,283 statements and 1,840 branches: 0 statements missed, 0 branches taken only one way |
+| Annotation coverage | 225 / 406 functions (55 %); 69 / 103 exported (67 %) |
+| Docstring coverage | 259 / 269 public definitions (96 %) |
+| Extended lint, `ruff check --select ALL music` | 3,560 findings, the largest kinds 808 quote-style, 452 missing argument annotations and 86 missing return annotations |
 | `legacy/` | 1,255 lines |
 <!-- END FIGURES -->
 

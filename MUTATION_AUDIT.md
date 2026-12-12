@@ -18,8 +18,9 @@ changed on 2026-11-16, the areas two more readings of it changed the same
 day, the nine a fourth changed on 2026-11-17, and the three a fifth
 changed on 2026-11-18, and `singing`, which held syllables changed,
 on 2026-11-27. A twentieth area, `agents`, the MCP server 2.3.1
-adds, was measured first on 2026-12-10. The table holds the latest run
-of each.
+adds, was measured first on 2026-12-10, and again on 2026-12-12 when
+its tools learned to refuse arguments of the wrong kind. The table
+holds the latest run of each.
 [2.0.0 — every area again](#200--every-area-again-2026-10-29) says what
 they found and gives each area's surviving mutants now. The sections
 after it are each area's earlier audits, kept as the record of what
@@ -47,7 +48,7 @@ edit to a function renumbers its mutants.
 | `bandlimited` | `synths/bandlimited.py`, `frequency_path.py`, `mipmap.py`, `oversampling.py`, `polyblep.py` | 2026-11-17 | 987 | 912 | 75 | all |
 | `sstim` | `stimulation/sstim/`: `__init__.py`, `_capabilities.py`, `_others.py`, `_sessions.py`, `_stimuli.py`, `_vocabulary.py` | 2026-11-16 | 3015 | 2904 | 111 | all |
 | `foundations` | `_rate.py`, `_deprecation.py`, `_warn.py`, `structures/_sympy.py` | 2026-11-17 | 91 | 90 | 1 | all |
-| `agents` | `mcp.py` | 2026-12-10 | 1348 | 1320 | 28 | all |
+| `agents` | `mcp.py` | 2026-12-12 | 1356 | 1328 | 28 | all |
 
 Each area names the files it mutates and the tests that judge them, and the
 tests must cover every line and branch of those files between them, or
@@ -56,8 +57,7 @@ mutmut reports mutants no test reaches. All areas report none.
 Every area ran with eight workers, and *Detected* includes the mutants
 that hang, which a suite that finishes never accepts -- 21 in
 `structures`' peals, 5 in `legacy`, 4 in `oscillators`' `trill`, 4 in
-`utils`' `mix_many_with_offsets`, two in `agents`' `render_noise`
-that lift its limit on a noise's length, one in `envelopes` and one in
+`utils`' `mix_many_with_offsets`, one in `envelopes` and one in
 `singing` -- and the singing resampler's ten that crash the interpreter.
 A mutant that runs out of time because the machine slept through its run
 counts as detected too, which could hide a survivor, and on 2026-10-29
@@ -2074,7 +2074,9 @@ sonifications to files, sing, and measure what an agent cannot hear,
 with the levelling, limits and file naming they share. Judged by
 `tests/test_mcp.py`. Measured on 2026-12-10 at `dbff530`, first with
 the tests the module was written with, then four times over the working
-tree as the tests and fixes below were made.
+tree as the tests and fixes below were made; and on 2026-12-12 at
+`5940e7c`, after the tools learned to refuse a note, a phase or a
+stimulus's parameters of the wrong kind.
 
 ### Result
 
@@ -2085,6 +2087,12 @@ second, third and fourth left 42, 31 and 29. Two of the 1,320 ran out
 of time rather than failing: each lifts `render_noise`'s limit on a
 noise's length, and a test that asks for too long a noise then renders
 it. All 28 survivors are reviewed below.
+
+The run on 2026-12-12 detected 1,328 of 1,356, in 60 seconds. The eight
+new mutants, all in the refusals, were detected; the 28 that survived
+are the same, though `render_notes`' are numbered two higher, after
+its refusal. The two that lift `render_noise`'s limit finished this
+time, slowly, and failed the test that finds no refusal.
 
 ### What it found
 
@@ -2154,7 +2162,7 @@ it. All 28 survivors are reviewed below.
 | `_strongest` | 24 | `- 1e-300` for `+ 1e-300` in the guard that keeps a logarithm off zero: no bin beside a peak of a windowed spectrum is so small. |
 | `level`, `measure` | 3, 5; 4, 6 | A dtype of `float64` dropped where the data's own is `float64`: every render the tools level is, and SoundFile reads as `float64`. |
 | `Tools._written` | 30, 34, 37 | A WAV written with no subtype, or `"pcm_16"`: 16-bit PCM is SoundFile's default for WAV, and it reads the name in either case. |
-| `Tools.render_noise`, `Tools.render_notes`, `Tools.sonify` | 43, 44, 49; 177, 178, 180, 183; 170, 185 | An envelope's `attack_ms=20` or `release_ms=50` dropped, which are `adsr`'s defaults; and its `decay_ms` dropped or made 1, which changes nothing at a sustain of 0 dB: the decay falls from full level to full level. |
+| `Tools.render_noise`, `Tools.render_notes`, `Tools.sonify` | 43, 44, 49; 179, 180, 182, 185; 170, 185 | An envelope's `attack_ms=20` or `release_ms=50` dropped, which are `adsr`'s defaults; and its `decay_ms` dropped or made 1, which changes nothing at a sustain of 0 dB: the decay falls from full level to full level. |
 
 **Expand to another bounded area when changing it.** All twenty
 areas now have reviewed survivors. Pick later areas by measuring which tests reach

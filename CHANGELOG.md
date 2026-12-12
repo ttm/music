@@ -1,3 +1,17 @@
+## [Unreleased]
+
+### Added
+
+- **A ring of bells can be tuned the way Tintinnalogia tunes it.**
+  `music.bell_tuning(n, tenor=220)` returns the frequencies of `n`
+  bells from the treble to the tenor: a major scale counted up from
+  the tenor, continued past one octave when the ring is big enough,
+  in equal temperament. The tests read the semitone gaps back off
+  the frequencies and check them against every worked example the
+  book gives, on 4, 5, 6, 8, 10 and 12 bells, and check the six-bell
+  ratios against the ones issue 1 states. The change ringing recipe
+  tunes its bells with it instead of by hand.
+
 ## [2.3.1] - 2026-12-13
 
 ### Added

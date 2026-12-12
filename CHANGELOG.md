@@ -1,3 +1,10 @@
+## [Unreleased]
+
+### Added
+
+- The Listen page describes how each example sounds, so readers can
+  follow the changes in pitch, rhythm and tone without playing the clips.
+
 ## [2.3.1] - 2026-12-13
 
 ### Added

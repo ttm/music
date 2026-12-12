@@ -50,7 +50,7 @@ Measured **2026-12-12**, at `music` 2.3.1.
 |---|---|
 | Package | 65 modules, 20,435 lines |
 | Public API | 131 names |
-| Tests | 9,514 collected by `pytest`, in 33,673 lines |
+| Tests | 9,516 collected by `pytest`, in 33,680 lines |
 | Docstring examples | 142 docstrings, each run as a doctest |
 | Examples | 19 scripts, every one run by `tools/run_examples.py` |
 | Line and branch coverage | 100 % of 5,283 statements and 1,840 branches: 0 statements missed, 0 branches taken only one way |

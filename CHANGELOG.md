@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+
+- **Recipe: just intonation against equal temperament.** `docs/recipes/temperament.rst` plays a major third tuned justly (5:4) and in equal temperament, computes the beat rate between the tempered third and the fifth harmonic, and measures it.
+
 ### Changed
 
 - **Descriptions are written in SSTIM 0.21.0, and validated against it,**

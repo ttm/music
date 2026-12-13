@@ -1251,6 +1251,28 @@ rather than one string, and the release notes, all three of their bold
 headlines intact, one of them opening with code, verified through the
 record and its DataCite export.
 
+## Released: 2.3.1, 2026-12-13
+
+The synthesis offered to AI agents, and searches answered with recipes,
+went out as 2.3.1, with the library's public API unchanged: the MCP
+server `music-mcp`, in the `mcp` extra, which answers every render with
+measurements of what it wrote; seven recipes, each with a notebook;
+files for agents that work on or with the package; a form for sharing
+what was made with it; and what the package is for, and what it is not,
+said wherever the package describes itself. The `sstim` extra accepts
+every validator from 0.2 on. The recipes' first run in CI failed in the
+singing job, which has no rdflib: a block of the BIDS recipe used a
+name that only a block left out there imports. It imports it now, the
+tests run each such page as if rdflib were missing, and the release
+gate passed whole again on that commit, as did every CI job. GEMET again
+gave no answer, and its subject was confirmed in Zenodo's copy. PyPI has
+the wheel and the source distribution. Zenodo archived the release as
+10.5281/zenodo.25145002 within five seconds of the release event, dated
+the day the changelog gives, already in the BioSynCare community, and
+the sync gave the record its nineteen controlled subjects, the author's
+affiliations and the release notes, all eleven of their bold headlines
+intact, verified through the record.
+
 ## Open after the September 2026 audits
 
 What the audits found and did not fix, and why. Each is recorded where

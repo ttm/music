@@ -21,7 +21,8 @@ QUICKSTART_SECONDS = QUICKSTART_NOTES * 0.25
 
 #: The commands ``[project.scripts]`` in pyproject.toml declares, which a
 #: test holds this to.
-COMMANDS = [('music-mcp', 'music.mcp:main')]
+COMMANDS = [('music-mcp', 'music.mcp:main'),
+            ('music-sonify', 'music.sonify:main')]
 
 
 def _require(condition: bool, message: str) -> None:

@@ -1,3 +1,20 @@
+## [Unreleased]
+
+### Changed
+
+- **Descriptions are written in SSTIM 0.21.0, and validated against it,**
+  where 2.3.1 named 0.20.0. `SSTIM_VERSION` says so, and
+  `validate_sstim` and `tools/sstim_interop_check.py --official` check
+  against it unless asked for another release. 0.21.0 removes, renames
+  and deprecates nothing. It adds `sstim:relativeQuantity`, the quantity
+  a subject-relative magnitude sets, which the package refuses on a node
+  it reads, as it refuses every SSTIM term it does not render; and three
+  rules, one of them that a channel's rate lie within the frequency
+  extent of a signal it renders. The seven stimuli, a session, a planned
+  session and the descriptions written elsewhere among the fixtures
+  conform under it, with SSTIM's validator 0.2.0, the oldest the `sstim`
+  extra accepts, and 0.5.1 alike.
+
 ## [2.3.1] - 2026-12-13
 
 ### Added

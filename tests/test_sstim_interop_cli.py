@@ -22,7 +22,7 @@ def test_the_report_is_stable_and_claims_no_portable_samples(tmp_path):
     assert first["shape"] == [1920]
     assert first["generator"] == "amplitude_modulation"
     assert first["rendered_by"] == "music.amplitude_modulation"
-    assert first["sstim_version"] == "0.20.0"
+    assert first["sstim_version"] == "0.21.0"
     assert first["sstim_full_profile_conforms"] is None
     assert first["validation_sstim_version"] is None
     assert first["source_sha256"] == sha256(TURTLE.read_bytes()).hexdigest()
@@ -156,11 +156,11 @@ def test_validation_and_render_use_the_same_source_snapshot(tmp_path,
 
     monkeypatch.setattr(harness, "validate_sstim", validate)
     report = harness.check(turtle, ARGUMENTS, official=True,
-                           official_version="0.21.0")
-    assert received == ["0.21.0"]
+                           official_version="0.20.0")
+    assert received == ["0.20.0"]
     assert report["source_sha256"] == sha256(original).hexdigest()
-    assert report["validation_sstim_version"] == "0.21.0"
-    assert report["sstim_version"] == "0.20.0"
+    assert report["validation_sstim_version"] == "0.20.0"
+    assert report["sstim_version"] == "0.21.0"
     assert report["shape"] == [1920]
 
 

@@ -226,6 +226,7 @@ Permutations, algebraic groups and change-ringing peals.
    InterestingPermutations
    transpose_permutation
    dist
+   bell_tuning
    GenericPeal
    Peals
    PlainChanges

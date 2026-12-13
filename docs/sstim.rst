@@ -5,7 +5,7 @@ Stimuli in SSTIM
 describes a stimulus in RDF: its signals, the channels it is presented
 on, and how each signal is rendered onto each channel. One module,
 ``music.stimulation.sstim``, writes the package's seven auditory stimuli
-and sessions of them as SSTIM 0.20.0 descriptions, renders them back,
+and sessions of them as SSTIM 0.21.0 descriptions, renders them back,
 and reads what other tools write. It needs:
 
 .. code-block:: console
@@ -336,7 +336,7 @@ so what it validates is what it renders. The digests identify a render
 on this installation and nothing more. ``--official`` validates against
 SSTIM's Full profile, and ``--sstim-version`` selects a different frozen
 release for that check. The report separates the package's
-baseline (0.20.0) from the release actually used for validation.
+baseline (0.21.0) from the release actually used for validation.
 Checking a newer release is not a declaration of full compatibility
 with it. ``--wav`` writes the samples as 24-bit PCM.
 
@@ -439,7 +439,7 @@ Constants
    The convention a beat in SSTIM's terms alone can be rendered by.
 
 .. data:: SSTIM_VERSION
-   :value: "0.20.0"
+   :value: "0.21.0"
 
    The SSTIM release descriptions are written in and validated against.
 

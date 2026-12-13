@@ -350,6 +350,43 @@ def test_noise_refuses_a_duration_too_long(tools):
         tools.render_noise(duration=601)
 
 
+def test_band_limited_noise_spectrum_falls_off_outside_band(tools):
+    """Band-limited noise should have lower spectrum outside the band.
+
+    Render pink noise between 500 Hz and 2 kHz and verify the spectral
+    energy falls off outside those edges.
+    """
+    found = tools.render_noise("pink", duration=4, seed=1, band=(500, 2000))
+    sound, rate = _read(found)
+    spectrum = np.abs(np.fft.rfft(sound[0])) ** 2
+    bins = np.fft.rfftfreq(sound.shape[1], 1 / rate)
+
+    # Energy inside the band should be significantly higher than outside
+    in_band = spectrum[(bins >= 500) & (bins < 2000)]
+    below_band = spectrum[(bins >= 100) & (bins < 500)]
+    above_band = spectrum[(bins >= 2000) & (bins <= rate / 2)]
+
+    assert np.mean(in_band) > np.mean(below_band) * 2, \
+        "spectrum should be higher inside the band than below"
+    assert np.mean(in_band) > np.mean(above_band) * 2, \
+        "spectrum should be higher inside the band than above"
+
+
+def test_band_past_nyquist_is_refused(tools):
+    """A band above the Nyquist frequency should be refused."""
+    with pytest.raises(ValueError, match="min_freq.*above the Nyquist"):
+        tools.render_noise(
+            "pink", duration=0.2, band=(5000, 8000), sample_rate=8000)
+
+
+def test_band_inverted_is_refused(tools):
+    """A band with low > high should be refused."""
+    with pytest.raises(ValueError, match="band low.*must be less than high"):
+        tools.render_noise(
+            "pink", duration=0.2, band=(2000, 500))
+
+
+
 # --- render_stimulus ----------------------------------------------------
 
 def test_a_binaural_beat_is_rendered_as_asked(tools):

@@ -448,7 +448,9 @@ class Tools:
 
     def render_noise(self, colour: str | float = "pink",
                      duration: float = 2.0, seed: int | None = None,
-                     sample_rate: int | None = None) -> dict[str, Any]:
+                     sample_rate: int | None = None,
+                     band: tuple[float, float] | None = None
+                     ) -> dict[str, Any]:
         """Render noise of a colour to a WAV file.
 
         Parameters
@@ -463,6 +465,10 @@ class Tools:
             The same seed draws the same noise again.
         sample_rate : int, optional
             In hertz; 44,100 unless given.
+        band : tuple of (low, high) hertz, optional
+            Band-limited noise with edges at ``low`` and ``high`` Hz.
+            Frequencies outside this range are attenuated.  Either ``low``
+            or ``high`` may be ``None`` to leave that edge open.
 
         Returns
         -------
@@ -473,7 +479,7 @@ class Tools:
         ------
         ValueError
             If the colour is not one of those, or the duration is out of
-            range.
+            range, or the band edges are invalid.
         """
         import music
 
@@ -482,11 +488,25 @@ class Tools:
                            high=MAX_SECONDS)
         if not isinstance(colour, str):
             colour = _number(colour, "colour")
-        sound = music.noise(colour, duration=duration, seed=seed,
-                            sample_rate=rate)
+        if band is not None:
+            low, high = band
+            if low is not None and low < 0:
+                raise ValueError(
+                    f"band low frequency must be non-negative; got {low}")
+            if high is not None and high <= 0:
+                raise ValueError(
+                    f"band high frequency must be positive; got {high}")
+            if low is not None and high is not None and low >= high:
+                raise ValueError(
+                    f"band low ({low} Hz) must be less than high ({high} Hz)")
+            sound = music.noise(colour, duration=duration, seed=seed,
+                                sample_rate=rate, min_freq=low, max_freq=high)
+        else:
+            sound = music.noise(colour, duration=duration, seed=seed,
+                                sample_rate=rate)
         sound = music.adsr(sonic_vector=sound, attack_ms=20, decay_ms=0,
                            sustain_level=0, release_ms=20, sample_rate=rate)
-        return self._written("noise", [colour, duration, seed, rate],
+        return self._written("noise", [colour, duration, seed, rate, band],
                              sound, rate)
 
     def render_stimulus(self, technique: str, duration: float,

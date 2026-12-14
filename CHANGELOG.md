@@ -1,3 +1,10 @@
+## [Unreleased]
+
+### Added
+
+- A Shepard scale and a continuous Risset glide in the recipes, with
+  a notebook and a spectrum check after twelve steps.
+
 ## [2.3.2] - 2026-12-13
 
 ### Changed

@@ -83,8 +83,14 @@ def test_the_page_has_the_blocks_this_test_thinks_it_has(page):
     assert (kinds.count("code"), kinds.count("sound")) == PAGES[page.name]
 
 
-@pytest.mark.parametrize("page", RECIPES, ids=lambda page: page.stem)
-def test_every_block_on_the_page_runs(page, tmp_path, monkeypatch):
+@pytest.mark.parametrize("page, rdflib", [
+    *[pytest.param(page, True, id=page.stem) for page in RECIPES],
+    # CI's singing job has no rdflib, so it leaves out the blocks that
+    # need it, and what they would have defined must not be needed later.
+    *[pytest.param(page, False, id=f"{page.stem}-without-rdflib")
+      for page in RECIPES
+      if "music.stimulation.sstim" in page.read_text(encoding="utf-8")]])
+def test_every_block_on_the_page_runs(page, rdflib, tmp_path, monkeypatch):
     import music
 
     work, alone = tmp_path / "page", tmp_path / "sound"
@@ -108,7 +114,8 @@ def test_every_block_on_the_page_runs(page, tmp_path, monkeypatch):
             if index > last_code:
                 ran += 1
                 continue
-        elif "music.stimulation.sstim" in code and not _has("rdflib"):
+        elif "music.stimulation.sstim" in code and not (
+                rdflib and _has("rdflib")):
             continue
         monkeypatch.chdir(work)
         try:

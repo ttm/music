@@ -41,6 +41,7 @@ PAGES = {
     "singing.rst": (0, 3),
     "sonification.rst": (1, 2),
     "spatial_audio.rst": (1, 2),
+    "sweeps.rst": (2, 1),
     "test_signals.rst": (3, 2),
 }
 
@@ -189,6 +190,18 @@ def test_the_bids_recipe_gives_each_file_s_level_as_it_is(tmp_path,
                                   always_2d=True)
         rms = np.sqrt(np.mean(sound ** 2, axis=0))
         assert [f"{level:.2f}" for level in rms] == [stated] * len(rms)
+
+
+def test_sweep_recovers_the_direct_sound_and_both_echoes():
+    page = listen.RECIPES / "sweeps.rst"
+    namespace: dict = {}
+    for _, code, *_ in _blocks(page):
+        exec(compile(code, page.name, "exec"), namespace)
+    rate = namespace["rate"]
+    expected = np.zeros(len(namespace["recording"]))
+    expected[[0, round(0.03 * rate), round(0.08 * rate)]] = [1, .5, -.25]
+    np.testing.assert_allclose(namespace["recovered"], expected,
+                               rtol=0, atol=1e-7)
 
 
 def test_sound_names_differ_across_every_page():

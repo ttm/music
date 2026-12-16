@@ -1,3 +1,10 @@
+## [Unreleased]
+
+### Added
+
+- **Measure echoes with an exponential sine sweep.** A recipe recovers
+  the delay, gain and polarity of two reflections by inverse filtering.
+
 ## [2.3.2] - 2026-12-13
 
 ### Changed

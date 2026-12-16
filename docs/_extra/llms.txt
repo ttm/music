@@ -21,6 +21,7 @@ An AI agent can use it through its MCP server, `music-mcp` (`pip install 'music[
 
 - [Binaural beats, monaural beats and isochronic tones](https://ttm.github.io/music/recipes/binaural_beats.html): three ways to make a beat, measured, and a session of them
 - [Auditory stimuli for PsychoPy and BIDS](https://ttm.github.io/music/recipes/psychopy_bids.html): stimulus files, their SSTIM descriptions and a BIDS events table
+- [Measuring echoes with a sweep](https://ttm.github.io/music/recipes/sweeps.html): exponential sine sweep and inverse filtering
 - [Test signals with a known pitch](https://ttm.github.io/music/recipes/test_signals.html): a sound and its pitch at every sample, for testing a pitch tracker
 - [Sonify data](https://ttm.github.io/music/recipes/sonification.html): a value a note, with the mapping written down
 - [Spatial audio](https://ttm.github.io/music/recipes/spatial_audio.html): interaural differences and measured HRTFs

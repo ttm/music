@@ -1,3 +1,17 @@
+## [Unreleased]
+
+### Added
+
+- **A bell that sounds like a bell.** `examples/bells.py` rings the
+  Twenty All Over on bells built from their five tuned partials:
+  the hum, prime, tierce, quint and nominal at 0.5, 1, 1.2, 1.5 and
+  2 times the strike note, each decaying exponentially with the
+  T60 Rossing (1984) tabulates for the church bell in his Figure 4.
+  `tests/test_bells.py` runs the example and measures one strike:
+  each partial's spectral peak within a hertz of Rossing's ratio,
+  and each partial's fall over 1.5 s within 2 dB of the fall his
+  decay time implies.
+
 ## [2.3.1] - 2026-12-13
 
 ### Added

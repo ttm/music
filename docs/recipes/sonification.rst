@@ -92,6 +92,22 @@ mapping was applied as written:
    back = 12 * np.log2(heard / 440) / 2.0      # the value it stands for
    assert abs(back - values[0]) < 0.05
 
+From the command line
+---------------------
+
+``music-sonify`` does the same to one column of a CSV file, writes the
+sound to a WAV file, and prints the mapping it used:
+
+.. code-block:: console
+
+   music-sonify data.csv --column temperature --out temperature.wav
+
+Unless told otherwise, the column's mean sounds at 440 Hz and the value
+furthest from it an octave away; ``--reference-value``,
+``--reference-hz`` and ``--semitones-per-unit`` set the mapping instead,
+``--scale major`` moves each note to the nearest degree, and
+``music-sonify --help`` lists the rest.
+
 More
 ----
 

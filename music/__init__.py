@@ -142,8 +142,9 @@ from .theory import (CHORDS, CONSONANCE, DIATONIC_STEPS,
 # stay importable without it, `from music import *` included; building one
 # without sympy says what to install. They were deferred behind a module
 # `__getattr__` for the import cost alone, which this made unnecessary.
-from .structures import (dist, GenericPeal, InterestingPermutations, Peals,
-                         PlainChanges, print_peal, transpose_permutation)
+from .structures import (bell_tuning, dist, GenericPeal,
+                         InterestingPermutations, Peals, PlainChanges,
+                         print_peal, transpose_permutation)
 
 __all__ = [
     'Bonds',
@@ -207,6 +208,7 @@ __all__ = [
     'am',
     'amp_to_db',
     'Being',
+    'bell_tuning',
     'CanonicalSynth',
     'convert_to_stereo',
     'cross_fade',

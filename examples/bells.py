@@ -3,15 +3,16 @@
 A note on a sine or triangle table sounds like an organ, because its
 partials are the harmonics of one fundamental and keep one envelope.
 A struck bell is neither. Each of its partials is a mode of the bell
-shell, at an inharmonic frequency, and each dies away at its own
-rate: the nominal that announces the blow is gone in seconds, while
-the hum is still there when the strike pitch has faded.
+shell, at its own frequency, and each dies away at its own rate.
 
-The partials and decay times below are the "ideal" ratios to the
-strike note (the prime) and the decay times of the D4 church bell in
-Figure 4, from Table 1 of Rossing [1]_. A decay time there is a T60:
-the time for that partial to fall by 60 dB, a factor of 1000 in
-amplitude, so its envelope is ``exp(-ln(1000) * t / T60)``.
+The partials stand at the ideal tuning Lehr gives [1]_, the ratios
+5:10:12:15:20 from the hum to the nominal, here as ratios to the
+strike note (the prime). The decay times are this example's choice,
+not a measurement of one bell: they let the hum, the prime and the
+tierce ring on for many seconds after the blow, as [2]_ describes
+them doing, while the quint and the nominal fade within a few. Each
+is a T60, the time for that partial to fall by 60 dB, a factor of
+1000 in amplitude, so its envelope is ``exp(-ln(1000) * t / T60)``.
 
 =============  ======  ==============
 partial        ratio   decay time (s)
@@ -23,30 +24,33 @@ quint          1.5     6
 nominal        2.0     3
 =============  ======  ==============
 
-Rossing's table gives no amplitudes, so the partials are taken at
-equal amplitude, scaled by their number: what separates them in
-time is the decay, not a chosen level. The last tenth of a rendered
-strike is tapered to zero with a raised cosine, so a tail can be
-overlapped or joined without a click at its end; the exponential
-decay before that is Rossing's.
+The partials are taken at equal amplitude, scaled by their number:
+what separates them in time is the decay, not a chosen level. The
+last tenth of a rendered strike is tapered to zero with a raised
+cosine, so a tail can be overlapped or joined without a click at
+its end; the exponential decay comes before that.
 
-The bells are tuned as in the change-ringing recipe: tenor E4 as
-the prime, from *Tintinnalogia*'s rule. The peal is the Twenty All
-Over on five bells, rung from rounds and back into rounds, with
-0.45 s between blows and each strike's tail ringing on under the
-next. This writes bells.wav.
+The bells are tuned by ``music.bell_tuning``, the rule of
+*Tintinnalogia*, with the tenor's prime at E4. The peal is the
+Twenty All Over on five bells, rung from rounds and back into
+rounds, with 0.45 s between blows and each strike's tail ringing on
+under the next. This writes bells.wav.
 
 References
 ----------
-.. [1] Rossing, T. D. (1984). The acoustics of bells.
-       *American Scientist*, 72(5), 440-446. Table 1.
+.. [1] Lehr, A. (1986). Partial groups in the bell sound. *The
+       Journal of the Acoustical Society of America*, 79(6),
+       2000-2011. Reproduced at https://www.hibberts.co.uk/?p=1841
+.. [2] Hibbert, W. (2022). Basic principles of bell tuning. *The
+       Sound of Bells*. https://hibberts.co.uk/?p=657
 """
 
 import numpy as np
 
 import music
 
-#: (name, ratio to the strike note, T60 in seconds), after Rossing [1]_.
+#: (name, ratio to the strike note, T60 in seconds): the ratios Lehr's
+#: [1]_, the decay times chosen.
 PARTIALS = (
     ("hum", 0.5, 52.0),
     ("prime", 1.0, 16.0),
@@ -54,10 +58,6 @@ PARTIALS = (
     ("quint", 1.5, 6.0),
     ("nominal", 2.0, 3.0),
 )
-
-#: The same table under the name a reader may look it up by.
-BELL_PARTIALS = PARTIALS
-
 
 def strike(strike_freq, duration=3.0, sample_rate=None):
     """One struck bell, at the given strike note (its prime).
@@ -88,12 +88,8 @@ def strike(strike_freq, duration=3.0, sample_rate=None):
     return sound
 
 
-#: The two other names for one strike.
-bell_strike = strike
-bell = strike
-
 TENOR = 329.63                      # E4, the tenor's prime, in hertz
-BELLS = music.pitch_to_freq(TENOR, (7, 5, 4, 2, 0))   # treble to tenor
+BELLS = music.bell_tuning(5, tenor=TENOR)  # treble to tenor
 BLOW = 0.45                         # seconds between blows
 TAIL = 4.0                          # seconds of each strike rendered
 

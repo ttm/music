@@ -1,20 +1,20 @@
-"""Bells, held to the partials and decay times Rossing publishes.
+"""Bells, held to the tuning Lehr gives and to their own decay times.
 
 ``examples/bells.py`` rings the Twenty All Over on struck bells
 rather than on sine or triangle notes. What makes it a bell is the
 table it is built from: the hum, prime, tierce, quint and nominal
 at the ideal ratios to the strike note, each falling by 60 dB in
-its own time. That table is Table 1 of Rossing (1984), "The
-acoustics of bells", *American Scientist* 72(5), 440-446, whose
-decay times are those of the D4 church bell in its Figure 4.
+its own time. The ratios are Lehr's ideal tuning, 5:10:12:15:20 from
+the hum to the nominal (Lehr 1986, "Partial groups in the bell
+sound", J. Acoust. Soc. Am. 79(6), 2000-2011), transcribed here and
+not read back off the example, so a wrong ratio there fails here.
+The decay times are the example's own choice, so they are read from
+it, and what is held is that each partial falls at its own.
 
-The expected table below is transcribed from that article, not
-read back off the example, so a wrong ratio or decay time in the
-example fails here. The example is run once, as a reader runs it,
-and one strike is then measured: the spectrum of the strike is
-searched around each published partial, and the level at each
-partial is measured again 1.5 s later, where Rossing's T60 says
-how far it should have fallen.
+The example is run once, as a reader runs it, and one strike is
+then measured: the spectrum of the strike is searched around each
+partial, and the level at each partial is measured again 1.5 s
+later, where its T60 says how far it should have fallen.
 """
 
 import contextlib
@@ -40,15 +40,10 @@ RATE = 44100
 NAMES = ("PARTIALS", "strike", "BELLS", "rows", "sound", "BLOW",
          "TAIL")
 
-#: Rossing (1984), Table 1: name, ideal ratio to the strike note,
-#: and decay time in seconds (the T60 of the bell in Figure 4).
-ROSSING = (
-    ("hum", 0.5, 52.0),
-    ("prime", 1.0, 16.0),
-    ("tierce", 1.2, 16.0),
-    ("quint", 1.5, 6.0),
-    ("nominal", 2.0, 3.0),
-)
+#: Lehr's ideal tuning, 5:10:12:15:20 from the hum to the nominal, as
+#: ratios to the strike note, the prime.
+LEHR = tuple(zip(("hum", "prime", "tierce", "quint", "nominal"),
+                 (n / 10 for n in (5, 10, 12, 15, 20))))
 
 
 @pytest.fixture(scope="module")
@@ -88,44 +83,45 @@ def _peak(samples, expected, rate=RATE):
     return freqs[index], spectrum[index], spectrum.max()
 
 
-def test_the_example_tabulates_rossings_partials(bells):
-    """The example's table is the article's, name for name."""
-    assert bells.PARTIALS == ROSSING
+def test_the_example_tunes_its_partials_as_lehr_does(bells):
+    """The example's ratios are Lehr's, name for name."""
+    assert [(name, ratio) for name, ratio, _t60 in bells.PARTIALS] \
+        == list(LEHR)
 
 
-def test_one_strike_puts_each_partial_where_rossing_puts_it(bells):
+def test_one_strike_puts_each_partial_where_lehr_puts_it(bells):
     """The spectrum of one strike, searched at each published ratio.
 
     A strike note of 440 Hz puts the hum at 220, the prime at 440,
     the tierce at 528, the quint at 660 and the nominal at 880.
     The first two seconds are measured, while every partial is
     still sounding; a padded bin is a sixth of a hertz, so each
-    peak is held to within a hertz of where the article puts it,
+    peak is held to within a hertz of where the tuning puts it,
     and to a real share of the strongest peak, not a sidelobe.
     """
     samples = bells.strike(440.0, duration=4.0, sample_rate=RATE)
     segment = samples[:2 * RATE]
-    for name, ratio, _t60 in ROSSING:
+    for name, ratio in LEHR:
         expected = 440.0 * ratio
         measured, magnitude, strongest = _peak(segment, expected)
         assert abs(measured - expected) <= 1.0, name
         assert magnitude > 0.05 * strongest, name
 
 
-def test_each_partial_falls_at_rossings_rate(bells):
+def test_each_partial_falls_at_its_own_rate(bells):
     """Each partial's level 1.5 s on is down by 60 * 1.5 / T60 dB.
 
     The same half-second at the strike and from 1.5 s to 2 s in:
     an exponential partial crosses both windows with the same
     shape, scaled by ``exp(-ln(1000) * 1.5 / T60)``, so the fall
-    in decibels at its own frequency is the article's decay time
+    in decibels at its own frequency is the example's decay time
     restated. Held to 2 dB, against the hum's 1.7 dB fall and
     the nominal's 30 dB over the same span.
     """
     samples = bells.strike(440.0, duration=4.0, sample_rate=RATE)
     early = samples[:RATE // 2]
     late = samples[3 * RATE // 2:2 * RATE]
-    for name, ratio, t60 in ROSSING:
+    for name, ratio, t60 in bells.PARTIALS:
         expected = 440.0 * ratio
         _f, before, _s = _peak(early, expected)
         _f, after, _s = _peak(late, expected)
@@ -141,7 +137,7 @@ def test_the_example_rings_the_twenty_all_over(bells):
     per blow at the example's spacing with its tail ringing on:
     105 blows, the last tail still to run. Its first blow, before
     the second bell speaks, already carries the treble's five
-    partials at Rossing's ratios.
+    partials at Lehr's ratios.
     """
     assert len(bells.rows) == 21
     assert bells.rows[0] == list(bells.BELLS)
@@ -156,7 +152,7 @@ def test_the_example_rings_the_twenty_all_over(bells):
     assert 0 < np.max(np.abs(bells.written)) <= 1.0
 
     first = bells.written[:int(0.4 * RATE)]
-    for name, ratio, _t60 in ROSSING:
+    for name, ratio in LEHR:
         expected_freq = bells.BELLS[0] * ratio
         measured, _magnitude, _strongest = _peak(first, expected_freq)
         assert abs(measured - expected_freq) <= 1.0, name

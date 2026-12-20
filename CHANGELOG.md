@@ -31,6 +31,16 @@
   a notebook, and checks by measurement that the spectrum after twelve
   steps is the one before them.
 
+- **An example rings bells that sound like bells.** `examples/bells.py`
+  rings the Twenty All Over on bells built from five partials, the
+  hum, prime, tierce, quint and nominal at the ideal ratios Lehr gives,
+  5:10:12:15:20, each decaying exponentially at its own rate, the hum
+  slowest; the bells are tuned by `music.bell_tuning`.
+  `tests/test_bells.py` runs the example and measures one strike: each
+  partial's spectral peak within a hertz of Lehr's ratio, and each
+  partial's fall over 1.5 s within 2 dB of the fall its decay time
+  implies.
+
 ## [2.3.2] - 2026-12-13
 
 ### Changed

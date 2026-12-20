@@ -236,7 +236,8 @@ Where things live
    * - :doc:`core.io <api>`
      - Reading, writing and playing audio, mono and stereo
    * - :doc:`structures <api>`
-     - Permutations, algebraic groups, change-ringing peals
+     - Permutations, algebraic groups, change-ringing peals, and the
+       tuning *Tintinnalogia* gives a ring of bells
    * - :doc:`sequencer <api>`
      - Scheduling notes into a timeline and rendering them
    * - :doc:`utils <api>`
@@ -259,6 +260,8 @@ Where things live
        synthesizer classes
    * - :doc:`mcp <agents>`
      - The MCP server, ``music-mcp``, and the tools it offers AI agents
+   * - :doc:`sonify <recipes/sonification>`
+     - The ``music-sonify`` command: a CSV column as a melody
 
 Everything in the :doc:`api` is re-exported flat from the top level, so
 ``music.note(...)`` works regardless of which submodule defines it.

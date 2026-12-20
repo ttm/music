@@ -25,8 +25,9 @@ from music.structures import _sympy
 
 #: The names the structures export, which have to resolve with or without
 #: sympy installed.
-STRUCTURES = ('dist', 'GenericPeal', 'InterestingPermutations', 'Peals',
-              'PlainChanges', 'print_peal', 'transpose_permutation')
+STRUCTURES = ('bell_tuning', 'dist', 'GenericPeal',
+              'InterestingPermutations', 'Peals', 'PlainChanges',
+              'print_peal', 'transpose_permutation')
 
 #: Python, started with sympy unimportable: what `pip install music`
 #: without the extra gives.

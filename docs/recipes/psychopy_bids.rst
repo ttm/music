@@ -95,6 +95,7 @@ can be checked against it, or made again where it was lost:
 .. code-block:: python
 
    import numpy as np
+   from music.stimulation.sstim import render_sstim
 
    for name, (stimulus, parameters) in STIMULI.items():
        again = render_sstim(str(folder / f"{name}.ttl"))

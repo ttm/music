@@ -529,7 +529,7 @@ The modules are:
   * **filters** for the application of filters such as ADSR envelopes, fades, IIR and FIR, reverb, loudness, and localization, and for designing the coefficients the IIR ones take.
   * **io** for reading, writing and playing audio, both mono and stereo.
   * **functions** for normalization.
-* **structures** for higher level musical structures: permutations and the algebraic groups they form, change-ringing peals, and symmetry, built from sympy's, which the `structures` extra installs.
+* **structures** for higher level musical structures: permutations and the algebraic groups they form, change-ringing peals, and symmetry, built from sympy's, which the `structures` extra installs; and the tuning *Tintinnalogia* gives a ring of bells, which needs nothing extra.
 * **theory** for scales, chords and the harmonic series. Counterpoint, harmonic expansion and modulation are described in the companion paper and are [not there yet](https://github.com/ttm/music/issues/1).
 * **bonds** for tying a note's vibrato and tremolo to its frequency, which is where an arbitrary construction of that kind goes.
 * **legacy** for the synthesizer classes the examples play with, `CanonicalSynth`, `IteratorSynth` and `Being`, and for musical pieces rendered with them, which might be used as material to make more music.

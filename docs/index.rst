@@ -206,6 +206,7 @@ run, and each with a notebook that plays them in Google Colab:
   and a session of them
 - :doc:`recipes/psychopy_bids`: stimulus files, their SSTIM descriptions
   and a BIDS events table for an experiment
+- :doc:`recipes/shepard_tones`: an endlessly rising scale and glide
 - :doc:`recipes/test_signals`: a sound and its pitch at every sample,
   to test a pitch tracker against
 - :doc:`recipes/sonification`: a value a note, with the mapping written
@@ -235,7 +236,8 @@ Where things live
    * - :doc:`core.io <api>`
      - Reading, writing and playing audio, mono and stereo
    * - :doc:`structures <api>`
-     - Permutations, algebraic groups, change-ringing peals
+     - Permutations, algebraic groups, change-ringing peals, and the
+       tuning *Tintinnalogia* gives a ring of bells
    * - :doc:`sequencer <api>`
      - Scheduling notes into a timeline and rendering them
    * - :doc:`utils <api>`
@@ -258,6 +260,8 @@ Where things live
        synthesizer classes
    * - :doc:`mcp <agents>`
      - The MCP server, ``music-mcp``, and the tools it offers AI agents
+   * - :doc:`sonify <recipes/sonification>`
+     - The ``music-sonify`` command: a CSV column as a melody
 
 Everything in the :doc:`api` is re-exported flat from the top level, so
 ``music.note(...)`` works regardless of which submodule defines it.
@@ -301,6 +305,7 @@ consultancy, help in projects and companies, and commissioned features:
 
    recipes/binaural_beats
    recipes/psychopy_bids
+   recipes/shepard_tones
    recipes/test_signals
    recipes/sonification
    recipes/spatial_audio

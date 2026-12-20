@@ -44,13 +44,13 @@ does is not a figure. Everything collected that runs, passes.
 ## Figures
 
 <!-- BEGIN FIGURES: written by `python tools/assessment_figures.py --write`; change the script, not the table. -->
-Measured **2026-12-12**, at `music` 2.3.1.
+Measured **2026-12-13**, at `music` 2.3.2.
 
 | Figure | Value |
 |---|---|
 | Package | 65 modules, 20,435 lines |
 | Public API | 131 names |
-| Tests | 9,516 collected by `pytest`, in 33,680 lines |
+| Tests | 9,517 collected by `pytest`, in 33,682 lines |
 | Docstring examples | 142 docstrings, each run as a doctest |
 | Examples | 19 scripts, every one run by `tools/run_examples.py` |
 | Line and branch coverage | 100 % of 5,283 statements and 1,840 branches: 0 statements missed, 0 branches taken only one way |
@@ -197,7 +197,7 @@ either documented in the code or tracked in the issue list.
   remain a limit on the claim, not evidence that their terms are wrong.
 - **An SSTIM description says what a stimulus is, not how to render it
   sample for sample elsewhere.** All seven stimuli, and a session of them,
-  are written in SSTIM 0.20.0's terms and checked against its Full
+  are written in SSTIM 0.21.0's terms and checked against its Full
   profile, and that checks the description: SSTIM fixes no oscillator,
   phase, gain, fade or random generator, so another engine can render a
   valid description differently and be right. Rendering one back sample

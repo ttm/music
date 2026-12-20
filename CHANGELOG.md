@@ -2,15 +2,51 @@
 
 ### Added
 
-- **A bell that sounds like a bell.** `examples/bells.py` rings the
-  Twenty All Over on bells built from their five tuned partials:
-  the hum, prime, tierce, quint and nominal at 0.5, 1, 1.2, 1.5 and
-  2 times the strike note, each decaying exponentially with the
-  T60 Rossing (1984) tabulates for the church bell in his Figure 4.
-  `tests/test_bells.py` runs the example and measures one strike:
-  each partial's spectral peak within a hertz of Rossing's ratio,
-  and each partial's fall over 1.5 s within 2 dB of the fall his
-  decay time implies.
+- **A ring of bells can be tuned the way Tintinnalogia tunes it.**
+  `music.bell_tuning(n, tenor=220)` returns the frequencies of `n`
+  bells from the treble to the tenor: a major scale counted up from
+  the tenor, continued past one octave when the ring is big enough,
+  in equal temperament. The tests read the semitone gaps back off
+  the frequencies and check them against every worked example the
+  book gives, on 4, 5, 6, 8, 10 and 12 bells, and check the six-bell
+  ratios against the ones issue 1 states. The change ringing recipe
+  tunes its bells with it instead of by hand.
+
+- **A command line turns a CSV column into a melody.** `music-sonify
+  data.csv --column temperature --out data.wav` reads one column of a
+  spreadsheet with the standard library's csv, sonifies each value with
+  `music.mcp.Tools.sonify`, writes the result to the given WAV file, and
+  prints the mapping it used so the sound can be read back as data. A
+  missing column, a cell that is not a number or a mapping the tool
+  refuses ends in one line on standard error, as argparse reports a bad
+  option; the sonification recipe shows the command.
+
+- **The Listen page says in words what each sound is.** A sentence
+  before each player describes what is heard, so a reader who cannot
+  play the clips, or uses a screen reader, can follow the changes in
+  pitch, rhythm and tone.
+
+- **A recipe plays Shepard tones.** `docs/recipes/shepard_tones.rst`
+  renders the endless Shepard scale and Risset's continuous glide, with
+  a notebook, and checks by measurement that the spectrum after twelve
+  steps is the one before them.
+
+## [2.3.2] - 2026-12-13
+
+### Changed
+
+- **Descriptions are written in SSTIM 0.21.0, and validated against it,**
+  where 2.3.1 named 0.20.0. `SSTIM_VERSION` says so, and
+  `validate_sstim` and `tools/sstim_interop_check.py --official` check
+  against it unless asked for another release. 0.21.0 removes, renames
+  and deprecates nothing. It adds `sstim:relativeQuantity`, the quantity
+  a subject-relative magnitude sets, which the package refuses on a node
+  it reads, as it refuses every SSTIM term it does not render; and three
+  rules, one of them that a channel's rate lie within the frequency
+  extent of a signal it renders. The seven stimuli, a session, a planned
+  session and the descriptions written elsewhere among the fixtures
+  conform under it, with SSTIM's validator 0.2.0, the oldest the `sstim`
+  extra accepts, and 0.5.1 alike.
 
 ## [2.3.1] - 2026-12-13
 

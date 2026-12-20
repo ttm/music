@@ -98,7 +98,8 @@ The tools
        frequency and a length, with a start, a vibrato and a gain if
        wanted. A note at one pitch is band-limited
    * - ``render_noise``
-     - Noise of a colour, named or as a slope in dB per octave
+     - Noise of a colour, named or as a slope in dB per octave, in a band
+       of frequencies if wanted
    * - ``render_stimulus``
      - One of the seven auditory stimuli SSTIM names: binaural, monaural
        and isochronic beats, amplitude and frequency modulation,

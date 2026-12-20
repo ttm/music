@@ -206,6 +206,8 @@ run, and each with a notebook that plays them in Google Colab:
   and a session of them
 - :doc:`recipes/psychopy_bids`: stimulus files, their SSTIM descriptions
   and a BIDS events table for an experiment
+- :doc:`recipes/sweeps`: two echoes measured with a sweep, and a
+  distortion's harmonics set apart from them
 - :doc:`recipes/shepard_tones`: an endlessly rising scale and glide
 - :doc:`recipes/test_signals`: a sound and its pitch at every sample,
   to test a pitch tracker against
@@ -216,6 +218,9 @@ run, and each with a notebook that plays them in Google Colab:
 - :doc:`recipes/singing`: a lyric sung to a score, in any language
   espeak-ng speaks
 - :doc:`recipes/change_ringing`: peals rung on bells tuned as in 1668
+- :doc:`recipes/temperament`: a just major third against an
+  equal-tempered one, and the beat the tempered one makes, measured in
+  the chord
 
 An AI agent can use the package too: :doc:`agents` says how.
 
@@ -305,12 +310,14 @@ consultancy, help in projects and companies, and commissioned features:
 
    recipes/binaural_beats
    recipes/psychopy_bids
+   recipes/sweeps
    recipes/shepard_tones
    recipes/test_signals
    recipes/sonification
    recipes/spatial_audio
    recipes/singing
    recipes/change_ringing
+   recipes/temperament
 
 .. toctree::
    :caption: Project

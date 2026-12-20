@@ -9,6 +9,7 @@ through those measurements and through the files read back.
 The server itself needs the ``mcp`` extra; its tests skip without it.
 """
 import asyncio
+import hashlib
 import inspect
 import json
 from pathlib import Path
@@ -348,6 +349,84 @@ def test_noise_refuses_a_colour_there_is_not(tools, colour):
 def test_noise_refuses_a_duration_too_long(tools):
     with pytest.raises(ValueError, match="duration must be at most 600"):
         tools.render_noise(duration=601)
+
+
+def _power(found):
+    sound, rate = _read(found)
+    return (np.abs(np.fft.rfft(sound[0])) ** 2,
+            np.fft.rfftfreq(sound.shape[1], 1 / rate))
+
+
+def _down_db(power, freqs, outside, inside):
+    return 10 * np.log10(power[outside(freqs)].sum()
+                         / power[inside(freqs)].sum())
+
+
+def test_a_band_keeps_the_noise_inside_it_and_nothing_outside(tools):
+    # The same seed draws the same noise with a band and without one, so
+    # inside the band the two spectra match, up to the level, and outside
+    # it the band takes the power away. The 20 ms fades spread each
+    # component over about 1 / 0.02 s = 50 Hz, so the measurement starts
+    # 50 Hz past each edge.
+    banded, freqs = _power(tools.render_noise(
+        "pink", duration=4, seed=1, band=(500, 2000)))
+    plain, _ = _power(tools.render_noise("pink", duration=4, seed=1))
+    inside = (freqs >= 500) & (freqs <= 2000)
+    assert np.corrcoef(banded[inside], plain[inside])[0, 1] > 0.999
+    for low, high in ((0, 450), (2050, freqs[-1])):
+        def outside(f):
+            return (f >= low) & (f <= high)
+
+        def band(f):
+            return (f >= 500) & (f <= 2000)
+
+        removed = (_down_db(banded, freqs, outside, band)
+                   - _down_db(plain, freqs, outside, band))
+        assert removed < -40, (low, high, removed)
+
+
+def test_an_open_edge_runs_to_zero_or_to_nyquist(tools):
+    # Without a band the noise stops at 15 kHz, as music.noise does; an
+    # open top runs on to the Nyquist frequency, 22,050 Hz.
+    top, freqs = _power(tools.render_noise(
+        "white", duration=1, seed=2, band=(500, None)))
+    plain, _ = _power(tools.render_noise("white", duration=1, seed=2))
+    high = (freqs >= 16000) & (freqs <= 22000)
+    assert top[high].mean() > 0.5 * top[(freqs >= 1000)
+                                        & (freqs <= 15000)].mean()
+    assert plain[high].sum() < 1e-4 * plain.sum()
+    assert top[freqs <= 450].sum() < 1e-4 * top.sum()
+    bottom, freqs = _power(tools.render_noise(
+        "white", duration=1, seed=2, band=(None, 300)))
+    assert bottom[freqs >= 350].sum() < 1e-4 * bottom.sum()
+    assert bottom[(freqs >= 2) & (freqs <= 15)].sum() > 0
+
+
+def test_noise_without_a_band_keeps_the_name_it_had(tools):
+    # Files already rendered keep answering to the same request.
+    found = tools.render_noise("pink", duration=1, seed=1)
+    digest = hashlib.sha256(json.dumps(
+        ["pink", 1.0, 1, 44100], sort_keys=True).encode()).hexdigest()
+    assert Path(found["file"]).name == f"noise-{digest[:12]}.wav"
+    assert tools.render_noise("pink", duration=1, seed=1,
+                              band=(500, None))["file"] != found["file"]
+
+
+@pytest.mark.parametrize("band, said", [
+    ((2000, 500), "must be below its high edge"),
+    ((500, 500), "must be below its high edge"),
+    ((500, 30000), "above the Nyquist frequency, 22050 Hz"),
+    ((25000, None), "above the Nyquist frequency"),
+    ((-1, 500), "low edge must be at least 0"),
+    ((None, 0), "high edge must be more than 0"),
+    ((500, float("nan")), "must be finite"),
+    ((True, 500), "must be a number"),
+    ((500,), "two edges"),
+    ("500-2000", "two edges"),
+])
+def test_a_band_that_cannot_be_rendered_is_refused(tools, band, said):
+    with pytest.raises(ValueError, match=said):
+        tools.render_noise("pink", duration=0.2, band=band)
 
 
 # --- render_stimulus ----------------------------------------------------

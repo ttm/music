@@ -42,6 +42,8 @@ PAGES = {
     "singing.rst": (0, 3),
     "sonification.rst": (1, 2),
     "spatial_audio.rst": (1, 2),
+    "sweeps.rst": (4, 1),
+    "temperament.rst": (2, 3),
     "test_signals.rst": (3, 2),
 }
 
@@ -192,19 +194,32 @@ def test_the_bids_recipe_gives_each_file_s_level_as_it_is(tmp_path,
         assert [f"{level:.2f}" for level in rms] == [stated] * len(rms)
 
 
-def test_shepard_scale_climbs_and_repeats_its_spectrum():
-    page = listen.RECIPES / "shepard_tones.rst"
-    scale, _ = listen.blocks(page=page)
-    sound, rate = listen.run(scale.code, scale.name)
-    notes = sound.reshape(25, -1)
-    spectra = np.abs(np.fft.rfft(notes))
-    bins = np.fft.rfftfreq(notes.shape[1], 1 / rate)
-    # Isolate the rising partial from its neighbours an octave away.
-    band = (bins > 400) & (bins < 640)
-    peaks = bins[band][spectra[:6, band].argmax(axis=1)]
-    expected = 440 * 2 ** (np.arange(6) / 12)
-    np.testing.assert_allclose(peaks, expected, atol=bins[1] / 2)
-    np.testing.assert_allclose(spectra[:13], spectra[12:], atol=1e-8)
+def test_the_sweep_page_s_inverse_filter_makes_a_flat_pulse():
+    """What the page says of the inverse filter, measured: the sweep and
+    the filter make a pulse whose spectrum is flat where the sweep
+    played, and without the filter's envelope the spectrum falls 3 dB an
+    octave for the sweep and 3 dB for its reversal."""
+    page = listen.RECIPES / "sweeps.rst"
+    namespace: dict = {}
+    for _, code, *_ in _blocks(page):
+        exec(compile(code, page.name, "exec"), namespace)
+    sound, inverse = namespace["sound"], namespace["inverse"]
+    convolve, rate = namespace["convolve"], namespace["rate"]
+
+    def level_db(pulse):
+        freqs = np.fft.rfftfreq(len(pulse), 1 / rate)
+        return freqs, 20 * np.log10(np.abs(np.fft.rfft(pulse)))
+
+    # The fades thin the band's last few hertz at each end, so the
+    # flatness is measured from 100 Hz to 15 kHz.
+    freqs, flat = level_db(convolve(sound, inverse))
+    inside = flat[(freqs >= 100) & (freqs <= 15000)]
+    assert np.ptp(inside) < 0.5
+    freqs, tilted = level_db(convolve(sound, sound[::-1]))
+    octaves = np.log2(10000 / 100)
+    fall = (tilted[np.argmin(np.abs(freqs - 100))]
+            - tilted[np.argmin(np.abs(freqs - 10000))])
+    assert fall / octaves == pytest.approx(6.02, abs=0.1)
 
 
 def test_sound_names_differ_across_every_page():

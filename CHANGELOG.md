@@ -2,8 +2,10 @@
 
 ### Added
 
-- A Shepard scale and a continuous Risset glide in the recipes, with
-  a notebook and a spectrum check after twelve steps.
+- **A recipe plays Shepard tones.** `docs/recipes/shepard_tones.rst`
+  renders the endless Shepard scale and Risset's continuous glide, with
+  a notebook, and checks by measurement that the spectrum after twelve
+  steps is the one before them.
 
 ## [2.3.2] - 2026-12-13
 

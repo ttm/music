@@ -27,6 +27,7 @@ An AI agent can use it through its MCP server, `music-mcp` (`pip install 'music[
 - [Spatial audio](https://ttm.github.io/music/recipes/spatial_audio.html): interaural differences and measured HRTFs
 - [Singing synthesis](https://ttm.github.io/music/recipes/singing.html): a lyric sung to a score, in any language espeak-ng speaks
 - [Change ringing](https://ttm.github.io/music/recipes/change_ringing.html): peals as permutations acting on bells' frequencies
+- [Just intonation against equal temperament](https://ttm.github.io/music/recipes/temperament.html): a just and a tempered major third, and the beat the tempered one makes, measured in the chord
 
 ## Optional
 

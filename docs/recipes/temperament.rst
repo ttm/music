@@ -1,4 +1,4 @@
-:og:description: A just major third and an equal-tempered one in Python with music: both chords played, the beating between the tempered third and the fifth harmonic computed from the ratios and measured in the sound.
+:og:description: A just major third and an equal-tempered one in Python with music: both chords played, and the beat between the tempered third and the fifth harmonic computed from the ratios and measured in the chord itself.
 
 Just intonation against equal temperament
 =========================================
@@ -16,8 +16,9 @@ with nothing to install.
 Two chords
 ----------
 
-The root is 220 Hz and the third is a sawtooth, rich in harmonics so the
-tuning difference is audible. First the just third, 5:4.
+The root is 220 Hz, and both notes are sawtooths, rich in harmonics, so
+that the third's fourth harmonic and the root's fifth are both there to
+meet. First the just third, 5:4.
 
 .. sound:: temperament-just
 
@@ -25,8 +26,9 @@ tuning difference is audible. First the just third, 5:4.
 
    root = 220.0
    just_third = root * 5 / 4
-   sound = music.mix(music.bandlimited_note(root, duration=4, waveform="sawtooth"),
-                     music.bandlimited_note(just_third, duration=4, waveform="sawtooth"))
+   sound = music.mix(
+       music.bandlimited_note(root, duration=4, waveform="sawtooth"),
+       music.bandlimited_note(just_third, duration=4, waveform="sawtooth"))
 
 Then the equal-tempered third, four semitones above the root.
 
@@ -36,15 +38,17 @@ Then the equal-tempered third, four semitones above the root.
 
    root = 220.0
    et_third = root * 2 ** (4 / 12)
-   sound = music.mix(music.bandlimited_note(root, duration=4, waveform="sawtooth"),
-                     music.bandlimited_note(et_third, duration=4, waveform="sawtooth"))
+   sound = music.mix(
+       music.bandlimited_note(root, duration=4, waveform="sawtooth"),
+       music.bandlimited_note(et_third, duration=4, waveform="sawtooth"))
 
-The beat rate, computed and measured
-------------------------------------
+The beat, computed
+------------------
 
-The tempered third's fourth harmonic is 4 times its frequency. The
-root's fifth harmonic is 5 times 220 Hz. The difference between them is
-the beat rate:
+The tempered third's fourth harmonic is four times its frequency, and
+the root's fifth harmonic is five times 220 Hz. Two tones that close
+together sound as one whose loudness rises and falls at their
+difference, the beat rate:
 
 .. code-block:: python
 
@@ -56,44 +60,57 @@ the beat rate:
    assert just_third == 275.0
    assert round(beat_hz, 4) == 8.7305
 
-Isolating those two partials makes the beat the whole sound, and
-measuring it recovers the rate:
+The beat, heard and measured
+----------------------------
+
+In the chord the beat is one strand among many partials. A band pass
+around 1104 Hz, 20 Hz wide and applied twice so that its skirts fall
+faster, keeps the two harmonics that meet there and takes away the
+rest, so that the beat is the whole sound. This is the tempered chord
+above, passed through it:
 
 .. sound:: temperament-beating
 
-   import numpy as np
    import music
 
-   rate = 44100
-   t = np.arange(rate * 4) / rate
+   rate = music.get_sample_rate()
    root = 220.0
    et_third = root * 2 ** (4 / 12)
+   chord = music.mix(
+       music.bandlimited_note(root, duration=4, waveform="sawtooth"),
+       music.bandlimited_note(et_third, duration=4, waveform="sawtooth"))
+   a, b = music.band_pass(centre=1104 / rate, bandwidth=20 / rate)
+   sound = music.iir(music.iir(chord, a, b), a, b)
 
-   fifth_partial = 0.4 * np.sin(2 * np.pi * 5 * root * t)
-   tempered_fourth = 0.4 * np.sin(2 * np.pi * 4 * et_third * t)
-   sound = fifth_partial + tempered_fourth
+:func:`music.mcp.measure` says how fast a sound's loudness moves, and
+how far it falls. Through the same band pass, the tempered chord's
+loudness moves at the rate computed above, to the nearest quarter
+hertz, which is as fine as four seconds resolve; the just chord's barely
+moves, because its two harmonics are one frequency:
 
 .. code-block:: python
 
-   import numpy as np
+   import music
    from music.mcp import measure
 
-   rate = 44100
-   t = np.arange(rate * 4) / rate
+   rate = music.get_sample_rate()
    root = 220.0
-   et_third = root * 2 ** (4 / 12)
-   sound = (0.4 * np.sin(2 * np.pi * 5 * root * t)
-            + 0.4 * np.sin(2 * np.pi * 4 * et_third * t))
+   a, b = music.band_pass(centre=1104 / rate, bandwidth=20 / rate)
 
-   channel = measure(sound, rate)["channels"][0]
-   assert channel["strongest_hz"] == 1100.0
-   assert abs(channel["loudness_moves_hz"] - abs(5 * root - 4 * et_third)) < 0.1
 
-The just third has no beat to measure at those partials, because the two
-frequencies are the same:
+   def around_1104_hz(third):
+       chord = music.mix(
+           music.bandlimited_note(root, duration=4, waveform="sawtooth"),
+           music.bandlimited_note(third, duration=4, waveform="sawtooth"))
+       return measure(music.iir(music.iir(chord, a, b), a, b),
+                      rate)["channels"][0]
 
-.. code-block:: python
 
-   root = 220.0
-   just_third = root * 5 / 4
-   assert 5 * root == 4 * just_third
+   tempered = around_1104_hz(root * 2 ** (4 / 12))
+   assert abs(tempered["loudness_moves_hz"] - 8.7305) <= 0.25
+   assert tempered["loudness_depth"] > 0.8
+
+   just = around_1104_hz(root * 5 / 4)
+   assert just["loudness_moves_hz"] is None
+   assert just["loudness_depth"] < 0.05
+   assert round(just["strongest_hz"]) == 1100

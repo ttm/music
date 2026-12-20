@@ -1388,10 +1388,13 @@ Choose according to the next real use case:
    ([#73](https://github.com/ttm/music/issues/73)).
 2. **Musical timbres:** extract waveform tables from WAV recordings before
    adding SoundFont parsing ([#3](https://github.com/ttm/music/issues/3)).
-3. **Other bounded musical work:** bell tunings and ambience
-   ([#1](https://github.com/ttm/music/issues/1)), or simplifying the singing
-   engine while preserving control of pitch and duration
-   ([#5](https://github.com/ttm/music/issues/5)).
+3. **Other bounded musical work:** a tuning sounded as an ambience
+   ([#1](https://github.com/ttm/music/issues/1)), now that `bell_tuning`
+   gives the tuning (2026-12-20,
+   [#139](https://github.com/ttm/music/pull/139)), or singing rendered by
+   the package itself, espeak-ng giving only the phonemes
+   ([#5](https://github.com/ttm/music/issues/5)); the PSOLA backend
+   already took Perl, Make and the runtime clone out of the default.
 
 Partial typing, legacy classes, the aliasing `note` keeps from MASS where
 the band-limited routines are not asked for, and externally fetched

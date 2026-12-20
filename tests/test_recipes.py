@@ -38,6 +38,7 @@ PAGES = {
     "binaural_beats.rst": (3, 4),
     "change_ringing.rst": (1, 1),
     "psychopy_bids.rst": (5, 1),
+    "shepard_tones.rst": (1, 2),
     "singing.rst": (0, 3),
     "sonification.rst": (1, 2),
     "spatial_audio.rst": (1, 2),
@@ -202,6 +203,19 @@ def test_sweep_recovers_the_direct_sound_and_both_echoes():
     expected[[0, round(0.03 * rate), round(0.08 * rate)]] = [1, .5, -.25]
     np.testing.assert_allclose(namespace["recovered"], expected,
                                rtol=0, atol=1e-7)
+def test_shepard_scale_climbs_and_repeats_its_spectrum():
+    page = listen.RECIPES / "shepard_tones.rst"
+    scale, _ = listen.blocks(page=page)
+    sound, rate = listen.run(scale.code, scale.name)
+    notes = sound.reshape(25, -1)
+    spectra = np.abs(np.fft.rfft(notes))
+    bins = np.fft.rfftfreq(notes.shape[1], 1 / rate)
+    # Isolate the rising partial from its neighbours an octave away.
+    band = (bins > 400) & (bins < 640)
+    peaks = bins[band][spectra[:6, band].argmax(axis=1)]
+    expected = 440 * 2 ** (np.arange(6) / 12)
+    np.testing.assert_allclose(peaks, expected, atol=bins[1] / 2)
+    np.testing.assert_allclose(spectra[:13], spectra[12:], atol=1e-8)
 
 
 def test_sound_names_differ_across_every_page():

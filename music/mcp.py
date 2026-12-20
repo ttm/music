@@ -256,6 +256,30 @@ def _number(value, name, low=None, high=None, positive=False):
     return value
 
 
+def _band(band, rate):
+    """A noise's band as its two edges in hertz, an open edge filled in."""
+    if not isinstance(band, (list, tuple)) or len(band) != 2:
+        raise ValueError(f"band is two edges in hertz, the low one first, "
+                         f"not {band!r}")
+    nyquist = rate / 2
+    low = 0.0 if band[0] is None else _number(band[0], "band's low edge",
+                                              low=0)
+    high = nyquist if band[1] is None else _number(
+        band[1], "band's high edge", positive=True)
+    # Said in these words, not as a bare bound: an agent that asked for
+    # 20 kHz at 32 kHz should learn why, not only that it may not.
+    for edge in (low, high):
+        if edge > nyquist:
+            raise ValueError(
+                f"the band's edge at {edge:g} Hz is above the Nyquist "
+                f"frequency, {nyquist:g} Hz at {rate} Hz, so nothing there "
+                f"can be rendered")
+    if low >= high:
+        raise ValueError(f"the band's low edge, {low:g} Hz, must be below "
+                         f"its high edge, {high:g} Hz")
+    return low, high
+
+
 def _stimulus(technique):
     """The package's routine for an SSTIM technique's name."""
     if technique not in STIMULI:
@@ -449,7 +473,7 @@ class Tools:
     def render_noise(self, colour: str | float = "pink",
                      duration: float = 2.0, seed: int | None = None,
                      sample_rate: int | None = None,
-                     band: tuple[float, float] | None = None
+                     band: tuple[float | None, float | None] | None = None
                      ) -> dict[str, Any]:
         """Render noise of a colour to a WAV file.
 
@@ -465,10 +489,12 @@ class Tools:
             The same seed draws the same noise again.
         sample_rate : int, optional
             In hertz; 44,100 unless given.
-        band : tuple of (low, high) hertz, optional
-            Band-limited noise with edges at ``low`` and ``high`` Hz.
-            Frequencies outside this range are attenuated.  Either ``low``
-            or ``high`` may be ``None`` to leave that edge open.
+        band : pair of float or None, optional
+            The lowest and the highest frequency the noise holds, in hertz,
+            each kept if a component falls exactly on it; nothing outside
+            them. None for an edge leaves it open, from 0 Hz or up to the
+            Nyquist frequency. Without a band the noise spans 15 Hz to
+            15 kHz, as :func:`music.noise` does.
 
         Returns
         -------
@@ -478,8 +504,9 @@ class Tools:
         Raises
         ------
         ValueError
-            If the colour is not one of those, or the duration is out of
-            range, or the band edges are invalid.
+            If the colour is not one of those, the duration is out of
+            range, or the band is not two edges in order, at most the
+            Nyquist frequency.
         """
         import music
 
@@ -488,26 +515,19 @@ class Tools:
                            high=MAX_SECONDS)
         if not isinstance(colour, str):
             colour = _number(colour, "colour")
+        request: list[Any] = [colour, duration, seed, rate]
+        edges = {}
         if band is not None:
-            low, high = band
-            if low is not None and low < 0:
-                raise ValueError(
-                    f"band low frequency must be non-negative; got {low}")
-            if high is not None and high <= 0:
-                raise ValueError(
-                    f"band high frequency must be positive; got {high}")
-            if low is not None and high is not None and low >= high:
-                raise ValueError(
-                    f"band low ({low} Hz) must be less than high ({high} Hz)")
-            sound = music.noise(colour, duration=duration, seed=seed,
-                                sample_rate=rate, min_freq=low, max_freq=high)
-        else:
-            sound = music.noise(colour, duration=duration, seed=seed,
-                                sample_rate=rate)
+            low, high = _band(band, rate)
+            edges = {"min_freq": low, "max_freq": high}
+            # Named only when asked for, so that noise without a band keeps
+            # the file name it had before there were bands.
+            request.append([low, high])
+        sound = music.noise(colour, duration=duration, seed=seed,
+                            sample_rate=rate, **edges)
         sound = music.adsr(sonic_vector=sound, attack_ms=20, decay_ms=0,
                            sustain_level=0, release_ms=20, sample_rate=rate)
-        return self._written("noise", [colour, duration, seed, rate, band],
-                             sound, rate)
+        return self._written("noise", request, sound, rate)
 
     def render_stimulus(self, technique: str, duration: float,
                         parameters: dict[str, float | str] | None = None,

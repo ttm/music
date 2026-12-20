@@ -43,6 +43,7 @@ PAGES = {
     "sonification.rst": (1, 2),
     "spatial_audio.rst": (1, 2),
     "sweeps.rst": (4, 1),
+    "temperament.rst": (2, 3),
     "test_signals.rst": (3, 2),
 }
 

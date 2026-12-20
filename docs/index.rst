@@ -218,6 +218,9 @@ run, and each with a notebook that plays them in Google Colab:
 - :doc:`recipes/singing`: a lyric sung to a score, in any language
   espeak-ng speaks
 - :doc:`recipes/change_ringing`: peals rung on bells tuned as in 1668
+- :doc:`recipes/temperament`: a just major third against an
+  equal-tempered one, and the beat the tempered one makes, measured in
+  the chord
 
 An AI agent can use the package too: :doc:`agents` says how.
 
@@ -314,6 +317,7 @@ consultancy, help in projects and companies, and commissioned features:
    recipes/spatial_audio
    recipes/singing
    recipes/change_ringing
+   recipes/temperament
 
 .. toctree::
    :caption: Project

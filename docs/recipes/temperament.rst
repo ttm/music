@@ -82,7 +82,7 @@ above, passed through it:
    a, b = music.band_pass(centre=1104 / rate, bandwidth=20 / rate)
    sound = music.iir(music.iir(chord, a, b), a, b)
 
-:func:`music.mcp.measure` says how fast a sound's loudness moves, and
+``music.mcp.measure`` says how fast a sound's loudness moves, and
 how far it falls. Through the same band pass, the tempered chord's
 loudness moves at the rate computed above, to the nearest quarter
 hertz, which is as fine as four seconds resolve; the just chord's barely

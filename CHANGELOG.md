@@ -31,6 +31,16 @@
   a notebook, and checks by measurement that the spectrum after twelve
   steps is the one before them.
 
+- **The MCP server's `render_noise` renders noise in a band.** `band=
+  (500, 2000)` keeps the components from 500 Hz to 2 kHz and nothing
+  else; None for either edge leaves it open, from 0 Hz or up to the
+  Nyquist frequency. An edge that is not a number, edges out of order,
+  or one above the Nyquist frequency, which nothing could render, is
+  refused in words. The tests draw the same noise with a band and
+  without one and check that the band keeps the spectrum inside it and
+  takes away the power outside. Noise without a band keeps the file
+  name it had.
+
 - **A recipe sets a just major third against an equal-tempered one.**
   `docs/recipes/temperament.rst` plays both chords, computes the beat
   between the tempered third's fourth harmonic and the root's fifth,

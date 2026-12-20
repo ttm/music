@@ -21,6 +21,7 @@ References
 import math
 import warnings
 
+import numpy as np
 import pytest
 from sympy.combinatorics import Permutation
 
@@ -347,3 +348,96 @@ def test_plain_changes_keeps_its_own_act():
     parameters = list(inspect.signature(music.PlainChanges.act).parameters)
     assert parameters[1] == "domain"
     assert not isinstance(music.PlainChanges(3), music.GenericPeal)
+
+
+# --------------------------------------------------------------------------
+# Bell tuning
+# --------------------------------------------------------------------------
+
+#: Every worked example *Tintinnalogia* gives: bells numbered from the
+#: treble down, a colon where the half note or sharp falls between two.
+BOOK = {
+    4: "1:234",
+    5: "12:345",
+    6: "123:456",
+    8: "1:2345:678",
+    10: "123:4567:8910",
+    12: "12:345:6789:101112",
+}
+
+
+def test_bell_tuning_is_the_structures_tuning():
+    assert music.bell_tuning is music.structures.bell_tuning
+
+
+@pytest.mark.parametrize("n, written", sorted(BOOK.items()))
+def test_bell_tuning_matches_tintinnalogia(n, written):
+    """Reading the semitone gaps back off the frequencies, treble
+    first, must spell the ring exactly as the book writes it. Twelve
+    bells look irregular there and are not: past the eighth the scale
+    turns its second octave, which the pattern gives on its own."""
+    tuning = music.bell_tuning(n, tenor=220)
+    assert tuning[-1] == 220.0
+    spelled = ""
+    for index, freq in enumerate(tuning):
+        spelled += str(index + 1)
+        if index + 1 < len(tuning):
+            gap = round(12 * math.log2(freq / tuning[index + 1]))
+            assert gap in (1, 2)
+            if gap == 1:
+                spelled += ":"
+    assert spelled == written
+
+
+def test_bell_tuning_six_bells_matches_the_ratios_in_issue_1():
+    tuning = music.bell_tuning(6, 220)
+    ratios = [round(freq / 220, 4) for freq in reversed(tuning)]
+    assert ratios == [1, 1.1225, 1.2599, 1.3348, 1.4983, 1.6818]
+    assert [round(freq, 1) for freq in tuning] == [
+        370.0, 329.6, 293.7, 277.2, 246.9, 220.0]
+
+
+def test_bell_tuning_is_the_major_scale_from_the_tenor_up():
+    """Treble first, each bell a major-scale step above the next:
+    semitones 9, 7, 5, 4, 2, 0 over the tenor on six bells."""
+    assert music.bell_tuning(6, 220) == music.pitch_to_freq(
+        220.0, (9, 7, 5, 4, 2, 0))
+    assert music.bell_tuning(2, 220) == music.pitch_to_freq(
+        220.0, (2, 0))
+    assert music.bell_tuning(1, tenor=330) == [330.0]
+    # On eight bells the treble stands a true octave over the tenor.
+    assert music.bell_tuning(8, 220)[0] == 440.0
+
+
+def test_bell_tuning_defaults_to_a_tenor_of_220_hertz():
+    assert music.bell_tuning(6) == music.bell_tuning(6, tenor=220)
+
+
+def test_bell_tuning_scales_with_the_tenor():
+    halved = [freq / 2 for freq in music.bell_tuning(6, tenor=220)]
+    assert music.bell_tuning(6, tenor=110) == pytest.approx(halved)
+
+
+def test_bell_tuning_takes_a_numpy_count():
+    assert music.bell_tuning(np.int64(4)) == music.bell_tuning(4)
+
+
+@pytest.mark.parametrize("n", [0, -1, 6.0, True, "6", None])
+def test_bell_tuning_refuses_a_ring_of_no_bells(n):
+    with pytest.raises(ValueError, match="positive whole number"):
+        music.bell_tuning(n)
+
+
+@pytest.mark.parametrize(
+    "tenor", [0, -220, float("nan"), float("inf"), "220", None])
+def test_bell_tuning_refuses_a_tenor_that_is_no_frequency(tenor):
+    with pytest.raises(ValueError, match="positive and finite"):
+        music.bell_tuning(6, tenor=tenor)
+
+
+def test_bell_tuning_rings_as_rounds_under_plain_changes():
+    tuning = music.bell_tuning(4, 220)
+    rows = PlainChanges(4).act(tuning)
+    assert rows[0] == tuning
+    assert len(rows) == 24
+    assert all(sorted(row) == sorted(tuning) for row in rows)

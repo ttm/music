@@ -29,7 +29,7 @@ the bells from the treble down are:
    import music
 
    tenor = 329.63                                    # E4, in hertz
-   bells = music.pitch_to_freq(tenor, (7, 5, 4, 2, 0))   # treble to tenor
+   bells = music.bell_tuning(5, tenor=tenor)         # treble to tenor
 
 The Twenty All Over
 -------------------
@@ -45,7 +45,7 @@ on the row it began with.
 
    import music
 
-   bells = music.pitch_to_freq(329.63, (7, 5, 4, 2, 0))
+   bells = music.bell_tuning(5, tenor=329.63)
    peals = music.Peals(nelements=5)
    peals.twenty_all_over()
    rows = peals.act("twenty_all_over", bells)
@@ -56,10 +56,11 @@ on the row it began with.
                   release_ms=40)
        for row in rows for freq in row])
 
-The package has the peals but not yet the tuning: `issue 1
-<https://github.com/ttm/music/issues/1>`_ asks for a ``bell_tuning``
-that writes the rule above for any number of bells, and for a tuning
-sounded as an ambience. It is a good first contribution.
+``music.bell_tuning`` writes the rule above for any number of bells,
+returning the frequencies from the treble to the tenor, so a peal is
+rung on a tuning rather than on numbers to hand. What `issue 1
+<https://github.com/ttm/music/issues/1>`_ asks for beyond it, a tuning
+sounded as an ambience, is still open.
 
 Plain changes
 -------------

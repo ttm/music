@@ -1,4 +1,4 @@
-## [2.3.2] - 2026-12-13
+## [Unreleased]
 
 ### Added
 
@@ -6,8 +6,12 @@
   data.csv --column temperature --out data.wav` reads one column of a
   spreadsheet with the standard library's csv, sonifies each value with
   `music.mcp.Tools.sonify`, writes the result to the given WAV file, and
-  prints the mapping it used so the sound can be read back as data. The
-  tests check the measured pitch of each note against that mapping.
+  prints the mapping it used so the sound can be read back as data. A
+  missing column, a cell that is not a number or a mapping the tool
+  refuses ends in one line on standard error, as argparse reports a bad
+  option; the sonification recipe shows the command.
+
+## [2.3.2] - 2026-12-13
 
 ### Changed
 

@@ -59,6 +59,14 @@ def main(argv=None):
     -------
     int
         Zero when the file was written.
+
+    Raises
+    ------
+    SystemExit
+        With status 2 and a line on standard error, as argparse exits on
+        a bad option, when the file cannot be read, the column is missing
+        or holds anything but numbers, or the mapping asked for is
+        refused.
     """
     parser = argparse.ArgumentParser(
         prog="music-sonify",
@@ -86,15 +94,21 @@ def main(argv=None):
                         help="in hertz; 44,100 unless given")
     options = parser.parse_args(argv)
 
-    values = _column(options.csv, options.column)
-    tools = Tools(out=Path(options.out).parent)
-    found = tools.sonify(values,
-                         seconds_per_value=options.seconds_per_value,
-                         reference_value=options.reference_value,
-                         reference_hz=options.reference_hz,
-                         semitones_per_unit=options.semitones_per_unit,
-                         scale=options.scale,
-                         sample_rate=options.sample_rate)
+    # Reported as argparse reports a bad option, in one line and with
+    # status 2: the command is for whoever has a spreadsheet, and a
+    # traceback would bury the one sentence that says what to fix.
+    try:
+        values = _column(options.csv, options.column)
+        tools = Tools(out=Path(options.out).parent)
+        found = tools.sonify(values,
+                             seconds_per_value=options.seconds_per_value,
+                             reference_value=options.reference_value,
+                             reference_hz=options.reference_hz,
+                             semitones_per_unit=options.semitones_per_unit,
+                             scale=options.scale,
+                             sample_rate=options.sample_rate)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     shutil.move(found["file"], options.out)
     print(json.dumps(found["mapping"], indent=2))
     return 0

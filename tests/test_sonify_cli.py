@@ -113,28 +113,54 @@ def test_a_scale_moves_each_note_and_says_so(tmp_path):
     assert (on_degree < 1).all()
 
 
-def test_an_unknown_column_is_refused(tmp_path):
-    out = tmp_path / "x.wav"
-    with pytest.raises(ValueError, match="no column"):
-        sonify_cli.main(
-            [str(FIXTURES / "sonify.csv"), "--column", "nosuch", "--out",
-             str(out)])
+def _refused(args, capsys):
+    """What the command printed when it refused `args`: argparse's way,
+    one line on standard error and status 2, with no traceback."""
+    with pytest.raises(SystemExit) as stopped:
+        sonify_cli.main(args)
+    assert stopped.value.code == 2
+    printed = capsys.readouterr().err.strip().splitlines()
+    assert printed[-1].startswith("music-sonify: error: ")
+    return printed[-1]
 
 
-def test_a_non_numeric_cell_is_refused(tmp_path):
+def test_an_unknown_column_is_refused(tmp_path, capsys):
+    said = _refused([str(FIXTURES / "sonify.csv"), "--column", "nosuch",
+                     "--out", str(tmp_path / "x.wav")], capsys)
+    assert "no column 'nosuch'; there are 'year', 'temperature'" in said
+
+
+def test_a_non_numeric_cell_is_refused(tmp_path, capsys):
     path = tmp_path / "bad.csv"
     path.write_text("year,temperature\n2020,warm\n2021,20\n")
-    with pytest.raises(ValueError, match="not a number"):
-        sonify_cli.main([str(path), "--column", "temperature",
-                         "--out", str(tmp_path / "x.wav")])
+    said = _refused([str(path), "--column", "temperature",
+                     "--out", str(tmp_path / "x.wav")], capsys)
+    assert "column 'temperature' holds 'warm', not a number" in said
 
 
-def test_an_empty_column_is_refused(tmp_path):
+def test_an_empty_column_is_refused(tmp_path, capsys):
     path = tmp_path / "empty.csv"
     path.write_text("year,temperature\n2020,\n2021,\n")
-    with pytest.raises(ValueError, match="holds no numbers"):
-        sonify_cli.main([str(path), "--column", "temperature",
-                         "--out", str(tmp_path / "x.wav")])
+    said = _refused([str(path), "--column", "temperature",
+                     "--out", str(tmp_path / "x.wav")], capsys)
+    assert "holds no numbers" in said
+
+
+def test_a_missing_file_is_refused(tmp_path, capsys):
+    said = _refused([str(tmp_path / "nowhere.csv"), "--column", "t",
+                     "--out", str(tmp_path / "x.wav")], capsys)
+    assert "nowhere.csv" in said
+
+
+def test_a_mapping_the_tool_refuses_is_refused(tmp_path, capsys):
+    """The sonify tool's own checks reach the command line the same way,
+    and nothing is written."""
+    out = tmp_path / "x.wav"
+    said = _refused([str(FIXTURES / "sonify.csv"), "--column",
+                     "temperature", "--out", str(out), "--scale", "nosuch"],
+                    capsys)
+    assert "'nosuch' is not a scale here" in said
+    assert not out.exists()
 
 
 def test_the_output_is_a_16_bit_wav_at_the_requested_rate(tmp_path):

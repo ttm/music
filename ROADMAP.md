@@ -1273,6 +1273,22 @@ the sync gave the record its nineteen controlled subjects, the author's
 affiliations and the release notes, all eleven of their bold headlines
 intact, verified through the record.
 
+## Released: 2.3.2, 2026-12-13
+
+Descriptions written in SSTIM 0.21.0, and validated against it, went
+out as 2.3.2 the same day as 2.3.1, so that what PyPI installs names the
+vocabulary the documentation, built from master, already named. 0.21.0
+removes, renames and deprecates nothing; the one term it adds is refused
+on a node the package reads, as every SSTIM term it does not render is.
+The library's API is unchanged. The release gate passed whole on the cut
+commit, as did every CI job; GEMET again gave no answer, and its subject
+was confirmed in Zenodo's copy. PyPI has the wheel and the source
+distribution. Zenodo archived the release as 10.5281/zenodo.25157685
+within five seconds of the release event, dated the day the changelog
+gives, already in the BioSynCare community, and the sync gave the record
+its nineteen controlled subjects, the author's affiliations and the
+release notes, verified through the record.
+
 ## Open after the September 2026 audits
 
 What the audits found and did not fix, and why. Each is recorded where

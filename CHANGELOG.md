@@ -31,6 +31,15 @@
   a notebook, and checks by measurement that the spectrum after twelve
   steps is the one before them.
 
+- **A recipe measures echoes with an exponential sine sweep.**
+  `docs/recipes/sweeps.rst` sweeps from 20 Hz to 20 kHz, passes the
+  sweep through a room with two echoes and recovers its impulse
+  response with Farina's inverse filter, each echo at its delay and
+  gain; a distortion added before the room comes out as the harmonics'
+  own responses, ahead of the room's and apart from it, where the
+  sweep's equation puts them. The tests check that the filter's pulse
+  is flat over the band the sweep covered.
+
 ## [2.3.2] - 2026-12-13
 
 ### Changed

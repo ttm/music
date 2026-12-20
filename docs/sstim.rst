@@ -19,9 +19,14 @@ render a valid description differently and still be right. What the
 package can promise, it promises for its own renders.
 
 The `SSTIM stakeholder directory <https://w3c-cg.github.io/sstim/ecosystem/directory/>`_
-lists music as an auditory project (Candidate: review pending).
-Renato Fabbri maintains both projects. As the directory says,
-"A listing records relevance to the field and nothing more."
+lists music as an auditory project (Candidate: review pending), and
+`SSTIM's record for music <https://w3c-cg.github.io/sstim/implementation/ttm-music/>`_,
+``https://w3id.org/sstim/implementation/ttm-music``, records what it is
+as an implementation: who maintains it, where its code is, and nothing
+about what its sounds do. Renato Fabbri maintains both projects, and
+reviewed the record himself, which SSTIM notes as a self review. As
+the directory says, "A listing records relevance to the field and
+nothing more."
 
 Writing a stimulus, and rendering it back
 -----------------------------------------

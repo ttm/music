@@ -25,6 +25,9 @@ Thirteen notes of the chromatic scale. Each note ends wherever its phase
 happens to be, so notes joined raw would click; the envelope takes each
 to silence at both ends first.
 
+Thirteen short notes climb in even steps, ending an octave above the
+first.
+
 .. sound:: chromatic-scale
 
    import music
@@ -40,6 +43,8 @@ A vibrato, and a glide under it
 The pitch moves at every sample, inside the wavetable lookup, rather than
 being bent afterwards: half a semitone each way, six times a second, on a
 held note and then on a glide up an octave.
+
+A pitch wavers in place, then keeps wavering as it slides upwards.
 
 .. sound:: vibrato
 
@@ -80,6 +85,9 @@ Brown, pink, white, blue and violet: each colour is a slope, in decibels
 per octave, from -6 for brown to +6 for violet. A ``seed`` draws the same
 noise again.
 
+The sound changes in five steps from a low rumble to a thin, high
+hiss.
+
 .. sound:: noise
 
    import music
@@ -97,6 +105,9 @@ White noise through a low pass whose cutoff doubles six times, from
 :func:`music.fraction_of` converts hertz to, so the same coefficients
 describe the same filter at any rate.
 
+The same muffled rush repeats, with a little more high hiss coming
+through each time.
+
 .. sound:: low-pass
 
    import music
@@ -113,6 +124,9 @@ A mode, and a cadence
 The theory is counted in semitones from a tonic of zero, so a scale or a
 chord becomes frequencies in one step. The dorian mode up from A, and
 then I, vi, IV and V7 in A major.
+
+Single notes climb a scale, then after a short pause four chords sound
+in succession.
 
 .. sound:: mode-and-cadence
 
@@ -138,6 +152,9 @@ A vibrato bound to the pitch
 note by note: here the vibrato quickens as the line rises, and its depth
 narrows.
 
+The tune climbs to a peak and retraces its steps, with the fastest,
+narrowest wobble at the top.
+
 .. sound:: bonds
 
    import music
@@ -153,6 +170,9 @@ Four bells, tuned to the first four notes of E major and rung from the
 highest, in every order once: the permutations act on the bells'
 frequencies, so the peal is the melody. It needs ``pip install
 'music[structures]'``.
+
+The first four notes descend in order, then neighbouring notes trade
+places from one group of four to the next.
 
 .. sound:: plain-changes
    :needs: structures
@@ -176,6 +196,9 @@ differences in temperature are equal intervals wherever they fall. Ten
 years pass in a second. ``python examples/sonification.py`` cites the
 record, and writes it twice more: on a scale, and as one line over a
 drone that marks the reference.
+
+The notes bob up and down in quick succession, climbing most sharply
+towards the end.
 
 .. sound:: sonification
 
@@ -212,6 +235,8 @@ A source passing by
 interaural time and intensity differences computed at every sample from
 where it is.
 
+A steady shushing sound sweeps across the space between the ears.
+
 .. sound:: passing
 
    import music
@@ -227,6 +252,8 @@ hears a beat; the 6 Hz one arises where their signals meet, in the
 listener. Each of the package's stimuli is named for the SSTIM technique
 it implements, and :doc:`sstim` writes them as descriptions.
 
+The two steady tones can seem to swell and fade six times a second.
+
 .. sound:: binaural-beat
 
    import music
@@ -241,6 +268,9 @@ Stimuli are delivered as a protocol, one phase after another. A
 :class:`music.StimulationSession` plays its phases in order, crossfaded
 rather than cut, and lasts exactly as long as the durations written down:
 isochronic tones, and then pink noise modulated at the same rate.
+
+A tone pulses four times a second and gives way to a soft rush of
+noise pulsing at the same speed.
 
 .. sound:: session
 

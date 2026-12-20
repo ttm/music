@@ -21,6 +21,11 @@
   refuses ends in one line on standard error, as argparse reports a bad
   option; the sonification recipe shows the command.
 
+- **The Listen page says in words what each sound is.** A sentence
+  before each player describes what is heard, so a reader who cannot
+  play the clips, or uses a screen reader, can follow the changes in
+  pitch, rhythm and tone.
+
 ## [2.3.2] - 2026-12-13
 
 ### Changed

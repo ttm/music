@@ -45,11 +45,12 @@ PLACES = {
                                        f"<{SITE}/work-with-us>`__"],
     "docs/recipes/test_signals.rst": [f"<{SITE}>`__",
                                       f"<{SITE}/work-with-us>`__"],
-    **{f"examples/recipes/{stem}.ipynb": [
+    # Every recipe's notebook, which tools/listen.py writes with the
+    # credit. Read from the recipes, not listed: a list kept by hand
+    # missed the three recipes that came after it.
+    **{f"examples/recipes/{page.stem}.ipynb": [
         f"[BioSynCare]({SITE}), which its author leads"]
-       for stem in ("binaural_beats", "change_ringing", "psychopy_bids",
-                    "singing", "sonification", "spatial_audio",
-                    "test_signals")},
+       for page in sorted((ROOT / "docs" / "recipes").glob("*.rst"))},
 }
 
 

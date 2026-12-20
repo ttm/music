@@ -2,8 +2,10 @@
 
 ### Added
 
-- The Listen page describes how each example sounds, so readers can
-  follow the changes in pitch, rhythm and tone without playing the clips.
+- **The Listen page says in words what each sound is.** A sentence
+  before each player describes what is heard, so a reader who cannot
+  play the clips, or uses a screen reader, can follow the changes in
+  pitch, rhythm and tone.
 
 ## [2.3.2] - 2026-12-13
 

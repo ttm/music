@@ -6,6 +6,7 @@ structure says what to install.
 """
 
 from .symmetry import (
+    bell_tuning,
     dist,
     GenericPeal,
     InterestingPermutations,
@@ -18,6 +19,7 @@ __all__ = [
     'dist',
     'InterestingPermutations',
     'transpose_permutation',
+    'bell_tuning',
     'GenericPeal',
     'Peals',
     'PlainChanges',

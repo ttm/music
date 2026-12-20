@@ -2,7 +2,36 @@
 
 ### Added
 
-- **Recipe: just intonation against equal temperament.** `docs/recipes/temperament.rst` plays a major third tuned justly (5:4) and in equal temperament, computes the beat rate between the tempered third and the fifth harmonic, and measures it.
+- **A ring of bells can be tuned the way Tintinnalogia tunes it.**
+  `music.bell_tuning(n, tenor=220)` returns the frequencies of `n`
+  bells from the treble to the tenor: a major scale counted up from
+  the tenor, continued past one octave when the ring is big enough,
+  in equal temperament. The tests read the semitone gaps back off
+  the frequencies and check them against every worked example the
+  book gives, on 4, 5, 6, 8, 10 and 12 bells, and check the six-bell
+  ratios against the ones issue 1 states. The change ringing recipe
+  tunes its bells with it instead of by hand.
+
+- **A command line turns a CSV column into a melody.** `music-sonify
+  data.csv --column temperature --out data.wav` reads one column of a
+  spreadsheet with the standard library's csv, sonifies each value with
+  `music.mcp.Tools.sonify`, writes the result to the given WAV file, and
+  prints the mapping it used so the sound can be read back as data. A
+  missing column, a cell that is not a number or a mapping the tool
+  refuses ends in one line on standard error, as argparse reports a bad
+  option; the sonification recipe shows the command.
+
+- **The Listen page says in words what each sound is.** A sentence
+  before each player describes what is heard, so a reader who cannot
+  play the clips, or uses a screen reader, can follow the changes in
+  pitch, rhythm and tone.
+
+- **A recipe plays Shepard tones.** `docs/recipes/shepard_tones.rst`
+  renders the endless Shepard scale and Risset's continuous glide, with
+  a notebook, and checks by measurement that the spectrum after twelve
+  steps is the one before them.
+
+## [2.3.2] - 2026-12-13
 
 ### Changed
 

@@ -26,6 +26,11 @@
   play the clips, or uses a screen reader, can follow the changes in
   pitch, rhythm and tone.
 
+- **A recipe plays Shepard tones.** `docs/recipes/shepard_tones.rst`
+  renders the endless Shepard scale and Risset's continuous glide, with
+  a notebook, and checks by measurement that the spectrum after twelve
+  steps is the one before them.
+
 ## [2.3.2] - 2026-12-13
 
 ### Changed

@@ -1,10 +1,134 @@
 # Repository findings and roadmap
 
-Reviewed 2026-09-15 against `7a8f07e` and the published `music` 1.8.0.
-This records the review baseline; implementation and validation progress
-for the correctness patch is recorded below.
+What is open comes first, in order of priority, as of 2026-12-22. The
+rest is the record, in the order it happened, of what each review and
+release since 1.8.1 found and did. A section of the record says what was
+so when it was written, and only the list below says what is still open.
 
-## State at review
+## Open tasks
+
+### First
+
+1. **Release what `master` has.** The site describes `master`, and its
+   sidebar says 2.3.2, which has neither `bell_tuning` nor `music-sonify`,
+   nor the bands of the MCP server's `render_noise`. The next release is a
+   minor one, since these are new.
+2. **Measure the tests of the code added since 2.3.2.** `music/sonify.py`
+   and `music/structures/tuning.py` are in no mutation area, nor is
+   `music/__main__.py`, and `music/mcp.py` took its bands of noise after
+   its run. Done when `tools/mutation_audit.py` has them in an area, the
+   survivors have been read, and `MUTATION_AUDIT.md` has the runs.
+3. **Test on Python 3.15, and decide about 3.10.** 3.15 came out on
+   2026-10-09. CI and the classifiers stop at 3.14, and the package has
+   not been tried on it; NumPy and SciPy have wheels for it. 3.10 had its
+   last release on 2026-10-01, and the newest NumPy, SciPy and MCP SDK
+   need a later Python, so there CI tests older ones. Nothing says how
+   long the package supports a Python: whatever is decided is worth
+   writing in the README, beside the version it requires.
+4. **Check the rate of a measured response.** The KEMAR responses are at
+   44.1 kHz, and at another rate they place the source somewhere else.
+   `hrir` and `localize_hrtf` say so in their docstrings, and nothing
+   checks. `hrir` could resample them to the rate in use, or warn when it
+   is not theirs. CI could fetch them, too: the tests that read the real
+   measurements skip without them, so there they never run.
+5. **Render a long session in parts.** A session is one array. Measured on
+   ten minutes, rendering it takes five times its size in memory, and
+   rendering and writing it eight, so an hour of stereo at 44.1 kHz takes
+   13 and 21 GB. SSTIM's plans run to two hours. The documentation's
+   [Common problems](docs/troubleshooting.rst) writes a steady beat a
+   second at a time, which works only where each part holds whole cycles;
+   `StimulationSession.write` could do it for any session, keeping each
+   stimulus's phase from one part to the next, as the band-limited
+   oscillators keep theirs between calls.
+
+### For the ear
+
+6. **Run the listening tests**
+   ([#125](https://github.com/ttm/music/issues/125)). The tools prepare
+   blinded pairs and a blank form. No claim about what a listener hears
+   rests on them yet, and no default changes until one does. Nobody has
+   listened, either, to how `sing` holds a syllable over several notes,
+   which was chosen from measurements on 2026-11-27.
+
+### Features, by the next real use
+
+7. **Waveform tables from recordings,** from WAV before any SoundFont
+   parsing ([#3](https://github.com/ttm/music/issues/3)).
+8. **A tuning sounded as an ambience**
+   ([#1](https://github.com/ttm/music/issues/1)), now that `bell_tuning`
+   gives the tuning.
+9. **Singing that asks espeak-ng only for the phonemes**
+   ([#5](https://github.com/ttm/music/issues/5)): vowels from their
+   spectra, beside the speech engine rather than instead of it, since
+   consonants are where it would be weak. Smaller, on the way: a
+   pitch-synchronous overlap-add in NumPy, which would remove
+   praat-parselmouth, a compiled dependency. Worth it only if it sounds
+   as good.
+10. **Counterpoint, harmonic expansion and modulation,** which the
+    companion paper describes and `music.theory` does not have. No issue
+    asks for them yet.
+11. **A head-related transfer function the package computes,** for the
+    directions nobody measured.
+
+### Waiting on others
+
+- **What SSTIM has no terms for**
+  ([#117](https://github.com/ttm/music/issues/117)): a modulation's depth,
+  a deviation, a ramp, a seed, a geometry, how a session's segments join.
+  They are proposed in
+  [w3c-cg/sstim#7](https://github.com/w3c-cg/sstim/issues/7), and until
+  then a description from elsewhere has to be given them. Also in #117: a
+  reference shared between engines for phase, amplitude, random streams
+  and localization; records of what was delivered, which only a real
+  session can give; and isolation for reading untrusted Turtle.
+- **eCantorix's fixes upstream,** in
+  [divVerent/ecantorix#11](https://github.com/divVerent/ecantorix/pull/11)
+  since 2026-09-30.
+- **conda-forge,** in
+  [staged-recipes#36109](https://github.com/conda-forge/staged-recipes/pull/36109).
+- **The open calls** ([#135](https://github.com/ttm/music/issues/135)): a
+  published stimulus reproduced, a pitch tracker tested, a piece made.
+
+### Smaller
+
+- **Two defects in the fork of eCantorix:** the notes a syllable is held
+  over, and flite's rms voice. Each is described
+  [below](#open-after-the-september-2026-audits), and needs a new pin.
+- **Two voices to try:** eCantorix's `melt` with espeak-ng, and German
+  "Ent", which the psola backend sings with its period doubled when
+  espeak 1.48 says it, as `ASSESSMENT.md` describes.
+- **Annotations.** `ASSESSMENT.md`'s table has the share of functions
+  without one.
+- **Docstrings that tell what a routine used to do wrong.** About twenty
+  do. The changelog has it, and a reader of the reference looks for what
+  the routine does now; whether to move it is a decision about style, to
+  be made before the edit.
+- **`print_peal` runs two-digit bells together,** from ten bells on, and
+  **`convert_to_stereo` and `stretches` name their sound** `sound_vector`
+  and `x` where every other routine says `sonic_vector`.
+- **A scheduled check of the documentation's links.** No job checks them.
+  `sphinx-build -b linkcheck docs <folder>` did on 2026-12-22, and all
+  answered but one: the page of the Audio Engineering Society that
+  `recipes/sweeps.rst` cites refuses programs, so a job would have to
+  leave it out.
+- **A shorter install line for contributors.** `.[dev,docs]` would be
+  enough again if `dev` brought every extra its checks need, as it brings
+  `structures`. The cost is on an Intel Mac, where `mcp` needs a step
+  more.
+- **An article describing the package,** as a companion to the MASS one.
+
+### Left as they are, with reasons
+
+What the audits found and did not change is
+[below](#open-after-the-september-2026-audits): among it the edge of the
+grid `Being` walks, `interval("dim1")`, and the `hunts` that
+`PlainChanges` does not read.
+
+## State at review, 2026-09-15
+
+Reviewed against `7a8f07e` and the published `music` 1.8.0. This records
+the review baseline; implementation and validation progress for the
+correctness patch is recorded below.
 
 The working tree was clean and matched GitHub's `master`. The 1.8.0 wheel
 and source distribution matched PyPI's hashes. Latest CI and docs builds
@@ -609,7 +733,7 @@ The eighteen areas have taught, worth carrying into a later audit:
   forks. Record what is used, and build afresh in the test.
 
 Add each area to `AREAS` rather than widening an existing one, and select
-its tests with per-test coverage contexts. Every module is now in an
+its tests with per-test coverage contexts. Every module was then in an
 area, but the eighteen bounded audits are still not a whole-package
 mutation score: each measures its own sources against its own selection.
 A change to a module is the time to re-run its area.
@@ -685,14 +809,14 @@ order:
    follows to a twentieth of a decibel, so the psola backend sings each
    note at 165, 150 or 126 parts of 165, up to 2.34 dB apart. A test reads
    abc2midi's own MIDI in sixteen meters and finds the same accents.
-5. **Own the PSOLA.** praat-parselmouth is a compiled dependency; a
+5. **Own the PSOLA, open.** praat-parselmouth is a compiled dependency; a
    pitch-synchronous overlap-add in numpy would remove it, and belongs in
    a package about discrete-time synthesis. Worth it only if it sounds as
    good.
-6. **Sing vowels from their spectra**, as issue #5 proposes: a glottal
-   source through formant filters, with exact pitch and no speech engine,
-   weak on consonants, so beside a speech engine rather than instead of
-   it.
+6. **Sing vowels from their spectra, open**, as issue #5 proposes: a
+   glottal source through formant filters, with exact pitch and no speech
+   engine, weak on consonants, so beside a speech engine rather than
+   instead of it.
 
 ## Released: 1.10.0, 2026-10-06
 
@@ -829,8 +953,8 @@ measured on 2026-10-15: nothing had pinned the form a description is
 written in or the plan's digest, and 394 of 3,020 mutants survived. The
 band-limited oscillators were measured on 2026-10-16, and 159 of 619
 survived, the most of any area: their tests measured spectra, and a
-spectrum is not a sample. Tests were added for each, and every module is
-now in an area; `noises`, `stimuli` and `singing` had been measured
+spectrum is not a sample. Tests were added for each, and every module was
+then in an area; `noises`, `stimuli` and `singing` had been measured
 again on 2026-10-14, for the `seed` and for the singing work that went
 into 1.10.0 after its area was first measured.
 
@@ -866,21 +990,8 @@ What none of this establishes -- how anything sounds, or that another
 engine renders the same samples from an SSTIM description -- is in
 `ASSESSMENT.md`'s known limitations.
 
-### Still open
-
-- **SSTIM beyond the package's own terms**
-  ([#117](https://github.com/ttm/music/issues/117)): terms SSTIM lacks
-  for what the stimuli need -- a modulation's depth, a deviation, a ramp,
-  a seed, a geometry, how a session's segments join -- which a
-  description from elsewhere must still be given, and which are proposed
-  to SSTIM in [w3c-cg/sstim#7](https://github.com/w3c-cg/sstim/issues/7);
-  a reference shared between engines for phase, amplitude, random streams
-  and localization; records of what was delivered, which only a real
-  session can give; and isolation for reading untrusted Turtle.
-- **The listening tests have not been run**
-  ([#125](https://github.com/ttm/music/issues/125)). The tools prepare
-  blinded pairs and a blank form; no claim about what a listener hears
-  rests on them yet, and no default changes until one does.
+What SSTIM has no terms for and the listening tests were left open, and
+are in [Open tasks](#open-tasks).
 
 ## Released: 1.11.0, 2026-10-19
 
@@ -1289,10 +1400,67 @@ gives, already in the BioSynCare community, and the sync gave the record
 its nineteen controlled subjects, the author's affiliations and the
 release notes, verified through the record.
 
+## Completed: eight contributions, 2026-12-20
+
+Eight pull requests, answering eight issues that asked for them, were
+merged on one day, the last four after changes made on their branches.
+Each is in CHANGELOG.md, under Unreleased:
+
+- `bell_tuning`, the tuning *Tintinnalogia* gives
+  ([#139](https://github.com/ttm/music/pull/139)), and an example that
+  rings it on bells of five decaying partials
+  ([#143](https://github.com/ttm/music/pull/143)).
+- `music-sonify`, a CSV column as a melody
+  ([#140](https://github.com/ttm/music/pull/140)).
+- Noise in a band, from the MCP server
+  ([#137](https://github.com/ttm/music/pull/137)).
+- Recipes for Shepard tones
+  ([#141](https://github.com/ttm/music/pull/141)), for echoes measured
+  with a sweep ([#142](https://github.com/ttm/music/pull/142)) and for a
+  just third against a tempered one
+  ([#138](https://github.com/ttm/music/pull/138)).
+- A sentence on each sound of the Listen page, for a reader who cannot
+  play it ([#136](https://github.com/ttm/music/pull/136)).
+
+SSTIM had published a record of the package the day before, of its
+identity only and reviewed by its own author, which closed
+[#73](https://github.com/ttm/music/issues/73).
+
+## Completed: a review of the documentation, 2026-12-22
+
+Every document, docstring and page was read against the code, and what it
+told a reader to do was done, in a fresh clone.
+
+- **The instructions for contributors did not work.** `.[dev,docs]` alone
+  leaves the suite stopping while it collects, mypy with errors and the
+  documentation unbuilt: CI had been installing four extras more. A bare
+  `pytest` passes at any coverage, where CONTRIBUTING said it fails below
+  100 %. A test now holds the documented line to what CI installs.
+- **A notebook failed in Colab.** Colab opens the notebooks from `master`,
+  and they installed the last release, which has no `bell_tuning`. They
+  install the package from the repository now.
+- **Documents had outlived what they described.** `RECONCILIATION.md`
+  counted 12 equations checked where there are 46, `DISCREPANCIES.md`
+  offered as a patch the errata the article has since published, and
+  `ASSESSMENT.md` gave closed issues as open and an import time that no
+  longer depended on matplotlib.
+- **A third departure in `eq:reconsCompleta`.** The errata list where its
+  sum stops; `DISCREPANCIES.md` and the test of that equation did not, and
+  do now.
+- **Claims about listeners.** The stimuli's docstrings said in places what
+  a sound does to whoever hears it. They say what is in the signal, or
+  what SSTIM says.
+- **What was missing.** Pages on how the fidelity is checked and on common
+  problems; the reference of the MCP server's tools as Python; how to add
+  a recipe; a See Also in 44 docstrings; and signatures that name a
+  default table rather than print it.
+
+What it found and did not do is in [Open tasks](#open-tasks).
+
 ## Open after the September 2026 audits
 
 What the audits found and did not fix, and why. Each is recorded where
-the behaviour is, too; this is the list in one place.
+the behaviour is, too.
 
 - **eCantorix's defects are fixed in the fork, and offered upstream.**
   `ttm/ecantorix` at `music-2` reads its control files on Perl 5.26 and
@@ -1377,24 +1545,10 @@ the behaviour is, too; this is the list in one place.
 
 ## Feature choices after correctness work
 
-Choose according to the next real use case:
-
-1. **Stimulation interoperability: done, 2026-10-10 to 2026-10-15,**
-   with RDF tooling in an optional extra
-   ([#75](https://github.com/ttm/music/issues/75)); see above. What SSTIM
-   has no terms for remains, in
-   [#117](https://github.com/ttm/music/issues/117). Registering the tool
-   in SSTIM itself is separate work in that repository
-   ([#73](https://github.com/ttm/music/issues/73)).
-2. **Musical timbres:** extract waveform tables from WAV recordings before
-   adding SoundFont parsing ([#3](https://github.com/ttm/music/issues/3)).
-3. **Other bounded musical work:** a tuning sounded as an ambience
-   ([#1](https://github.com/ttm/music/issues/1)), now that `bell_tuning`
-   gives the tuning (2026-12-20,
-   [#139](https://github.com/ttm/music/pull/139)), or singing rendered by
-   the package itself, espeak-ng giving only the phonemes
-   ([#5](https://github.com/ttm/music/issues/5)); the PSOLA backend
-   already took Perl, Make and the runtime clone out of the default.
+Stimulation interoperability was done from 2026-10-10 to 2026-10-15, with
+RDF tooling in an optional extra
+([#75](https://github.com/ttm/music/issues/75)). The other choices listed
+here are in [Open tasks](#open-tasks), under the next real use.
 
 Partial typing, legacy classes, the aliasing `note` keeps from MASS where
 the band-limited routines are not asked for, and externally fetched

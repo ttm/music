@@ -514,7 +514,7 @@ def test_a_real_signal_is_the_cosine_sum_equation_reconscompleta_writes():
     real dtype, silently discarding the imaginary part of every coefficient
     it set.
 
-    Two departures from the equation as it is typeset, both established
+    Three departures from the equation as it is typeset, each established
     below by reconstructing a known spectrum:
 
     * The phase is ``+arctan(b_k, a_k)``, not ``-``. The line above it in
@@ -524,9 +524,13 @@ def test_a_real_signal_is_the_cosine_sum_equation_reconscompleta_writes():
     * The Nyquist term is ``a_(L/2) cos(pi i) / L``, not the constant
       ``a_(L/2) / L``. That coefficient stands for the alternating sequence
       at half the sample rate, so it changes sign every sample.
+    * The sum runs to ``ceil(L/2) - 1``, not to the ``ceil(L/2) - 2`` that
+      ``coefsPareados`` counts: every coefficient between a_0 and the
+      Nyquist one has a conjugate, and the last of them is one more.
 
-    With both, the reconstruction is exact to 6e-15; with the equation as
-    typeset it is out by 4e-3 on the spectrum used here.
+    With the three, the reconstruction is exact to 6e-15; with the Nyquist
+    term as typeset it is out by 4e-3 on the spectrum used here, and with
+    the sum as typeset by 2e-3.
     """
     length = 512
     rng = np.random.default_rng(0)
@@ -546,19 +550,26 @@ def test_a_real_signal_is_the_cosine_sum_equation_reconscompleta_writes():
     a, b = coefficients.real, coefficients.imag
     index = np.arange(length)
     omega = 2 * np.pi * np.arange(length) / length
-    partials = (2 / length) * sum(
-        np.sqrt(a[k] ** 2 + b[k] ** 2)
-        * np.cos(omega[k] * index + np.arctan2(b[k], a[k]))
-        for k in range(1, length // 2))
 
-    corrected = (a[0] / length
-                 + a[length // 2] * np.cos(np.pi * index) / length
-                 + partials)
-    assert np.allclose(inverted.real, corrected, atol=1e-12)
+    def partials(top):
+        return (2 / length) * sum(
+            np.sqrt(a[k] ** 2 + b[k] ** 2)
+            * np.cos(omega[k] * index + np.arctan2(b[k], a[k]))
+            for k in range(1, top + 1))
+
+    paired = int(np.ceil(length / 2)) - 1
+    ends = a[0] / length + a[length // 2] * np.cos(np.pi * index) / length
+    assert np.allclose(inverted.real, ends + partials(paired), atol=1e-12)
+
+    printed_top = int(np.ceil(length / 2)) - 2
+    assert not np.allclose(inverted.real, ends + partials(printed_top),
+                           atol=1e-6), (
+        "the sum as typeset now reconstructs the signal, so this test's "
+        "note about where it stops is out of date")
 
     as_typeset = (a[0] / length
                   + a[length // 2] / length * (1 - length % 2)
-                  + partials)
+                  + partials(paired))
     assert not np.allclose(inverted.real, as_typeset, atol=1e-6), (
         "the equation as typeset now reconstructs the signal, so this "
         "test's note about the Nyquist term is out of date")

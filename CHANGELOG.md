@@ -80,9 +80,21 @@
   amplitudes of its carrier and sidebands, and `spatial_motion` says it
   sweeps between two directions, where it said it orbits.
 
+- **A third error in the article's cosine sum is recorded.**
+  `eq:reconsCompleta` stops one pair of coefficients short, as the
+  article's errata say; `DISCREPANCIES.md` has it beside the other two,
+  and the test of that equation shows what is lost.
+
 - **Signatures name their default tables.** The reference printed the ends
   of an array of 16,384 numbers where it now says `WAVEFORM_TRIANGULAR`.
   And 44 docstrings gained a See Also.
+
+- **The documents about the package say what is so now.**
+  `RECONCILIATION.md` no longer counts 12 equations checked,
+  `DISCREPANCIES.md` points to the article's published errata rather than
+  to a patch, `ASSESSMENT.md` no longer gives closed issues as open or
+  every module as audited, and `ROADMAP.md` opens with the tasks that are
+  open, in order of priority.
 
 ## [2.3.2] - 2026-12-13
 

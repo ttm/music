@@ -25,11 +25,12 @@ true.
 
 ## The article and the code disagree
 
-> **A patch for the three typographic ones** is in `errata-proposal/` in
-> the `ttm/mass` checkout: `mass-errata.patch`, against `e516b08`, with a
-> note explaining each. Nothing is applied — whether the paper wants an
-> erratum, a quiet fix to the LaTeX, or neither is a judgment about the
-> paper rather than about this package.
+> **The errors of typesetting are in the article's published errata:**
+> [`doc/errata.md`](https://github.com/ttm/mass/blob/master/doc/errata.md)
+> in `ttm/mass`, since 2026-12-09, lists the three in
+> `eq:reconsCompleta` and the one in `eq:serieHarmonica`. The LaTeX and
+> the PDF are as they were, so the entries below still describe what a
+> reader of the article meets.
 
 ### `eq:reconsCompleta` — the phase sign
 
@@ -72,8 +73,17 @@ at half the sample rate, so its contribution is
 `(1 − Λ%2)` factor is right and does its job: for odd Λ there is no Nyquist
 bin and the term vanishes.
 
-With both corrections the reconstruction is exact to 6e-15. With the
-equation as typeset it is out by 4e-3 on the spectrum the test uses.
+### `eq:reconsCompleta` — where the sum stops
+
+The sum runs to `τ_Λ`, the number of paired coefficients, which
+`coefsPareados` gives as `⌈Λ/2⌉ − 2`. There is one pair more: the
+coefficients from 1 to `⌈Λ/2⌉ − 1` each have a conjugate, so for Λ = 8
+the sum needs three terms and is given two. The highest component below
+the Nyquist frequency is lost, for even Λ and odd alike.
+
+With the three corrections the reconstruction is exact to 6e-15. With the
+Nyquist term as typeset it is out by 4e-3 on the spectrum the test uses,
+and with the sum stopping where the article stops it, by 2e-3.
 
 ### `eq:passa-banda` and `eq:rejeita-banda` — what `bw` measures
 
@@ -136,10 +146,11 @@ comes out, so this entry cannot go stale in either direction.
 
 Separately, `eq:adsr` has no linear approach to zero: it begins at `ξ` and
 ends at `ξ`, and the straight millisecond the package puts at each end to
-reach silence — its `to_zero` — is the package's own. That test therefore
-passes `to_zero=0`, which is the article's envelope exactly. The reference
-has the parameter too but passes it on a hundred times too small, so it
-never took effect; `RECONCILIATION.md` records that under `AD` and `ADS`.
+reach silence — its `to_zero_ms` — is the package's own. That test
+therefore passes `to_zero_ms=0`, which is the article's envelope exactly.
+The reference has the parameter too, as `to_zero`, but passes it on a
+hundred times too small, so it never took effect; `RECONCILIATION.md`
+records that under `AD` and `ADS`.
 
 ### `alpha` distorts patterns the article never gives one for
 
@@ -318,8 +329,9 @@ diffract and reach the far ear later.
 
 The routine's docstring used to say its calculations were "as described in
 [1]". It now says what the article does and does not support. Treat the
-refinement as a rule of thumb; a full treatment needs an HRTF, which
-nothing here has.
+refinement as a rule of thumb; a full treatment needs a measured HRTF,
+which `music.localize_hrtf` applies and `music.hrir` reads from the KEMAR
+set.
 
 Its `brute` method departs from the reference in two places the reference
 never reached, since its `brute` branch raises `TypeError` before it
@@ -343,8 +355,7 @@ partial, an octave below it. A typo rather than a different claim.
 `music.theory.scales.HARMONIC_SERIES_AS_PRINTED` keeps the table as the
 paper prints it so the two can be compared, and
 `tests/test_theory.py::test_the_printed_table_is_the_computed_series_but_for_one_digit`
-asserts that the sixth is the only one that differs — so if this is ever
-corrected upstream, the test says so.
+asserts that the sixth is the only one that differs.
 
 ## The reference implementation and the article disagree
 

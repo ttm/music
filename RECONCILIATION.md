@@ -150,23 +150,30 @@ does, and the test asserts it.
 ## What this does not establish
 
 That the package agrees with the reference implementation, not that either
-agrees with the article. `tests/test_article.py` is the other leg: it
-checks routines against the article's numbered equations, citing each by
-the label its LaTeX source gives it, and `tools/article_coverage.py`
-measures how far that has got — **12 of the article's 47 labelled
-equations** across `body.tex`, `spectra.tex` and `notesInMusic.tex`.
+agrees with the article. That is the other leg, and
+`tests/test_article.py` leads it: tests check routines against the
+article's numbered equations, citing each by the label its LaTeX source
+gives it. `tools/article_coverage.py` lists which are cited, across
+`body.tex`, `spectra.tex` and `notesInMusic.tex`, and the release gate
+fails while one that a test could settle is not. There were 12 when this
+file was first written; `ASSESSMENT.md` says how many there are now, and
+names the one no test could settle.
 
-One row of the register above is settled by it. `loc_`/`localize2` diverges
-for four corrections that were argued in comments; the first of them is now
-proved. The article fixes the frequency a DFT coefficient stands for,
-`f_i = i * f_s / Lambda` in `eq:branco`, and the routine had read it as
-twice that. The other three remain arguments, and the frequency-dependent
-ITD/IID model the routine implements is in none of the article's sources —
-its docstring used to say the calculations were "as described in [1]",
-which they are not, and now says what the article does and does not
-support.
+One row of the register above is settled that way. `loc_`/`localize2`
+diverges for four corrections that were first argued in comments. The
+article proves the first: it fixes the frequency a DFT coefficient stands
+for, `f_i = i * f_s / Lambda` in `eq:branco`, and the routine had read it
+as twice that. The second is measured, in `tests/test_fidelity.py`: the far
+ear is the one delayed, and by the delay the routine computes. The other
+two need no proof, a delay wrapped into one period being the same phase
+and an unknown method being refused. The frequency-dependent ITD/IID model
+the routine implements is in none of the article's sources — its docstring
+used to say the calculations were "as described in [1]", which they are
+not, and now says what the article does and does not support.
 
-Nothing here touches the parts of the package that MASS has no counterpart
-for: `music.stimulation`, `music.singing`, `music.structures`, the
-sequencer, or the twenty-odd exported routines with no reference to
-reconcile against. See `ASSESSMENT.md` for what those do and do not claim.
+Nothing here touches what MASS has no counterpart for, which is most of
+the package: `music.stimulation`, `music.singing`, `music.structures`,
+`music.theory`, `music.hrtf`, the sequencer, the band-limited routines and
+many smaller ones. The documentation's
+[page on fidelity](https://ttm.github.io/music/fidelity.html) says how
+those are checked, and `ASSESSMENT.md` what they do and do not claim.

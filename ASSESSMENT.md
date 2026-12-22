@@ -150,8 +150,10 @@ either documented in the code or tracked in the issue list.
   its own, so a direction MIT did not measure is answered with the nearest
   one they did -- ten degrees of elevation, and five of azimuth at best.
   The measurements are of a mannequin, an approximation for any listener
-  whose own ears differ. And the geometric routines are untouched, so
-  anything that used them before is unchanged.
+  whose own ears differ. They are at 44.1 kHz, and at another rate they
+  place the source somewhere else, which the docstrings say and nothing
+  checks. And the geometric routines are untouched, so anything that used
+  them before is unchanged.
 
 - **One of the article's equations is not checked, and could not be.**
   `tests/test_article.py`, `tests/test_theory.py`, `tests/test_bonds.py` and
@@ -168,8 +170,9 @@ either documented in the code or tracked in the issue list.
   package computes what the paper writes. Where the paper and the reference
   implementation disagree with each other, or where the paper disagrees
   with itself, `DISCREPANCIES.md` records which one the package follows and
-  why. Six such disagreements are on that list, two of them typographic
-  errors in the paper found by reconstructing what it specifies.
+  why. The errors of typesetting among them, found by reconstructing what
+  the paper specifies, are in its
+  [published errata](https://github.com/ttm/mass/blob/master/doc/errata.md).
 - **The stimulation toolkit renders stimuli; it does not demonstrate that
   they do anything.** Every routine in `music.stimulation` is tested against
   the property that defines it — a binaural beat has no beat in either
@@ -241,7 +244,7 @@ either documented in the code or tracked in the issue list.
   so neither can change without someone deciding to change it. What the
   package does not have is a routine that joins notes *without* an
   envelope -- no zero-crossing alignment, no automatic micro-fade at a
-  seam. Issue #76.
+  seam. Found by the work of issue #76, since closed.
 
 - **An oscillator asked for no frequency renders full-scale DC.** It
   never advances through its table, so it holds the value the table
@@ -257,14 +260,18 @@ either documented in the code or tracked in the issue list.
   degenerate parameters now checks the mean as well, with these seven
   registered, so the class has somewhere to be recorded.
 
-- **Mutation testing covers every module, in twenty areas.** The
-  audits change each module with code to mutate, one operation at a
+- **Mutation testing covers every module that synthesizes, in twenty
+  areas, as of 2.3.2.** The audits change each module, one operation at a
   time: the 36 that 1.10.0 had, in sixteen areas, the SSTIM package and
   the band-limited oscillators added since, in two more, the four
   modules 2.0.0 added, in a nineteenth, and the MCP server, in a
-  twentieth; everything but `structures/symmetry.py`, which only
-  re-exports. All twenty areas are complete, with their surviving
-  mutants individually reviewed.
+  twentieth. All twenty areas are complete, with their surviving
+  mutants individually reviewed. Besides `structures/symmetry.py`, which
+  only re-exports, three modules are in none:
+  `music/__main__.py`, which prints what is installed, and
+  `music/structures/tuning.py` and `music/sonify.py`, added since 2.3.2,
+  as the MCP server's bands of noise were. [ROADMAP.md](ROADMAP.md) has
+  measuring them among its open tasks.
   These tests exposed timing, gain, modulation, envelope-rate, phase,
   padding, naming, permutation and refusal defects that line and branch
   coverage had not revealed. `noises`, `stimuli` and `singing` were
@@ -294,8 +301,7 @@ either documented in the code or tracked in the issue list.
   and functions, so isolated adapters were needed to reach session
   methods and the one cached function; properties remain outside
   mutation scope. The measured results apply to those
-  files and their selected tests. Expanding the audit remains
-  issue #113.
+  files and their selected tests.
 
   **Every area was measured again for 2.0.0,** on 2026-10-29, over the
   code it ships. The runs found one defect, in the resampler this
@@ -471,6 +477,11 @@ either documented in the code or tracked in the issue list.
 
 ### Scope and dependencies
 
+- **A sound is held whole in memory.** Only the band-limited oscillators
+  keep their phase from one call to the next, so only they render in
+  parts. Measured on ten minutes of stereo at 44.1 kHz, on 2026-12-22, a
+  session takes five times its own size to render, and eight to render
+  and write: 13 and 21 GB for an hour, where SSTIM's plans run to two.
 - **Singing needs external programs.** `music.sing` has two backends.
   The default, `psola`, needs espeak-ng and praat-parselmouth; without
   them `singing_demo.py` cannot run, so the CI job that runs the examples
@@ -482,7 +493,7 @@ either documented in the code or tracked in the issue list.
   `test_singing_engine.py` skips each backend that is not set up. Both
   were run and measured on macOS, and a CI job sings with both on
   Ubuntu. Issue #5 tracks synthesis from per-phoneme spectra, which would
-  need neither.
+  still ask espeak-ng for the phonemes, and need nothing else.
 - **PSOLA's syllable timing was chosen by a recognizer and one listener.**
   Since 2026-10-06 the psola backend says a syllable slower when its note
   is longer, holds the strong middle of its vowel for the rest, and sings
@@ -522,8 +533,8 @@ either documented in the code or tracked in the issue list.
   yet explained.
 - **Waveform tables are synthetic only.** No SoundFont or WAV-derived
   tables; issue #3.
-- **matplotlib is an extra**, needed only by `PrimaryTables.draw_tables()`.
-  Installing without it makes `import music` about 40 % faster.
+- **matplotlib is an extra**, needed only by `PrimaryTables.draw_tables()`,
+  which imports it when it runs.
 - **The structures need sympy, which is an extra.** The permutation and
   change-ringing structures cannot be written without reimplementing a
   permutation group, and two exported signatures take and return sympy
@@ -692,5 +703,5 @@ documented, and clean under both the default lint set and the type
 checker. Until the review after 1.8.3 it also built its noise tail at
 44.1 kHz whatever rate it was given, and nothing measured that. Coverage
 says a line ran; it cannot say the line was right. The mutation audits
-come closest to asking, and they cover every module, in twenty areas,
+come closest to asking, and they cover the synthesis in twenty areas,
 each against its own tests: not a whole-package score.

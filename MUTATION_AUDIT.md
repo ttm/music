@@ -8,8 +8,10 @@ depending on, and neither coverage measure can see one.
 These are **bounded audits**, one area at a time, not a whole-package score.
 The cost of a run is the test selection multiplied by the mutants, and the
 output worth reading is the list of survivors rather than the percentage.
-[Issue #113](https://github.com/ttm/music/issues/113) tracks the broader
-work; `tools/mutation_audit.py --list-areas` lists what has been done.
+`tools/mutation_audit.py --list-areas` lists the areas, and
+[ROADMAP.md](ROADMAP.md) what is still to be measured: `sonify.py` and
+`structures/tuning.py`, which are in no area, and the bands
+`mcp.py`'s `render_noise` took, all since the runs below.
 
 **Every area was measured again for 2.0.0, on 2026-10-29,** over the
 code that release ships; the ten whose code a second review changed

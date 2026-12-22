@@ -86,6 +86,10 @@ class StimulusPhase:
         Python's words, "cannot convert float NaN to integer", or, for a
         gain, rendered a sound of NaN.
 
+    See Also
+    --------
+    StimulationSession : holds the phases and renders them.
+
     Examples
     --------
     >>> phase = StimulusPhase(stimulus=binaural_beats, duration=0.2,

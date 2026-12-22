@@ -74,6 +74,12 @@
   `master`, and they installed the last release, so the change ringing one
   failed on `bell_tuning`. They install the package from the repository.
 
+- **The stimuli's docstrings keep to what is in the signal.** Where they
+  said what a sound does to a listener they say what the samples hold, or
+  give SSTIM's definition as SSTIM's. `amplitude_modulation` gives the
+  amplitudes of its carrier and sidebands, and `spatial_motion` says it
+  sweeps between two directions, where it said it orbits.
+
 ## [2.3.2] - 2026-12-13
 
 ### Changed

@@ -558,7 +558,7 @@ class Tools:
         - ``spatial_motion``, stereo: ``carrier_freq``, ``motion_rate``
           (round trips a second), ``theta1`` and ``theta2`` (the
           azimuths it moves between, in degrees: 0 the right ear's side,
-          180 the left), ``dist`` (the orbit's radius), ``zeta`` (the
+          180 the left), ``dist`` (the arc's radius), ``zeta`` (the
           distance between the ears) and ``air_temp`` (in Celsius); the
           lengths are in metres.
 

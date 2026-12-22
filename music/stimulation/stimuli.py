@@ -256,9 +256,11 @@ def monaural_beats(carrier_freq: float = 200.0, beat_freq: float = 10.0,
     -----
     **The beat is in the signal.** Unlike :func:`binaural_beats`, the
     modulation is physically present: the sum of two tones a few Hertz
-    apart has an envelope at their difference frequency, which a
-    spectrum of the rendered audio shows and which survives being played
-    through one loudspeaker.
+    apart rises and falls at their difference frequency, which a
+    recording of the output carries and which survives being played
+    through one loudspeaker. The spectrum of the sound itself shows the
+    two tones and nothing at that frequency; the spectrum of its
+    loudness shows the beat.
 
     References
     ----------
@@ -296,8 +298,7 @@ def isochronic_tones(carrier_freq: float = 200.0, pulse_rate: float = 10.0,
     """Synthesize an isochronic tone train: ``sstim-v:techIsochronicTones``.
 
     A single tone switched on and off at evenly spaced intervals -- a
-    gated pulse train -- at a target rate; a monaural, single-channel
-    entrainment stimulus [2]_.
+    gated pulse train -- at a target rate, in one channel [2]_.
 
     Parameters
     ----------
@@ -349,6 +350,13 @@ def isochronic_tones(carrier_freq: float = 200.0, pulse_rate: float = 10.0,
         If ``carrier_freq`` is at or above the Nyquist frequency, where
         it would fold back and sound at another frequency; SSTIM's
         descriptions were held to this, the routine not.
+
+    See Also
+    --------
+    amplitude_modulation : a smooth envelope at a rate, rather than a gate.
+    monaural_beats : a beat made by two tones.
+    music.render_oversampled : takes away most of what the gate's edges fold
+                            back.
 
     Notes
     -----
@@ -422,8 +430,8 @@ def amplitude_modulation(
     """Sinusoidally modulate a carrier: ``sstim-v:techAmplitudeModulation``.
 
     A carrier tone whose amplitude is sinusoidally modulated at a target
-    rate; the canonical stimulus for evoking auditory steady-state
-    responses at the modulation frequency [2]_.
+    rate, which SSTIM names as the canonical stimulus for auditory
+    steady-state responses [2]_.
 
     Parameters
     ----------
@@ -476,9 +484,11 @@ def amplitude_modulation(
 
     Notes
     -----
-    **The modulation is physically present**, and it is the modulation
-    rate rather than the carrier that sets the frequency of the evoked
-    response, which is the whole point of the stimulus.
+    **The modulation is physically present**: a spectrum of the output
+    shows the carrier with a sideband ``modulation_freq`` to each side of
+    it. With a sinusoidal modulator at a depth of :math:`d` the carrier
+    keeps :math:`1 - d/2` of its amplitude and each sideband has
+    :math:`d/4`, so at full depth a sideband is half the carrier.
 
     References
     ----------
@@ -528,10 +538,10 @@ def frequency_modulation(
         sample_rate: int | None = None) -> NDArray[np.float64]:
     """Sweep a carrier's pitch: ``sstim-v:techFrequencyModulation``.
 
-    A tone whose pitch sweeps over time. SSTIM types this as a generic
-    technique because its status depends on rate: fast modulation can
-    evoke frequency-following responses, while slow, breathing-rate
-    modulation engages autonomic rather than entrainment pathways [2]_.
+    A tone whose pitch sweeps over time. SSTIM types this as the generic
+    technique, rather than as entrainment-based or not, because it holds
+    that to depend on the rate, from fast modulation to sweeps as slow as
+    breathing [2]_.
 
     Parameters
     ----------
@@ -642,7 +652,7 @@ def modulated_noise(noise_type: str | float = 'pink',
     stochastic resonance and for masking. Modulated it is also
     ``sstim-v:techAmplitudeModulation`` [3]_, whose definition names a
     carrier tone *or noise*; the noise carries no pitch of its own, so
-    the rate is all the listener has to lock to.
+    the rate is the only thing periodic in the sound.
 
     Parameters
     ----------
@@ -712,9 +722,8 @@ def modulated_noise(noise_type: str | float = 'pink',
     **The modulation is physically present** when there is one. With
     ``modulation_freq`` at zero there is no modulation to be present or
     absent, and the stimulus is a spectral one rather than a temporal
-    one: SSTIM types ``techBroadbandNoise`` as a non-entrainment
-    technique for exactly that reason, and nothing here entrains until
-    a rate is given.
+    one; SSTIM types ``techBroadbandNoise`` as a non-entrainment
+    technique.
 
     The noise is synthesized once at full length and then shaped, rather
     than being built per modulation period, so its spectrum is the one
@@ -767,7 +776,7 @@ def spatial_motion(carrier_freq: float = 200.0, motion_rate: float = 0.2,
                    zeta: float = 0.215, air_temp: float = 20.0,
                    number_of_samples: int | None = None,
                    sample_rate: int | None = None) -> NDArray[np.float64]:
-    """Orbit a source around the listener: ``sstim-v:techSpatialAuditory``.
+    """Sweep a source between two directions: ``sstim-v:techSpatialAuditory``.
 
     A sound whose apparent position sweeps back and forth between two
     azimuths at a chosen rate. SSTIM catalogues structured spatial
@@ -781,7 +790,7 @@ def spatial_motion(carrier_freq: float = 200.0, motion_rate: float = 0.2,
     Parameters
     ----------
     carrier_freq : scalar
-        The frequency of the orbiting tone, in Hertz. Ignored when
+        The frequency of the moving tone, in Hertz. Ignored when
         ``sonic_vector`` is given.
     motion_rate : scalar
         How many round trips the source makes per second, in Hertz. One
@@ -797,7 +806,8 @@ def spatial_motion(carrier_freq: float = 200.0, motion_rate: float = 0.2,
     theta2 : scalar
         The azimuth it travels to before returning, in degrees.
     dist : scalar
-        The radius of the orbit, in meters.
+        The distance of the source from the listener, in meters, the
+        same all along the way.
     sonic_vector : array_like or None
         A mono sound to move instead of a synthesized tone, so a noise
         bed or a rendered stimulus can be given a trajectory. When it is
@@ -852,7 +862,7 @@ def spatial_motion(carrier_freq: float = 200.0, motion_rate: float = 0.2,
     **The motion is physically present**: the cues are in the signal,
     and a recording of the output carries them.
 
-    The source travels along the arc at constant radius -- an orbit --
+    The source travels along the arc at constant radius, there and back,
     where :func:`music.localize_linear` travels the straight line
     between its two endpoints, which is what makes that one linear. The
     azimuth moves at a constant rate, so the trajectory is triangular in
@@ -861,11 +871,11 @@ def spatial_motion(carrier_freq: float = 200.0, motion_rate: float = 0.2,
     **There is no head-related transfer function here.** Interaural time
     and intensity differences place a source on the left-right axis and
     nothing else: elevation, and whether the source is in front of or
-    behind the listener, are cues an HRTF carries and this does not. An
-    orbit rendered here is heard as a lateral sweep rather than as a
-    circle around the head, and an orbit between 90 and -90 degrees --
-    ahead and behind -- renders no movement whatsoever, because those two
-    positions differ only in the cue that is missing.
+    behind the listener, are cues an HRTF carries and this does not. So
+    the movement rendered here is a sweep from side to side rather than a
+    circle around the head, and one between 90 and -90 degrees -- ahead
+    and behind -- is no movement whatsoever, because those two positions
+    differ only in the cue that is missing.
     :func:`music.localize_hrtf` applies a measured one, for a source that
     holds still in one direction, which :func:`music.hrir` reads.
 

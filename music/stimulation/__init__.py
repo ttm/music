@@ -27,10 +27,11 @@ One distinction SSTIM draws is worth carrying into the code, because it
 decides what a recording of the output contains. SSTIM records on each
 rendering mechanism whether it *puts a signal physically into the world*
 or whether the signal is *constructed by the nervous system*. Six of
-these seven put a real modulation into the air, and a spectrum of the
-rendered audio shows it. :func:`binaural_beats` does not: each ear
-receives a steady tone, neither channel contains the beat, and the beat
-exists only for a listener hearing both. Measure the file and it is not
+these seven put a real modulation into the air, which a measurement of
+the recording finds: in its loudness, in its pitch, or in the difference
+between its channels. :func:`binaural_beats` does not: each ear receives
+a steady tone, neither channel contains the beat, and the beat exists
+only for a listener hearing both. Measure either channel and it is not
 there. Each docstring states which case it is.
 
 A protocol is a sequence of these rather than one of them, and

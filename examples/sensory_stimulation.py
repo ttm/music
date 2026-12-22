@@ -20,7 +20,7 @@ import music
 
 DURATION = 8.0
 CARRIER = 220.0
-RATE = 7.0  # the entrainment rate these stimuli share, in Hz
+RATE = 7.0  # the modulation rate these stimuli share, in Hz
 
 # Perceptually constructed: stereo, and only over headphones.
 music.write_wav_stereo(
@@ -65,9 +65,9 @@ music.write_wav_mono(
                           modulation_depth=0.8, duration=DURATION),
     "stim_noise.wav")
 
-# A source orbiting the head. The angle is measured from the ear axis:
-# 180 is the left ear's side and 0 the right, so this crosses the head
-# and returns, four times over the eight seconds.
+# A source swinging from side to side. The angle is measured from the
+# ear axis: 180 is the left ear's side and 0 the right, so this crosses
+# in front of the head and returns, four times over the eight seconds.
 music.write_wav_stereo(
     music.spatial_motion(carrier_freq=CARRIER, motion_rate=0.5,
                          theta1=180, theta2=0, duration=DURATION),

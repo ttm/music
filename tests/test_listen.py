@@ -114,7 +114,10 @@ def test_the_notebook_installs_then_plays_every_block_in_order():
     cells = json.loads(listen.NOTEBOOK.read_text())["cells"]
     code = ["".join(cell["source"]) for cell in cells
             if cell["cell_type"] == "code"]
-    assert code[0].startswith("%pip install")
+    # From the repository, where the notebook is: a release may lack what
+    # the page it plays was written for.
+    assert code[0] == ("%pip install --quiet 'music[structures] @ "
+                       "git+https://github.com/ttm/music'")
     played = [source for source in code
               if source.endswith("Audio(sound, rate=music.get_sample_rate())")]
     assert [source.split("\n\nAudio(")[0] for source in played] == [

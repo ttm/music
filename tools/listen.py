@@ -45,6 +45,13 @@ _SOUND = re.compile(
     r"\n(?P<body>(?:(?: {3}[^\n]*)?\n)+)", re.M)
 _HEADING = re.compile(r"^(?P<title>\S[^\n]*)\n-{3,}\n", re.M)
 
+#: What a notebook installs: the package from the repository. Colab opens
+#: the repository's notebook, which may play what no release has yet; with
+#: the last release installed, the change ringing one failed on
+#: ``bell_tuning`` from the day its page used it.
+_INSTALL = ("%pip install --quiet "
+            "'music[structures] @ git+https://github.com/ttm/music'")
+
 #: What the notebook runs before a block that sings: Colab has neither
 #: espeak-ng nor Praat.
 _SINGING_SETUP = (
@@ -164,7 +171,7 @@ def notebook(found=None, title="Listen to music", page="listen.html",
               "package for sound synthesis, and plays it here. "
               f"[{named}]({SITE}{page}) says what each one "
               "is, and why it sounds as it does."),
-        _cell("code", "install", "%pip install --quiet 'music[structures]'"),
+        _cell("code", "install", _INSTALL),
         # Each block imports music itself, as it does on the page.
         _cell("code", "imports", "from IPython.display import Audio"),
     ]

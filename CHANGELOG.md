@@ -68,6 +68,12 @@
   partial's fall over 1.5 s within 2 dB of the fall its decay time
   implies.
 
+### Documentation
+
+- **The notebooks run what their pages show.** Colab opens them from
+  `master`, and they installed the last release, so the change ringing one
+  failed on `bell_tuning`. They install the package from the repository.
+
 ## [2.3.2] - 2026-12-13
 
 ### Changed

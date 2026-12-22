@@ -42,6 +42,26 @@ def test_agents_md_gives_the_readmes_commands():
         assert line in readme.splitlines(), line
 
 
+def test_the_documented_install_brings_every_extra_ci_installs():
+    """The line a contributor starts with. It named ``dev`` and ``docs``
+    alone while CI installed four extras more, so the suite it was written
+    for stopped while collecting, and the documentation did not build."""
+    workflows = ROOT / ".github" / "workflows"
+    if not workflows.is_dir():
+        pytest.skip("the source distribution does not carry .github/")
+    line = re.compile(r"pip install -e '\.\[([\w,]+)\]'")
+    needed = {extra for path in workflows.glob("*.yml")
+              for extras in line.findall(path.read_text())
+              for extra in extras.split(",")}
+    # What one extra brings of another, as dev brings the structures.
+    needed -= set(re.findall(r"'music\[(\w+)\]'",
+                             (ROOT / "pyproject.toml").read_text()))
+    assert {"dev", "docs", "mcp", "sstim"} <= needed
+    for document in ("README.md", "AGENTS.md", "RELEASING.md"):
+        (extras,) = line.findall((ROOT / document).read_text())
+        assert needed <= set(extras.split(",")), document
+
+
 def test_agents_md_names_only_paths_that_exist():
     text = (ROOT / "AGENTS.md").read_text()
     for path in re.findall(r"`((?:music|docs|tests|tools|plugins|examples)"

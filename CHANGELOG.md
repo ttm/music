@@ -88,6 +88,14 @@
   `master`, and they installed the last release, so the change ringing one
   failed on `bell_tuning`. They install the package from the repository.
 
+- **The instructions for contributors work as written.** `.[dev,docs]`
+  alone left the suite stopping while it collected, mypy failing and the
+  documentation unbuilt, since CI installs more. README, AGENTS.md and
+  RELEASING.md name every extra the checks need, and espeak-ng, and a test
+  holds them to what CI installs. CONTRIBUTING.md gives the coverage gate
+  as it is, in the command and not in a setting, the jobs CI has besides,
+  and what a new example, recipe or page has to come with.
+
 - **The stimuli's docstrings keep to what is in the signal.** Where they
   said what a sound does to a listener they say what the samples hold, or
   give SSTIM's definition as SSTIM's. `amplitude_modulation` gives the
@@ -121,6 +129,11 @@
   to a patch, `ASSESSMENT.md` no longer gives closed issues as open or
   every module as audited, and `ROADMAP.md` opens with the tasks that are
   open, in order of priority.
+
+### Tests
+
+- **A test of the MCP server is skipped where its extra is missing,** as
+  its neighbours are, rather than failing.
 
 ## [2.3.2] - 2026-12-13
 

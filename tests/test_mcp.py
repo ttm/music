@@ -1415,10 +1415,10 @@ def test_a_tool_called_through_the_server_writes_into_its_folder(tmp_path):
 
 
 def test_a_refusal_reaches_the_agent_with_its_reason(tmp_path):
+    app = _server(tmp_path)         # which skips without the extra
     from mcp.server.mcpserver.exceptions import (ToolError,
                                                  UnexpectedToolError)
 
-    app = _server(tmp_path)
     with pytest.raises(ToolError, match="no stimulus named 'binaural'") \
             as raised:
         asyncio.run(app.call_tool("render_stimulus", {

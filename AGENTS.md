@@ -7,8 +7,9 @@ says why, and is the longer version of what follows.
 ## Setting up and checking a change
 
 ```console
-pip install -e '.[dev,docs]'
-pytest                                       # the suite, at 100% line and branch coverage
+sudo apt install espeak-ng        # or: brew install espeak-ng
+pip install -e '.[dev,docs,antialias,mcp,plot,singing,sstim]'
+pytest --cov=music --cov-branch --cov-fail-under=100  # the suite, at 100% line and branch coverage
 mypy music                                   # type check
 ruff check music tests examples tools conftest.py  # lint, at PEP 8's 79 columns
 sphinx-build -b html -W docs docs/_build/html
@@ -16,9 +17,11 @@ python tools/run_examples.py                 # run every example
 python tools/assessment_figures.py --fast    # the figures the docs quote
 ```
 
-CI runs the lint, the type check and the suite on Python 3.10 to 3.14,
-the rest once, and the suite again against the exact lower bounds
-`pyproject.toml` declares. Coverage below 100% fails.
+The checks need every extra there: with `dev` and `docs` alone the suite
+stops while collecting. `pytest` without the `--cov` options passes at any
+coverage; CI fails below 100%. It runs the lint, the type check and the
+suite on Python 3.10 to 3.14, the rest once, and the suite again against
+the exact lower bounds `pyproject.toml` declares.
 
 ## What a change must do
 
@@ -55,6 +58,8 @@ the rest once, and the suite again against the exact lower bounds
   Run `python tools/listen.py` after changing a sound block.
 - `tests/`: pytest; `tests/fixtures/` holds files the tests read.
 - `tools/`: release, audit and documentation scripts.
+- `ROADMAP.md`: what is open, in order of priority, then the record of
+  what each review and release did.
 - `plugins/music/`: the Claude Code plugin, with a skill for using the
   package.
 

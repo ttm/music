@@ -230,7 +230,8 @@ configures each client:
 pip install 'music[mcp]'
 ```
 
-To hack on it, install from a checkout so your edits take effect immediately:
+To hack on it, install from a checkout so your edits take effect immediately;
+[Contributing](#contributing) says what its checks need besides:
 
 ```console
 git clone https://github.com/ttm/music.git
@@ -596,32 +597,48 @@ here, and how to report something that sounds wrong. Participation is under
 the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 The test, type-check, lint and documentation tooling comes with the `dev` and
-`docs` extras:
+`docs` extras. The checks also import what the other extras install, and the
+documentation and one of the examples sing, for which they need espeak-ng:
 
 ```console
-pip install -e '.[dev,docs]'
+sudo apt install espeak-ng        # or: brew install espeak-ng
+pip install -e '.[dev,docs,antialias,mcp,plot,singing,sstim]'
 ```
 
+On an Intel Mac, or under Rosetta, the `mcp` extra needs
+[one step more](https://ttm.github.io/music/agents.html#installing-it).
+Then, from the checkout:
+
 ```console
-pytest                                       # the suite, at 100% line and branch coverage
+pytest --cov=music --cov-branch --cov-fail-under=100  # the suite, at 100% line and branch coverage
 mypy music                                   # type check
 ruff check music tests examples tools conftest.py  # lint, at PEP 8's 79 columns
 sphinx-build -b html -W docs docs/_build/html
 python tools/run_examples.py                 # run every example
 python tools/assessment_figures.py --fast    # the figures the docs quote
-python -m build --wheel
-python tools/check_wheel.py --wheel dist/*.whl # installed artifact, outside the checkout
 ```
+
+And the wheel, installed and run outside the checkout:
+
+```console
+pip install build
+python -m build --wheel
+python tools/check_wheel.py --wheel dist/*.whl
+```
+
+`pytest` alone runs the same tests without measuring their coverage. With
+[pytest-xdist](https://pytest-xdist.readthedocs.io/) installed, `-n auto`
+shares them among the processor's cores.
 
 These checks run on every push to master and on every pull request; a
 branch pushed on its own runs none of them until a pull request is
 opened from it. Lint, types and
 tests run on **Python 3.10 through 3.14 on Linux**; a further Linux job
 installs the exact lower bounds `pyproject.toml` declares and runs the
-tests against those, so the floors cannot drift into fiction. The docs
+tests against those, so the floors cannot drift into fiction, and another
+sings with both backends and measures them against the score. The docs
 build, examples and figures run once each. Installed wheels are checked
-on **Linux, macOS and Windows with Python 3.12**. CI runs
-pytest with `--cov=music --cov-branch --cov-fail-under=100`; Sphinx treats
+on **Linux, macOS and Windows with Python 3.12**. Sphinx treats
 documentation warnings as errors.
 
 `run_examples.py` exercises the code readers copy. A change that broke

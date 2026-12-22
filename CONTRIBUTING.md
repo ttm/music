@@ -4,18 +4,20 @@ Thank you for looking. This is a small project with a specific idea of what
 "working" means, and this file is about that idea more than about process.
 
 The [README's Contributing section](README.md#contributing) has the commands:
-which checks exist, what runs in CI, and what runs at release time. Read that
-first. What follows is the part that is harder to guess.
+what to install, which checks exist, what runs in CI, and what runs at release
+time. Read that first. What follows is the part that is harder to guess. For
+something to work on, [ROADMAP.md](ROADMAP.md) opens with the tasks now open.
 
 ## What a change has to survive
 
-Six checks run in CI for every push to master and every pull request
--- a branch pushed on its own runs none of them until a pull request is
-opened from it. Four look at the package, one looks at the
-documentation, and one looks at a caller:
+Six checks you can run from a checkout also run in CI, for every push to
+master and every pull request -- a branch pushed on its own runs none of
+them until a pull request is opened from it. Three look at the package, one
+at the documentation, one at its callers, and one at what the documents
+quote:
 
 ```console
-pytest                    # tests, doctests, and 100% line and branch coverage
+pytest --cov=music --cov-branch --cov-fail-under=100   # tests and doctests
 mypy music                # types, with function bodies inspected
 ruff check ...            # lint, at PEP 8's 79 columns
 sphinx-build -W ...       # docs, with warnings as errors
@@ -23,12 +25,20 @@ python tools/run_examples.py         # every example in examples/
 python tools/assessment_figures.py --fast   # the figures prose quotes
 ```
 
-Lint, types and tests run on **Python 3.10 through 3.14**; a further job
-installs the exact lower bounds `pyproject.toml` declares and runs the
-tests against those, so the floors cannot drift into fiction. The docs
-build, the examples and the figures check run once each. `pytest` and
-`sphinx-build` are configured to fail on anything less than full coverage
-or a docstring numpydoc cannot parse.
+Run them with those options: a bare `pytest` passes at any coverage, and
+without `-W` the documentation builds over a docstring numpydoc cannot
+parse.
+
+Lint, types and tests run on **Python 3.10 through 3.14**. The docs
+build, the examples and the figures check run once each. CI has three jobs
+besides, for what a checkout does not show:
+
+- The exact lower bounds `pyproject.toml` declares, installed and tested
+  against, so the floors cannot drift into fiction.
+- Both singing backends, measured against the score. The tests of the
+  eCantorix engine skip where it is not installed.
+- The wheel, built, installed and run outside the checkout on Linux, macOS
+  and Windows.
 
 Coverage is at 100% and the gate fails below it. That is not a claim that
 every routine is correct — it is a claim that no line is unreached, which is
@@ -70,6 +80,38 @@ example, then run it, then believe it.
 `tests/test_docstring_references.py` additionally fails on an example that
 does not parse, that names something the package does not export, or that
 passes a parameter the signature does not have.
+
+## Adding an example, a recipe or a page
+
+What the documentation shows is code that runs, so an addition to it is
+held to the same tests from the start.
+
+**An example** is a script in `examples/`. `tools/run_examples.py` runs
+every one there is, in a scratch folder, so a new one is covered as soon as
+it exists. It has to finish on its own, with what the extras install.
+
+**A recipe** answers one question, with sounds to hear and code to run. It
+is a page, `docs/recipes/<name>.rst`, and what leads to it:
+
+1. The page opens with an `:og:description:` line of at most 300
+   characters, which is what a search result shows.
+2. Each sound is a `.. sound::` block that leaves a 1 to 20 second array in
+   `sound`. It runs on its own, with its own imports, and its name is one
+   that no other page uses. `:needs:` names the extra it needs.
+3. Where the page claims something of a sound, a code block measures it.
+   The tests run a page's blocks in order, in one namespace.
+4. The page links to its notebook in Colab, which `python tools/listen.py`
+   writes from its sounds. Run it again after changing one.
+5. `PAGES`, in `tests/test_recipes.py`, says how many code and sound blocks
+   the page has, so that a change of formatting cannot leave it untested.
+6. `docs/index.rst` lists the page twice, among the recipes and in the
+   `toctree`, and `docs/_extra/llms.txt` once.
+
+**Any other page** goes in that `toctree` and in `llms.txt`, and in `PAGES`
+in `tests/test_docs_pages.py` if it has Python blocks.
+
+`MUSIC_DOCS_SOUNDS=strict` makes the documentation's build fail, as it does
+in CI, on a sound it could not render, which by default it only reports.
 
 ## Reporting something that sounds wrong
 

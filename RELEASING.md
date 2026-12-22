@@ -21,7 +21,8 @@ archival subject checks run too. Then it builds from scratch, runs
 Install the release tools and optional dependencies used by these checks:
 
 ```console
-python -m pip install -e '.[dev,docs,plot]' build twine
+sudo apt install espeak-ng        # or: brew install espeak-ng
+python -m pip install -e '.[dev,docs,antialias,mcp,plot,singing,sstim]' build twine
 python tools/release.py verify --mass ../mass
 ```
 
@@ -70,7 +71,7 @@ It is not an automatic fallback for failed checks.
 ### Installed-wheel check
 
 ```console
-python tools/check_wheel.py --wheel dist/music-1.8.1-py3-none-any.whl
+python tools/check_wheel.py --wheel dist/*.whl
 ```
 
 The checker installs the selected wheel without dependencies or network

@@ -102,7 +102,8 @@ sound to a WAV file, and prints the mapping it used:
 
    music-sonify data.csv --column temperature --out temperature.wav
 
-Unless told otherwise, the column's mean sounds at 440 Hz and the value
+The command is in the releases after 2.3.2. Unless told otherwise, the
+column's mean sounds at 440 Hz and the value
 furthest from it an octave away; ``--reference-value``,
 ``--reference-hz`` and ``--semitones-per-unit`` set the mapping instead,
 ``--scale major`` moves each note to the nearest degree, and

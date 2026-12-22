@@ -35,7 +35,8 @@ model actually buys you.
 :doc:`choosing_an_api` maps common tasks onto the few routines to start
 with, :doc:`bandlimited_synthesis` renders without the folding a
 wavetable read brings, and :doc:`sstim` writes stimuli as SSTIM
-descriptions and renders them back.
+descriptions and renders them back. When something sounds wrong,
+:doc:`troubleshooting` is the place to look.
 
 What it is for
 --------------
@@ -92,7 +93,7 @@ What it does
 - **Filters**: IIR and FIR, reverberation, loudness transitions, and the
   four filter designs the MASS article specifies.
 - **Spatial audio**: interaural time and intensity differences computed at
-  every sample, a source moving in a line or around the head, and measured
+  every sample, a source moving in a line or along an arc, and measured
   head-related transfer functions.
 - **Music theory**: the diatonic modes, the minor scales, triads and
   tetrads, intervals and their names, the harmonic series.
@@ -121,11 +122,13 @@ vibrato pattern is folded into the wavetable lookup rather than applied
 afterwards — so the rendered sound is as close as it can be to the mathematical
 model that describes it.
 
-**Musical structures**, with an emphasis on symmetry and discourse: permutation
-groups, change-ringing peals and plain changes.
+**Samples checked against their equations.** Every routine the article
+describes states, in its docstring, the equation it implements, and the
+tests compare its samples with that equation and with the article's own
+code. :doc:`fidelity` shows how to check one yourself, and says what the
+checks do not establish.
 
-Every routine the article describes states, in its docstring, the equation
-it implements, and cites the article. If you use this package, please cite:
+If you use this package, please cite the article:
 
    Fabbri, Renato, et al. *Musical elements in the discrete-time representation
    of sound.* arXiv preprint `arXiv:1412.6853 <https://arxiv.org/abs/1412.6853>`_
@@ -302,6 +305,8 @@ consultancy, help in projects and companies, and commissioned features:
    bandlimited_synthesis
    sstim
    agents
+   fidelity
+   troubleshooting
    api
 
 .. toctree::

@@ -56,11 +56,11 @@ on the row it began with.
                   release_ms=40)
        for row in rows for freq in row])
 
-``music.bell_tuning`` writes the rule above for any number of bells,
-returning the frequencies from the treble to the tenor, so a peal is
-rung on a tuning rather than on numbers to hand. What `issue 1
-<https://github.com/ttm/music/issues/1>`_ asks for beyond it, a tuning
-sounded as an ambience, is still open.
+:func:`music.bell_tuning`, in the releases after 2.3.2, writes the rule
+above for any number of bells, returning the frequencies from the treble to
+the tenor, so a peal is rung on a tuning rather than on numbers to hand.
+What `issue 1 <https://github.com/ttm/music/issues/1>`_ asks for beyond it,
+a tuning sounded as an ambience, is still open.
 
 Plain changes
 -------------
@@ -79,4 +79,7 @@ mirrors their permutations are built from; the :doc:`../api` lists
 them, and the tests check each peal against the manual's tables and
 for truth, that no row repeats. The `campanology example
 <https://github.com/ttm/music/blob/master/examples/campanology.py>`_
-rings them with a synthesizer of its own.
+rings them with a synthesizer of its own, and the `bells example
+<https://github.com/ttm/music/blob/master/examples/bells.py>`_ on bells
+that sound like bells, each of five partials that die away at their own
+rates.

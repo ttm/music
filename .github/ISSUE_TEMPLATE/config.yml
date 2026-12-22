@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Common problems
+    url: https://ttm.github.io/music/troubleshooting.html
+    about: Clicks, wrong pitches, levels that change on writing and parts not installed, with what solves each.
   - name: How the package works
     url: https://ttm.github.io/music/tutorial.html
     about: The tutorial goes from one note to a short stereo piece.

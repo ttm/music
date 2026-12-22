@@ -148,8 +148,8 @@ the server answers:
 The same tools in Python
 ------------------------
 
-The tools are the methods of ``music.mcp.Tools``, which a program can
-use without a client:
+The tools are the methods of :class:`music.mcp.Tools`, which a program can
+use without a client, and without the ``mcp`` extra:
 
 .. code-block:: python
 
@@ -163,6 +163,19 @@ use without a client:
        195.0, 205.0]
    chord = tools.music_theory("chord", "major", tonic_hz=220)
    assert chord["semitones"] == [0, 4, 7]
+
+:func:`music.mcp.measure` measures a sound that is an array rather than a
+file, whatever made it:
+
+.. code-block:: python
+
+   import music
+   from music.mcp import measure
+
+   pulses = music.isochronic_tones(carrier_freq=200, pulse_rate=4,
+                                   duration=4)
+   (channel,) = measure(pulses, 44100)["channels"]
+   assert channel["loudness_moves_hz"] == 4
 
 With SSTIM's server
 -------------------
@@ -195,3 +208,31 @@ Things to ask
 A stimulus is described, not prescribed. The server tells the agent to
 make no claim about what a sound does to a listener, and the package
 makes none: it is not a medical device.
+
+Reference
+---------
+
+.. currentmodule:: music.mcp
+
+None of these is exported at the top level: import them from
+``music.mcp``.
+
+.. autoclass:: Tools
+   :members:
+
+.. autofunction:: measure
+
+.. autofunction:: level
+
+Limits and levels
+~~~~~~~~~~~~~~~~~
+
+.. autodata:: MAX_SECONDS
+
+.. autodata:: MAX_EVENTS
+
+.. autodata:: RMS_DB
+
+.. autodata:: PEAK_DB
+
+.. autodata:: DEFAULT_FOLDER

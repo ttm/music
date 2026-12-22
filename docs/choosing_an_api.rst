@@ -4,7 +4,8 @@ Choosing the smallest API
 Every public name is importable from ``music`` itself, which is a long
 list, and most of it is variations. Start with the few routines below,
 and reach for the specialized ones when a piece or an experiment needs
-them.
+them. The recipes, in the menu, take several of these tasks from the first
+line to a sound that has been measured.
 
 .. list-table::
    :header-rows: 1
@@ -28,12 +29,43 @@ them.
      - Shape each note before joining them: a note ends wherever its
        phase lands, and a bare join steps. A hard gate makes broadband
        energy of its own, whatever the carrier.
+   * - Move a pitch
+     - :func:`music.note_with_vibrato`,
+       :func:`music.note_with_glissando`, :func:`music.note_with_fm`
+     - The frequency changes at every sample, inside the table's lookup.
+       :doc:`recipes/test_signals` has the pitch at each sample as well.
+   * - Render noise
+     - :func:`music.noise`
+     - A colour by name, or its slope in decibels per octave. ``seed``
+       draws the same noise again.
+   * - Filter a sound
+     - :func:`music.low_pass` and its siblings, then :func:`music.iir`
+     - Cutoffs are fractions of the sample rate, which
+       :func:`music.fraction_of` makes of hertz. :func:`music.fir` applies
+       a response you give, and :func:`music.reverb` a room.
+   * - Place a sound in space
+     - :func:`music.localize`, :func:`music.localize_linear`
+     - The time and level differences between two ears, from geometry: left
+       and right only. For height, and front against back,
+       :func:`music.localize_hrtf` applies ears that were measured. See
+       :doc:`recipes/spatial_audio`.
    * - Turn data into sound
      - :func:`music.pitch_to_freq`
      - Map a value to semitones rather than to hertz, so that equal
        differences are equal intervals wherever they fall.
+       :doc:`recipes/sonification` does, and gives the command,
+       ``music-sonify``, that does it to a column of a CSV file.
        ``examples/sonification.py`` plays a temperature record three
        ways, and :doc:`listen` plays the first.
+   * - Name a scale, a chord or an interval
+     - :func:`music.scale`, :func:`music.chord`, :func:`music.interval`
+     - In semitones from a tonic of zero, which :func:`music.pitch_to_freq`
+       turns into hertz.
+   * - Ring changes, or permute anything
+     - :class:`music.PlainChanges`, :class:`music.Peals`
+     - ``act`` permutes any list: pitches, durations, places. Needs
+       ``pip install 'music[structures]'``. See
+       :doc:`recipes/change_ringing`.
    * - Place notes in time
      - :class:`music.Sequencer`
      - Notes at start times, overlapping as they will, rather than
@@ -62,6 +94,11 @@ them.
      - Writers normalize levels unless given ``normalize=False``; preserve
        mix relationships by writing once, or by not normalizing. Ask
        ``read_audio`` for a file's rate with ``return_sample_rate=True``.
+   * - Measure what was rendered
+     - ``music.mcp.measure``
+     - The level, each channel's strongest frequency, and how fast and how
+       deeply its loudness moves. It needs no extra, and :doc:`agents`
+       describes it.
 
 Changing pitch, nonlinear effects and hard gates
 ------------------------------------------------
@@ -90,7 +127,7 @@ Legacy classes
 
 ``music.legacy`` remains available for old code. Prefer functions in
 ``music.core`` and the focused ``music.stimulation`` package in
-new projects. No previously exported name is removed or renamed here.
+new projects.
 
 Spectral accuracy
 -----------------

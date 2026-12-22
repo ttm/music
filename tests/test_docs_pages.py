@@ -1,9 +1,9 @@
 """Run the code on the documentation's other pages.
 
-`test_tutorial.py` runs the tutorial and `test_readme.py` the README; the
-band-limited synthesis guide, the SSTIM guide and the front page held
-fifteen blocks that nothing ran. Each page's blocks run here in order, in
-one namespace for the page, as a reader working down it would run them.
+`test_tutorial.py` runs the tutorial, `test_readme.py` the README and
+`test_recipes.py` the recipes; these are the rest, which held fifteen
+blocks that nothing ran. Each page's blocks run here in order, in one
+namespace for the page, as a reader working down it would run them.
 
 A block that needs an extra the environment lacks is left out: SciPy for
 `render_oversampled`, and RDFLib for the whole SSTIM page. The SSTIM page
@@ -32,7 +32,7 @@ _BLOCK = re.compile(
 #: Each page, and how many blocks it is known to hold, so a change of the
 #: directive's formatting cannot leave this testing nothing.
 PAGES = {"bandlimited_synthesis.rst": 5, "sstim.rst": 9, "index.rst": 1,
-         "agents.rst": 1}
+         "agents.rst": 2, "fidelity.rst": 3, "troubleshooting.rst": 10}
 
 
 def _blocks(page):

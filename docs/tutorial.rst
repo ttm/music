@@ -66,6 +66,52 @@ not enough — where lengths differ, or where a stereo array has to be kept
 distinct from a mono one. :func:`music.mix` sums two vectors, padding the
 shorter; :func:`music.horizontal_stack` concatenates them end to end.
 
+A sound read from a file is an array as well, so a recording joins in like
+any other:
+
+.. code-block:: python
+
+   sound, rate = music.read_audio("first.wav", return_sample_rate=True)
+   backwards = sound[::-1]
+   music.write_wav_mono(backwards, "backwards.wav", sample_rate=rate)
+
+Ask for the file's rate, as here, and hand it on: a sound written at a rate
+that is not its own comes out at another pitch. And note that a writer
+scales what it is given to full scale; ``normalize=False`` keeps the level
+the sound has.
+
+The waveform
+------------
+
+A note reads one period of a waveform out of a table, again and again, and
+that table is its timbre. ``note`` reads a triangle unless it is given
+another:
+
+.. code-block:: python
+
+   sine = music.note(440, 1, waveform_table=music.WAVEFORM_SINE)
+   square = music.note(440, 1, waveform_table=music.WAVEFORM_SQUARE)
+   sawtooth = music.note(440, 1, waveform_table=music.WAVEFORM_SAWTOOTH)
+
+A sine is the first partial alone. A triangle and a square have the odd
+ones, much weaker in the triangle, and a sawtooth has them all. A period of
+your own is an array like the rest, here with four partials:
+
+.. code-block:: python
+
+   import numpy as np
+
+   cycle = 2 * np.pi * np.arange(16384) / 16384
+   period = sum(np.sin(k * cycle) / k for k in (1, 2, 3, 4))
+   own = music.note(220, 1,
+                    waveform_table=period / np.abs(period).max())
+
+In a high note, the partials of a rich table reach past half the sample
+rate and fold back below it, as tones that do not belong. A 440 Hz sawtooth
+has about one part in a hundred of its energy there, and it grows with the
+pitch. :func:`music.bandlimited_note` leaves them out, and
+:doc:`bandlimited_synthesis` says when to use it.
+
 Notes in sequence
 -----------------
 
@@ -414,8 +460,8 @@ rather than cut, lasting exactly the sum of their durations:
    session.write("session.wav")
 
 Monaural beats, isochronic tones, amplitude and frequency modulation,
-modulated noise and a source circling the head are the others, and the
-``sensory_stimulation`` example writes one of each.
+modulated noise and a source swung from side to side are the others, and
+the ``sensory_stimulation`` example writes one of each.
 
 Singing
 -------
@@ -499,8 +545,18 @@ Nothing here is new; it is the pieces above composed:
 Where to go next
 ----------------
 
-* The :doc:`api` reference. Every routine has an example, and each one
-  the article describes states the equation it implements.
+* The recipes, each answering one question with sounds and code:
+  :doc:`beats <recipes/binaural_beats>`, :doc:`stimuli for an experiment
+  <recipes/psychopy_bids>`, :doc:`sonification <recipes/sonification>`,
+  :doc:`spatial audio <recipes/spatial_audio>`, :doc:`singing
+  <recipes/singing>` and the others in the menu.
+* :doc:`choosing_an_api`, which goes from a task to the few routines for
+  it, and the :doc:`api` reference. Every routine has an example, and each
+  one the article describes states the equation it implements.
+* :doc:`fidelity`, to check a routine against its equation yourself, and
+  :doc:`troubleshooting`, for when something sounds wrong.
+* :doc:`sstim`, to write a stimulus as a description other software reads,
+  and :doc:`agents`, to have an AI agent render sounds and measure them.
 * `The examples folder
   <https://github.com/ttm/music/tree/master/examples>`_: runnable scripts
   for most of the above, the ``Being`` and ``IteratorSynth`` classes

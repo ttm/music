@@ -70,6 +70,20 @@
 
 ### Documentation
 
+- **A page shows how the fidelity is checked.** `docs/fidelity.rst`
+  computes a note and a vibrato from the article's equations in a few
+  lines of NumPy and finds the package's samples equal, says what the
+  tests compare with what, and says what none of it establishes: that
+  anyone else arrived at the same samples, that an equation is a good
+  model, that a band is free of aliasing, or what a listener hears.
+
+- **A page answers the common problems.** `docs/troubleshooting.rst` goes
+  from a symptom to what makes it and what to do: a click between notes,
+  a file at the wrong pitch, a level that changes on writing, a stereo
+  array the wrong way round, aliasing, a long sound that runs out of
+  memory, a script of one's own called `music.py`, and what each optional
+  part needs. The tests run its code.
+
 - **The notebooks run what their pages show.** Colab opens them from
   `master`, and they installed the last release, so the change ringing one
   failed on `bell_tuning`. They install the package from the repository.
@@ -84,6 +98,18 @@
   `eq:reconsCompleta` stops one pair of coefficients short, as the
   article's errata say; `DISCREPANCIES.md` has it beside the other two,
   and the test of that equation shows what is lost.
+
+- **The tutorial chooses a waveform and reads a file.** A note's table is
+  its timbre, `note` reads a triangle, and the tutorial said neither. It
+  also leads on to the recipes and the pages added since it was written.
+
+- **The guide to the API covers more tasks,** among them noise, filters,
+  a moving pitch, a place in space, scales and change ringing; and the
+  reference has a section on the package's three commands.
+
+- **The MCP server's tools are documented as Python.** `music.mcp.Tools`,
+  `measure` and `level`, which the recipes use, are in the reference, on
+  the page about AI agents.
 
 - **Signatures name their default tables.** The reference printed the ends
   of an array of 16,384 numbers where it now says `WAVEFORM_TRIANGULAR`.

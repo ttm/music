@@ -2,7 +2,10 @@ API reference
 =============
 
 Every name below is re-exported from the top level: ``music.note(...)`` works
-regardless of which submodule defines it.
+regardless of which submodule defines it. Three pages document what is not:
+:doc:`bandlimited_synthesis` the oscillators for a pitch that moves,
+:doc:`sstim` the reading and writing of descriptions, and :doc:`agents` the
+tools of the MCP server.
 
 .. currentmodule:: music
 
@@ -394,6 +397,27 @@ each.
    setup_engine
    get_engine
    make_test_song
+
+Commands
+--------
+
+The package has three commands. ``music-sonify`` and ``music-mcp`` say
+what they take with ``--help``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Command
+     - What it does
+   * - ``python -m music``
+     - Prints the version, the package's addresses and how to cite it
+   * - ``music-sonify``
+     - Turns a column of a CSV file into a melody, and prints the mapping
+       it used: :doc:`recipes/sonification`. In releases after 2.3.2
+   * - ``music-mcp``
+     - Serves the synthesis to an AI agent as tools, with
+       ``pip install 'music[mcp]'``: :doc:`agents`
 
 Legacy
 ------

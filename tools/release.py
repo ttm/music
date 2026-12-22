@@ -251,7 +251,7 @@ def release_notes(version):
     return (
         f"```console\npip install -U music\n```\n\n"
         f"[Tutorial](https://ttm.github.io/music/tutorial.html) · "
-        f"[API reference](https://ttm.github.io/music/) · "
+        f"[API reference](https://ttm.github.io/music/api.html) · "
         f"[Changelog]"
         f"(https://github.com/ttm/music/blob/master/CHANGELOG.md)\n\n"
         f"---\n\n{body}\n"

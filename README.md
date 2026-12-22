@@ -39,11 +39,16 @@ run in Colab with nothing installed.
 note to a short stereo piece.
 📖 **[Where to start](https://ttm.github.io/music/choosing_an_api.html)** — the
 few routines a common task needs.
-📖 **[API reference](https://ttm.github.io/music/)** — every routine documented
-with an example, and each the article describes with its equation.
+📖 **[API reference](https://ttm.github.io/music/api.html)** — every routine
+documented with an example, and each the article describes with its equation.
 🧪 **[Recipes](https://ttm.github.io/music/#recipes)** — binaural beats,
-stimuli for PsychoPy and BIDS, test signals, sonification, spatial audio,
-singing and change ringing: a page each, with its sounds and a notebook.
+stimuli for PsychoPy and BIDS, sweeps, Shepard tones, test signals,
+sonification, spatial audio, singing, change ringing, and just thirds against
+tempered ones: a page each, with its sounds and a notebook.
+📏 **[How the fidelity is checked](https://ttm.github.io/music/fidelity.html)**
+— what the samples are compared with, and what that does not establish.
+🔧 **[Common problems](https://ttm.github.io/music/troubleshooting.html)** —
+clicks, wrong pitches, levels that change on writing, and extras not installed.
 🤖 **[AI agents](https://ttm.github.io/music/agents.html)** — an MCP server
 with which Claude, Codex or Copilot renders sounds and measures what it
 rendered.
@@ -531,7 +536,7 @@ The modules are:
   * **io** for reading, writing and playing audio, both mono and stereo.
   * **functions** for normalization.
 * **structures** for higher level musical structures: permutations and the algebraic groups they form, change-ringing peals, and symmetry, built from sympy's, which the `structures` extra installs; and the tuning *Tintinnalogia* gives a ring of bells, which needs nothing extra.
-* **theory** for scales, chords and the harmonic series. Counterpoint, harmonic expansion and modulation are described in the companion paper and are [not there yet](https://github.com/ttm/music/issues/1).
+* **theory** for scales, chords and the harmonic series. Counterpoint, harmonic expansion and modulation are described in the companion paper and are [not there yet](#plans).
 * **bonds** for tying a note's vibrato and tremolo to its frequency, which is where an arbitrary construction of that kind goes.
 * **legacy** for the synthesizer classes the examples play with, `CanonicalSynth`, `IteratorSynth` and `Being`, and for musical pieces rendered with them, which might be used as material to make more music.
 * **stimulation** for sensory-stimulation work: the seven stimuli above, each carrying the SSTIM term it implements, `StimulationSession` for sequencing them into a protocol, and `music.stimulation.sstim`, which writes them as SSTIM descriptions, reads them back, and reads what other tools write.
@@ -542,14 +547,16 @@ The modules are:
 * **sequencer** for scheduling notes into a timeline and exporting audio.
 * **mcp** for the MCP server, `music-mcp`, and the `Tools` it offers AI
   agents, which the `mcp` extra installs.
+* **sonify** for `music-sonify`, the command that turns a column of a CSV
+  file into a melody and prints the mapping it used, which needs nothing
+  extra.
 
 ## Plans
 
-See [the findings and prioritized roadmap](ROADMAP.md) for the September
-2026 review, the correctness patches since 1.8.1, the review for 2.0.0
-and the one after it, the [mutation audits](MUTATION_AUDIT.md) of all
-twenty areas of the package, every module it has, and the band-limited
-synthesis and SSTIM work since 1.10.0.
+[ROADMAP.md](ROADMAP.md) opens with the tasks now open, in order of
+priority, and keeps the record of what each review and release since 1.8.1
+found and fixed. [MUTATION_AUDIT.md](MUTATION_AUDIT.md) has the mutation
+audits, area by area.
 
 Concrete things the code itself is waiting for, rather than a wish list:
 
@@ -574,10 +581,11 @@ Concrete things the code itself is waiting for, rather than a wish list:
   all 46 that a test could settle. Routines without a MASS counterpart
   also have signal-property and composition tests, and the mutation audits
   measure, one area at a time, whether the assertions detect deliberate
-  implementation errors; every module is in an area, measured again when
-  it changes.
+  implementation errors.
   [`DISCREPANCIES.md`](DISCREPANCIES.md) is where the article, the reference
-  implementation and this package are recorded as disagreeing.
+  implementation and this package are recorded as disagreeing, and
+  [How the fidelity is checked](https://ttm.github.io/music/fidelity.html)
+  explains all of it to a reader who has not opened the tests.
 * **An article describing the package**, as a companion to the MASS one.
 
 ## Contributing
@@ -646,7 +654,7 @@ Docstrings are [numpydoc](https://numpydoc.readthedocs.io/en/latest/format.html)
 style throughout, and the code follows
 [PEP 8](https://peps.python.org/pep-0008/). For the maths behind a routine,
 examples of its use, and the article it comes from, read its docstring — or
-the rendered [API reference](https://ttm.github.io/music/).
+the rendered [API reference](https://ttm.github.io/music/api.html).
 
 ## Support
 

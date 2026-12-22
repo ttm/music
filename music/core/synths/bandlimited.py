@@ -81,6 +81,12 @@ def bandlimited_note(
         For invalid sampling parameters, frequency, duration, table size,
         or waveform name.
 
+    See Also
+    --------
+    note : the table read as MASS reads it, its high partials folding.
+    render_oversampled : any generator without most of its folding: FM, a
+                         glissando or a hard gate.
+
     Notes
     -----
     This is **opt-in**: `music.note` remains sample-identical to MASS.

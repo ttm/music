@@ -66,6 +66,11 @@ class InterestingPermutations:
         second rotation, and failed inside sympy; an unknown method
         failed there as ``NotImplementedError``.
 
+    See Also
+    --------
+    PlainChanges : every permutation, a swap of neighbours at a time.
+    Peals : the peals Tintinnalogia names.
+
     Examples
     --------
     >>> structures = InterestingPermutations(nelements=4)
@@ -278,6 +283,11 @@ def dist(swap):
     int
         The cyclic distance between the two elements.
 
+    See Also
+    --------
+    transpose_permutation : moves a permutation along.
+    InterestingPermutations : orders its swaps by this distance.
+
     Notes
     -----
     The elements are read as points on a circle of ``swap.size``, so the
@@ -339,6 +349,11 @@ def transpose_permutation(permutation, step=1):
     ------
     ValueError
         If `step` would move a point below zero.
+
+    See Also
+    --------
+    dist : how far apart a swap reaches.
+    InterestingPermutations : permutations in meaningful sequences.
 
     Notes
     -----

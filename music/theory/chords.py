@@ -153,6 +153,11 @@ def invert(notes: tuple[int, ...], degree: int = 0, octaves: int = 1) \
     IndexError
         If `degree` is not a note of `notes`.
 
+    See Also
+    --------
+    chord : the chords to invert, by name.
+    add_seventh : extends a triad.
+
     Examples
     --------
     >>> invert(chord('major'), degree=0)

@@ -17,6 +17,12 @@ class PlainChanges:
     """
     Presents plain changes as swaps and acts in domains to make peals.
 
+    See Also
+    --------
+    Peals : the shorter peals Tintinnalogia names.
+    bell_tuning : frequencies for the bells to ring at.
+    InterestingPermutations : rotations, mirrors and the other groups.
+
     Examples
     --------
     >>> peal = PlainChanges(4)

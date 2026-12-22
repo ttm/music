@@ -65,6 +65,10 @@ def render_oversampled(
     ImportError
         If SciPy is missing. Install with `pip install 'music[antialias]'`.
 
+    See Also
+    --------
+    bandlimited_note : a waveform at one fixed pitch, without this cost.
+
     Notes
     -----
     Decimates with `scipy.signal.resample_poly` through a Kaiser-window

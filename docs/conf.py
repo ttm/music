@@ -49,6 +49,9 @@ autodoc_default_options = {
     "show-inheritance": True,
 }
 autodoc_typehints = "description"
+# A signature shows a default as the source writes it, WAVEFORM_TRIANGULAR,
+# where its value would print as the ends of a table of 16,384 numbers.
+autodoc_preserve_defaults = True
 autodoc_member_order = "bysource"
 
 intersphinx_mapping = {

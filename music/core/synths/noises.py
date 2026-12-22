@@ -73,6 +73,13 @@ def noise(noise_type: str | float = "brown", duration: float = 2,
         render as silence or as an unrelated slope, a slope of NaN as NaN,
         and an empty band as silence.
 
+    See Also
+    --------
+    gaussian_noise : noise in one band, Gaussian in its samples.
+    modulated_noise : noise whose amplitude moves at a rate.
+    fir : gives a noise a spectrum you design.
+    reverb : whose tail is a noise that decays.
+
     Notes
     -----
     Every colour is the article's [1]: the inverse transform of a
@@ -275,6 +282,10 @@ def gaussian_noise(mean: float = 1, std: float = 0.5, duration: float = 2,
         ``sample_rate`` is not positive, or ``seed`` is not a whole number
         in [0, 2**64).
 
+    See Also
+    --------
+    noise : noise of a colour, over as wide a band as you ask.
+
     Notes
     -----
     The band includes both of its ends, as :func:`noise`'s does, and
@@ -375,6 +386,11 @@ def silence(duration: float = 1.0, sample_rate: int | None = None,
         negative ones included, gives an empty one, as :func:`noise` and
         :func:`note` do; a negative one used to raise numpy's "negative
         dimensions are not allowed".
+
+    See Also
+    --------
+    horizontal_stack : puts it between two sounds.
+    mix_with_offset : starts a sound late without one.
 
     Examples
     --------

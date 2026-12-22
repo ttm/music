@@ -64,6 +64,12 @@ def proportional(factor: float = 1 / 100, offset: float = 0.0) \
     callable
         A function of one frequency, for :class:`Bonds`.
 
+    See Also
+    --------
+    inversely_proportional : falls as the frequency rises.
+    stepped : changes at thresholds.
+    Bonds : ties the characteristics of a note to bonds such as these.
+
     Examples
     --------
     >>> rate = proportional(1 / 100)
@@ -99,6 +105,12 @@ def inversely_proportional(numerator: float = 1000.0,
     ValueError
         When called with a frequency of zero.
 
+    See Also
+    --------
+    proportional : rises with the frequency.
+    stepped : changes at thresholds.
+    Bonds : ties the characteristics of a note to bonds such as these.
+
     Examples
     --------
     >>> depth = inversely_proportional(1000)
@@ -132,6 +144,12 @@ def stepped(thresholds: Sequence[tuple[float, float]],
     -------
     callable
         A function of one frequency, for :class:`Bonds`.
+
+    See Also
+    --------
+    proportional : rises with the frequency.
+    inversely_proportional : falls as the frequency rises.
+    Bonds : ties the characteristics of a note to bonds such as these.
 
     Notes
     -----

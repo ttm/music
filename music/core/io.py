@@ -217,6 +217,12 @@ def read_audio(filename, return_sample_rate=False):
         came out at 44.1 kHz, a semitone and a half flat and 9 % long, and
         nothing said so. Ask for the rate, or set it, and the warning goes.
 
+    See Also
+    --------
+    write_audio : writes a file in the format its name's ending gives.
+    set_sample_rate : the rate every routine works at by default.
+    play_audio : plays a sound rather than reading one.
+
     Examples
     --------
     >>> write_audio(note(freq=440, duration=0.5), "tone.flac")
@@ -570,6 +576,10 @@ def play_audio(
     RuntimeError
         If it is, but cannot find the PortAudio library it plays through,
         which Linux distributions package separately.
+
+    See Also
+    --------
+    write_audio : writes the sound to a file instead.
 
     Notes
     -----

@@ -160,6 +160,11 @@ def sing(text="Joy-ful, joy-ful, we a-dore thee, God of glo-ry, Lord of love;",
         transposition are written into a configuration the engine runs as
         Perl, so anything else there would be run as code.
 
+    See Also
+    --------
+    setup_engine : clones the engine the second backend runs.
+    note_with_vibrato : a sung note without the words.
+
     Notes
     -----
     Measured, a note of 0 at the defaults sings at 130.8 Hz, MIDI 48, and

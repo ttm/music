@@ -61,6 +61,12 @@ def waveform_table(kind: str,
     ValueError
         If `kind` is not one of WAVEFORMS, or `size` is not positive.
 
+    See Also
+    --------
+    PrimaryTables : the four waveforms at a size of your choosing, with a plot.
+    bandlimited_note : a waveform without the partials its pitch cannot hold.
+    note : reads a table at a frequency.
+
     Examples
     --------
     >>> waveform_table('square', 4)
@@ -168,6 +174,14 @@ def horizontal_stack(*arrays: ArrayLike) -> NDArray[np.float64]:
         A numpy array representing the horizontal stack of input arrays.
         No arrays stack to no samples.
 
+    See Also
+    --------
+    mix : the sum of two sounds, which play together.
+    mix_many : the sum of any number of them, each at its offset.
+    cross_fade : two sounds joined over an overlap.
+    adsr : brings a note to silence at its ends, so that joining notes does not
+           click.
+
     Notes
     -----
     The article's concatenation, ``eq:concatenacao`` [1]: the samples of
@@ -239,6 +253,11 @@ def db_to_amp(db_difference: float) -> float:
         The difference in amplitude corresponding to the input difference
         in decibels.
 
+    See Also
+    --------
+    amp_to_db : the inverse, decibels from a ratio of amplitudes.
+    loud : a transition by a number of decibels.
+
     Notes
     -----
     The article's relation between a level and an amplitude [1]:
@@ -287,6 +306,10 @@ def amp_to_db(amplitude_difference: float) -> float:
         If the ratio is negative, which no number of decibels is. It came
         back as NaN behind numpy's warning, and zero as minus infinity
         behind another.
+
+    See Also
+    --------
+    db_to_amp : the inverse, a ratio of amplitudes from decibels.
 
     Notes
     -----
@@ -338,6 +361,11 @@ def hz_to_midi(hertz_value: float) -> np.float64:
         hearing: an array of frequencies with silent frames at 0 Hz
         converts without numpy's warning about a logarithm of zero.
 
+    See Also
+    --------
+    midi_to_hz : the inverse, a frequency from a note number.
+    interval_between : the semitones between two frequencies.
+
     Examples
     --------
     >>> float(hz_to_midi(440))
@@ -365,6 +393,12 @@ def midi_to_hz(midi_value: float) -> float:
     float
         The frequency value in Hertz corresponding to the input MIDI note
         number.
+
+    See Also
+    --------
+    hz_to_midi : the inverse, a note number from a frequency.
+    midi_to_hz_interval : the ratio of an interval, rather than a frequency.
+    pitch_to_freq : frequencies from semitones above one of your own.
 
     Examples
     --------
@@ -434,6 +468,12 @@ def pitch_to_freq(
     list
         A list of frequencies calculated from the given semitones and starting
         frequency.
+
+    See Also
+    --------
+    scale : a scale's semitones, which this takes.
+    chord : a chord's semitones, which this takes.
+    midi_to_hz : a frequency from a MIDI note number.
 
     Examples
     --------
@@ -568,6 +608,12 @@ def mix_stereo(
         its own words, a broadcast between a pair and a triple, even with
         no second sound to mix.
 
+    See Also
+    --------
+    mix : the same sum for two mono sounds.
+    mix_many : the sum of a list of sounds, mono or stereo.
+    convert_to_stereo : two channels from one.
+
     Notes
     -----
     If `second_sonic_vector` is not provided, the `end` parameter is ignored.
@@ -637,6 +683,10 @@ def resolve_stereo(afunction, argdict, stereo_vars=('sonic_vector',)):
     numpy.ndarray
         Stereo output of the function.
 
+    See Also
+    --------
+    convert_to_stereo : two channels from one.
+
     Examples
     --------
     >>> stereo = convert_to_stereo(note(440, 0.1))
@@ -686,6 +736,12 @@ def convert_to_stereo(sound_vector: ArrayLike) -> NDArray[np.float64]:
     ValueError
         If the sound has no dimensions or more than two: a number failed
         as an ``IndexError``, and a third axis was taken for channels.
+
+    See Also
+    --------
+    mix_stereo : the sum of two stereo sounds.
+    pan_transitions : moves a sound between the channels by their gains.
+    localize : places a sound by each ear's delay and level.
 
     Examples
     --------
@@ -1153,6 +1209,13 @@ def pan_transitions(p=((1, 1), (1, 0), (0, 1), (1, 1)), d=(2, 2, 2),
         amplitude: they are laws of a channel's power and loudness, which
         have no sign.
 
+    See Also
+    --------
+    localize_linear : a source moved in a line, with the delay between the ears
+                      as well as the level.
+    spatial_motion : a source moved back and forth at a set rate.
+    convert_to_stereo : two channels from one, alike.
+
     Notes
     -----
     Each pan transition i takes the amplitude of channel c from p[i][c]
@@ -1297,6 +1360,15 @@ def mix_many(sonic_vectors, end=False, offset=0, sample_rate=None):
         than there are sounds, or holds a negative one. Each failed in
         Python's words or numpy's, and an array of offsets, which is
         taken now as a list is, failed as numpy's ambiguous truth value.
+
+    See Also
+    --------
+    mix : the same sum for two sounds.
+    mix_with_offset : two sounds, the second a number of seconds after the
+                      first.
+    mix_many_with_offsets : any number, each offset from the mix so far.
+    mix_stereo : the sum of two stereo sounds.
+    horizontal_stack : sounds one after another, rather than together.
 
     Notes
     -----
@@ -1589,6 +1661,11 @@ def rhythm_to_durations(durations=(4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 4),
         to nothing. A frequency of zero, and parts summing to zero, failed
         dividing by zero; a negative duration came back negative; and a
         cell of its span alone was dropped, its time with it.
+
+    See Also
+    --------
+    horizontal_stack : joins the notes made with these durations.
+    Sequencer : places notes at start times instead.
 
     Notes
     -----

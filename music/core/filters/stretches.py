@@ -38,6 +38,11 @@ def stretches(x, durations=(1, 4, 8, 12), sample_rate=None):
         asked for. Also if ``sample_rate`` is not positive, or ``x`` is not
         mono or two-channel stereo.
 
+    See Also
+    --------
+    horizontal_stack : repeats a sound as it is.
+    rhythm_to_durations : durations from a rhythm, which this takes.
+
     Notes
     -----
     Each repeat is the whole fragment read faster or slower, as a tape

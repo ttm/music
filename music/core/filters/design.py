@@ -58,6 +58,11 @@ def fraction_of(freq: float, sample_rate: int | None = None) -> float:
     ValueError
         If `freq` is not positive or `sample_rate` is not positive.
 
+    See Also
+    --------
+    low_pass : takes its cutoff as such a fraction.
+    band_pass : takes its centre and its bandwidth as such fractions.
+
     Examples
     --------
     >>> fraction_of(4410, sample_rate=44100)

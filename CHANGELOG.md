@@ -80,6 +80,10 @@
   amplitudes of its carrier and sidebands, and `spatial_motion` says it
   sweeps between two directions, where it said it orbits.
 
+- **Signatures name their default tables.** The reference printed the ends
+  of an array of 16,384 numbers where it now says `WAVEFORM_TRIANGULAR`.
+  And 44 docstrings gained a See Also.
+
 ## [2.3.2] - 2026-12-13
 
 ### Changed

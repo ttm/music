@@ -24,6 +24,11 @@ def print_peal(peal, hunts=(0, 1)):
     ImportError
         If termcolor is not installed: ``pip install 'music[structures]'``.
 
+    See Also
+    --------
+    Peals : the peals to print.
+    PlainChanges : every row there is, once.
+
     Notes
     -----
     There are eight colours, so from the ninth bell on they repeat. A
@@ -75,6 +80,12 @@ class Peals(InterestingPermutations, GenericPeal):
     ``act`` and ``act_all`` for -- ``act("some_peal", domain)``. That is a
     different operation from :meth:`PlainChanges.act`, which acts the one
     peal the object was built from and takes the domain first.
+
+    See Also
+    --------
+    PlainChanges : every row there is, once.
+    bell_tuning : frequencies for the bells to ring at.
+    print_peal : prints the rows in colour.
 
     Notes
     -----

@@ -52,6 +52,11 @@ def normalize_mono(sonic_vector: ArrayLike,
         zero-size reduction, which names the line rather than the
         mistake.
 
+    See Also
+    --------
+    normalize_stereo : the same for two channels.
+    write_wav_mono : which normalizes what it writes unless told not to.
+
     Examples
     --------
     >>> normalize_mono([-1., -.5, 0., .5, 1.])  # already normalized
@@ -114,6 +119,11 @@ def normalize_stereo(sonic_vector: ArrayLike, remove_bias: bool = True,
         an empty render means. Or if it has more than two channels: this
         normalized the first two and returned the rest as they were.
         :func:`music.convert_to_stereo` folds them into two.
+
+    See Also
+    --------
+    normalize_mono : the same for one channel.
+    write_wav_stereo : which normalizes what it writes unless told not to.
 
     Examples
     --------

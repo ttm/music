@@ -45,6 +45,10 @@ class PrimaryTables:
     size : int
         The number of samples for each waveform table.
 
+    See Also
+    --------
+    waveform_table : one of these waveforms, as an array.
+
     Examples
     --------
     >>> primary_tables = PrimaryTables()

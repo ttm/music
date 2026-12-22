@@ -45,6 +45,10 @@ class GenericPeal:
         Acts all peals on the specified domain.
 
 
+    See Also
+    --------
+    Peals : the peals Tintinnalogia names, built on this.
+
     Examples
     --------
     >>> peal = GenericPeal()

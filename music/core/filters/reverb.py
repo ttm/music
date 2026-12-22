@@ -57,6 +57,11 @@ def reverb(duration: float = 1.9, first_phase_duration: float = 0.15,
 
         If ``seed`` is not a whole number in [0, 2**64).
 
+    See Also
+    --------
+    fir : convolves a sound with any impulse response.
+    noise : what the tail is made of.
+
     Notes
     -----
     The impulse response has the article's two periods [1]. Over the

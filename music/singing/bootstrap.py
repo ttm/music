@@ -84,6 +84,12 @@ def setup_engine(method="http"):
         so as an exit status; this says which directory, and leaves what
         is in it alone.
 
+    See Also
+    --------
+    sing : sings with it, as its second backend.
+    get_engine : the path of the one already cloned.
+    make_test_song : a short phrase, to check that it works.
+
     Examples
     --------
     >>> setup_engine()                      # doctest: +SKIP
@@ -123,6 +129,11 @@ def make_test_song():
     -------
     ndarray
         The PCM samples of the sung phrase.
+
+    See Also
+    --------
+    setup_engine : clones the engine this sings with.
+    sing : sings a lyric of your own.
 
     Examples
     --------

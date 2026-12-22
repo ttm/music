@@ -13,7 +13,7 @@ def fir(samples, sonic_vector, freq=True, max_freq=True):
         A sequence of absolute values for the frequencies (if freq=True) or
         samples of an impulse response.
     sonic_vector : array_like
-        An one-dimensional array with the PCM samples of the signal (e.g.
+        A one-dimensional array with the PCM samples of the signal (e.g.
         sound) for the FIR filter to be applied to.
     freq : boolean
         Set to True if samples holds frequency amplitude absolute values or
@@ -41,6 +41,12 @@ def fir(samples, sonic_vector, freq=True, max_freq=True):
         "object too deep for desired array", which name neither the
         argument nor the problem.
 
+    See Also
+    --------
+    iir : a filter with feedback, from its coefficients.
+    reverb : a room's response, and a sound in it.
+    localize_hrtf : a measured ear's response, one for each channel.
+
     Notes
     -----
     The signal is convolved with a kernel :math:`h` of :math:`N`
@@ -53,8 +59,8 @@ def fir(samples, sonic_vector, freq=True, max_freq=True):
     With `freq` false, `samples` is :math:`h` itself. With it true,
     `samples` are the absolute values of the frequency components, and
     :math:`h` is their inverse transform with every phase zero, centred,
-    so the filter is linear phase and leaves the phases of the signal's
-    components where they were.
+    so the filter is linear phase: every component of the signal keeps
+    its phase but for one delay they all share, half the kernel.
 
     A magnitude response is applied by convolving with its inverse
     transform, not with the magnitudes themselves. Convolving with them
@@ -108,8 +114,8 @@ def iir(sonic_vector, a, b):
     Parameters
     ----------
     sonic_vector : array_like
-        An one-dimensional array representing the signal (potentially a sound)
-        for the filter to by applied to.
+        A one-dimensional array with the PCM samples of the signal (e.g.
+        sound) for the filter to be applied to.
     a : iterable of scalars
         The feedforward coefficients.
     b : iterable of scalars
@@ -133,6 +139,14 @@ def iir(sonic_vector, a, b):
         empty. The path short filters take reads ``a[0]`` first, so an
         empty ``a`` failed as numpy's ``IndexError``, and a number in
         place of either array failed in Python's words, or in numpy's.
+
+    See Also
+    --------
+    low_pass : computes the coefficients of a low pass.
+    high_pass : computes those of a high pass.
+    band_pass : computes those of a band pass.
+    band_reject : computes those of a band reject.
+    fir : a filter without feedback, from its response.
 
     Notes
     -----

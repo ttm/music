@@ -1,6 +1,6 @@
 # Repository findings and roadmap
 
-What is open comes first, in order of priority, as of 2026-12-22. The
+What is open comes first, in order of priority, as of 2026-12-23. The
 rest is the record, in the order it happened, of what each review and
 release since 1.8.1 found and did. A section of the record says what was
 so when it was written, and only the list below says what is still open.
@@ -10,29 +10,23 @@ so when it was written, and only the list below says what is still open.
 ### First
 
 1. **Release what `master` has.** In 2.3.2 a linear `adsr` falls to an
-   amplitude of -5 before its sustain, which `master` corrects. And the site
-   describes `master`, while its sidebar says 2.3.2, which has neither
-   `bell_tuning` nor `music-sonify`, nor the bands of the MCP server's
-   `render_noise`. The next release is a minor one, since these are new.
-2. **Measure the tests of the code added since 2.3.2.** `music/sonify.py`
-   and `music/structures/tuning.py` are in no mutation area, nor is
-   `music/__main__.py`, and `music/mcp.py` took its bands of noise after
-   its run. Done when `tools/mutation_audit.py` has them in an area, the
-   survivors have been read, and `MUTATION_AUDIT.md` has the runs.
-3. **Test on Python 3.15, and decide about 3.10.** 3.15 came out on
-   2026-10-09. CI and the classifiers stop at 3.14, and the package has
-   not been tried on it; NumPy and SciPy have wheels for it. 3.10 had its
-   last release on 2026-10-01, and the newest NumPy, SciPy and MCP SDK
-   need a later Python, so there CI tests older ones. Nothing says how
-   long the package supports a Python: whatever is decided is worth
-   writing in the README, beside the version it requires.
-4. **Check the rate of a measured response.** The KEMAR responses are at
-   44.1 kHz, and at another rate they place the source somewhere else.
-   `hrir` and `localize_hrtf` say so in their docstrings, and nothing
-   checks. `hrir` could resample them to the rate in use, or warn when it
-   is not theirs. CI could fetch them, too: the tests that read the real
-   measurements skip without them, so there they never run.
-5. **Render a long session in parts.** A session is one array. Measured on
+   amplitude of -5 before its sustain, and `trill`, `cross_fade`,
+   `isochronic_tones`, `localize2` and the oscillators at a negative phase
+   each have a case where they do not render their equation, all of which
+   `master` corrects. And the site describes `master`, while its sidebar
+   says 2.3.2, which has neither `bell_tuning` nor `music-sonify`, nor the
+   symmetric scales, the measured responses at the rate in use or the
+   bands of the MCP server's `render_noise`. The next release is a minor
+   one, since these are new.
+2. **Support Python 3.15, and decide about 3.10.** 3.15 came out on
+   2026-10-09. CI tries the suite on it, in a job that fails nothing, and
+   the classifiers stop at 3.14 until that passes. All it installs has
+   wheels for 3.15; praat-parselmouth, which singing needs, had none on
+   2026-12-23. 3.10 had its last release on 2026-10-01, and the newest
+   NumPy, SciPy and MCP SDK need a later Python, so there CI tests older
+   ones. Nothing says how long the package supports a Python: whatever is
+   decided is worth writing in the README, beside the version it requires.
+3. **Render a long session in parts.** A session is one array. Measured on
    ten minutes, rendering it takes five times its size in memory, and
    rendering and writing it eight, so an hour of stereo at 44.1 kHz takes
    13 and 21 GB. SSTIM's plans run to two hours. The documentation's
@@ -44,7 +38,7 @@ so when it was written, and only the list below says what is still open.
 
 ### For the ear
 
-6. **Run the listening tests**
+4. **Run the listening tests**
    ([#125](https://github.com/ttm/music/issues/125)). The tools prepare
    blinded pairs and a blank form. No claim about what a listener hears
    rests on them yet, and no default changes until one does. Nobody has
@@ -53,27 +47,23 @@ so when it was written, and only the list below says what is still open.
 
 ### Features, by the next real use
 
-7. **The article's symmetric scales, by name,** in `music.scale`:
-   chromatic, whole tones, minor thirds, major thirds and tritones. They
-   are the one equation the article labels, `eq:escSim`, that the package
-   does not have, and five short rows in a table.
-8. **Waveform tables from recordings,** from WAV before any SoundFont
+5. **Waveform tables from recordings,** from WAV before any SoundFont
    parsing ([#3](https://github.com/ttm/music/issues/3)).
-9. **A tuning sounded as an ambience**
+6. **A tuning sounded as an ambience**
    ([#1](https://github.com/ttm/music/issues/1)), now that `bell_tuning`
    gives the tuning.
-10. **Singing that asks espeak-ng only for the phonemes**
-    ([#5](https://github.com/ttm/music/issues/5)): vowels from their
-    spectra, beside the speech engine rather than instead of it, since
-    consonants are where it would be weak. Smaller, on the way: a
-    pitch-synchronous overlap-add in NumPy, which would remove
-    praat-parselmouth, a compiled dependency. Worth it only if it sounds
-    as good.
-11. **Counterpoint, harmonic expansion and modulation,** which the
-    companion paper describes and `music.theory` does not have. No issue
-    asks for them yet.
-12. **A head-related transfer function the package computes,** for the
-    directions nobody measured.
+7. **Singing that asks espeak-ng only for the phonemes**
+   ([#5](https://github.com/ttm/music/issues/5)): vowels from their
+   spectra, beside the speech engine rather than instead of it, since
+   consonants are where it would be weak. Smaller, on the way: a
+   pitch-synchronous overlap-add in NumPy, which would remove
+   praat-parselmouth, a compiled dependency. Worth it only if it sounds
+   as good.
+8. **Counterpoint, harmonic expansion and modulation,** which the
+   companion paper describes and `music.theory` does not have. No issue
+   asks for them yet.
+9. **A head-related transfer function the package computes,** for the
+   directions nobody measured.
 
 ### Waiting on others
 
@@ -117,11 +107,6 @@ so when it was written, and only the list below says what is still open.
 - **`print_peal` runs two-digit bells together,** from ten bells on, and
   **`convert_to_stereo` and `stretches` name their sound** `sound_vector`
   and `x` where every other routine says `sonic_vector`.
-- **A scheduled check of the documentation's links.** No job checks them.
-  `sphinx-build -b linkcheck docs <folder>` did on 2026-12-22, and all
-  answered but one: the page of the Audio Engineering Society that
-  `recipes/sweeps.rst` cites refuses programs, so a job would have to
-  leave it out.
 - **A shorter install line for contributors.** `.[dev,docs]` would be
   enough again if `dev` brought every extra its checks need, as it brings
   `structures`. The cost is on an Intel Mac, where `mcp` needs a step
@@ -1485,6 +1470,46 @@ told a reader to do was done, in a fresh clone.
   problems; the reference of the MCP server's tools as Python; how to add
   a recipe; a See Also in 44 docstrings; and signatures that name a
   default table rather than print it.
+
+What it found and did not do is in [Open tasks](#open-tasks).
+
+## Completed: every option against its equation, 2026-12-23
+
+The linear `adsr` had been wrong behind a default that was right, so every
+option of every routine that computes a sound was compared with its
+equation, computed apart from the package. The options agreed but for
+five, and the comparison is now `tests/test_documented_equations.py`.
+
+- **Five more defects, each at an edge.** A table was read an entry late
+  below a phase of zero, by a cast that goes towards zero where `eq:lut`
+  has a floor; `trill` dropped a last note that ended on a fraction of a
+  sample; `cross_fade` overlapped a sample more than it faded, over the
+  same fractions; rounding in binary made some of `isochronic_tones`'
+  pulses a sample longer than others; and `localize2` did not move the
+  highest component of a sound of an odd length. The reference has the
+  first one too.
+- **A test had the first one's mistake.** It computed the entry it expected
+  with the cast the code used. It was found when the mutation audits
+  stopped on it. The entries are written out now.
+- **Docstrings described equations in words.** The seven stimuli, the
+  localizations, the fades and the normalizations were among them. Each
+  displays its equation, and a test names the 18 routines that have none
+  to display, with the reason. Writing them out found the formula for
+  tuplets in `rhythm_to_durations` to be another case's.
+- **The article's equations have a page,** `docs/equations.rst`: each by
+  its published number, what it states, and the routines that compute it.
+- **`hrir` gives a measured response at the rate in use,** where it gave
+  the samples of 44.1 kHz at any rate, which place a source elsewhere. The
+  interpolation was measured over all 710 directions.
+- **The symmetric scales are in `music.scale`,** so no equation the article
+  labels is left out of the package.
+- **The code added since 2.3.2 is in the mutation audits,** which found
+  what its tests did not pin, among it the help and the refusals of
+  `music-sonify`, a band of noise open below, and a tenor of 1 Hz.
+- **Two checks run every week,** in a workflow no push waits for: the tests
+  that read the KEMAR measurements, fetched each time, which had never run
+  in CI, and the documentation's links, but for one page that refuses
+  programs.
 
 What it found and did not do is in [Open tasks](#open-tasks).
 

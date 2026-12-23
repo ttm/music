@@ -1,0 +1,54 @@
+name: What others serve
+
+# Two checks that need other people's servers: the measured responses
+# `music.setup_hrtf` fetches, and the documentation's links. They run every
+# week and on demand, and in no job a push waits for, since a server that
+# is down is no fault of the change being pushed. A red run here is one to
+# read, and perhaps to run again.
+
+on:
+  schedule:
+    - cron: '41 6 * * 1'    # Mondays, 06:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kemar:
+    name: The measured responses
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install the package and its dev extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[dev]'
+      - name: Fetch the measurements
+        # Not cached, on purpose: that they can still be fetched is half
+        # of what this job checks.
+        run: python -c "import music; print(music.setup_hrtf())"
+      - name: Test against them
+        # In every other job the tests of the measurements themselves
+        # skip, and what runs is a made-up set in the same layout.
+        run: pytest -v tests/test_hrtf_dataset.py
+
+  links:
+    name: The documentation's links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install the package and its docs extras
+        # As docs.yml does, but for what the Listen page's sounds need: a
+        # link does not depend on them, and only the HTML build insists.
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[docs,sstim]'
+      - name: Follow every link
+        run: sphinx-build -b linkcheck docs docs/_build/linkcheck

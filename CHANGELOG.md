@@ -1,6 +1,39 @@
 ## [Unreleased]
 
+### Note for anyone upgrading
+
+- **Some calls return other samples, each where what they returned was not
+  their equation.** They are a linear `adsr`, or `adsr_stereo`; an
+  oscillator read at a phase below zero, which a negative `phase` or
+  frequency gives; `isochronic_tones` where rounding had made some pulses
+  longer than others; a `cross_fade` of no whole number of samples, now a
+  sample longer; a `trill` whose last note had been dropped or whose notes
+  began a sample off; and `localize2`, of a sound of an odd number of
+  samples or with `method="brute"`. Each is described under *Fixed*. Any
+  other call to them returns what it did, sample for sample.
+- **`hrir` gives a measured response at the rate in use.** At 44.1 kHz it
+  returns the measurement, as before. At another rate it returned that
+  same measurement and now interpolates it, so its length changes: 558
+  samples at 48 kHz. Pass `sample_rate=44100` for the measurements as they
+  are, at any rate.
+
 ### Added
+
+- **Measured responses at any sample rate.** The KEMAR responses are at
+  44.1 kHz, and a sound at another rate was placed somewhere else by them,
+  since the delay between the ears is counted in samples: a click from the
+  right reached the far ear 0.67 ms after the near one at 48 kHz, and 0.33
+  at 96, where the measured delay is 0.73. `hrir` interpolates the response
+  to the rate in use, or to its new `sample_rate`. From 22,050 Hz up, over
+  all 710 directions, the filter it returns is the one measured to within
+  0.5 % of its largest gain, from 100 Hz to nine tenths of the lower
+  Nyquist frequency.
+
+- **The article's five symmetric scales, by name.** `music.scale` knows
+  "chromatic", "whole tones", "minor thirds", "major thirds" and
+  "tritones", from `eq:escSim`, and `music.SYMMETRIC_SCALES` holds them.
+  They were the last of the article's equations that the package did not
+  have.
 
 - **A ring of bells can be tuned the way Tintinnalogia tunes it.**
   `music.bell_tuning(n, tenor=220)` returns the frequencies of `n`
@@ -80,6 +113,40 @@
   expected it. The exponential envelope, which is the default, is as it
   was.
 
+- **A trill plays every note its duration holds.** `trill` compared the
+  end of each note, with its fraction of a sample, with the whole samples
+  of the duration, and dropped a last note that ended on a fraction:
+  0.75 s at 4 notes a second, at 22,050 Hz, gave two notes and 0.5 s of
+  sound, and gives three now. And 19 notes a second for a second at 8 kHz
+  came out a sample short, by a rounding in binary. A note's end is
+  counted as every duration in the package is.
+
+- **A cross-fade overlaps exactly what it fades.** The fades were cut to
+  the whole samples in `duration_ms`, and the overlap was one sample longer
+  whenever it held a fraction of one. A sound crossfaded into itself with
+  linear fades over 5 ms at 44.1 kHz, 220.5 samples, peaked half a percent
+  over its level, and over 0.5 ms five percent. It stays level now.
+
+- **Isochronic pulses are all as long as the duty cycle says.**
+  `isochronic_tones` compared a phase with the duty cycle in binary
+  fractions, and where a pulse ends exactly on a sample the comparison
+  could go either way: at 10 pulses a second and a duty cycle of 0.4, 37
+  of 50 pulses were a sample longer than the others.
+
+- **An oscillator reads its table at the floor of its phase below zero
+  too.** `eq:lut` takes the floor, and the cast that did it goes towards
+  zero, which below zero is the entry after. `note_with_phase` with a phase
+  of -2.5, or `note` at -440 Hz, read an entry late while the phase was
+  negative: one of 16,384, or 0.0004 of a sine's amplitude at most, but a
+  sample out where the table has a jump. The MASS reference does the same,
+  and the test of that index computed what it expected by the same cast.
+
+- **`localize2` moves the highest component of a sound of odd length.** An
+  odd number of samples has one more pair of coefficients than was
+  counted. The last one stayed in the middle while the others moved to a
+  side, and with `method="brute"` was left out. That method also takes a
+  sound of a single sample now, which had failed in numpy's words.
+
 - **The singer names one missing part in the singular.** Without
   praat-parselmouth alone, `sing` said it needs praat-parselmouth, "which
   are not installed".
@@ -90,9 +157,33 @@
   `tools/article_coverage.py` read only the labels that begin with `eq:`,
   and the documents said that 46 of 47 were checked. The article labels 89:
   the four waveforms, the glissandi, the vibrato, the tremolo and the
-  signals of AM and FM were among those left out. 87 are cited by a test
-  now. The other two are a schema, and the symmetric scales, which the
-  package does not have.
+  signals of AM and FM were among those left out. 88 are cited by a test
+  now, and the other is a schema, which no test could settle.
+
+- **The article's equations have a page, by number.** `docs/equations.rst`
+  goes from each of the 88 equations the article numbers to what it states
+  and the routines that compute it, and marks those the article prints
+  differently. In the reference, each equation a docstring names is a link
+  to its row, by its number.
+
+- **Every routine that computes a sound displays its equation.** The seven
+  stimuli, the localizations, the fades, the normalizations, `trill`,
+  `gaussian_noise`, `bandlimited_note` and `bell_tuning`, among others,
+  described theirs in words. A test holds any new one to it, and names the
+  18 with none to display, such as those made of other routines.
+
+- **The formula of a tuplet is the one computed.** `rhythm_to_durations`
+  gave, for rhythms written as frequencies, the formula that belongs to
+  those written as durations. The code had it right.
+
+- **The reference gives each parameter once.** 71 of its 132 pages listed
+  every parameter twice, the second time with nothing but its type. And an
+  equation wider than a phone breaks into lines instead of running off the
+  page.
+
+- **The common problems include two of `setup_hrtf`'s.** On a Mac, the
+  Python of python.org's installer fetches nothing over HTTPS until its
+  certificates are installed, and on Windows there may be no `gzip`.
 
 - **Every equation is named by the routine that computes it.** README and
   the site said that each routine states its equation, and many docstrings
@@ -172,7 +263,29 @@
 
 ### Tests
 
-- **41 more of the article's equations are cited by a test that checks
+- **Every option of every routine that makes a sound is compared with its
+  equation.** `tests/test_documented_equations.py` computes the equation
+  each docstring displays apart from the package, on tables of random
+  entries, at three sample rates and with lengths counted in exact
+  fractions. The comparison found the five defects above that follow the
+  linear `adsr`, each at an edge the tests of the defaults did not reach.
+  An option that nothing there compares fails a test.
+
+- **The mutation audits cover the modules added since 2.3.2.**
+  `music/sonify.py`, `music/structures/tuning.py` and `music/__main__.py`
+  are each in an area, and the bands of `render_noise` were measured with
+  the rest of the MCP server. What the audits left standing has a test, or
+  a reason in `MUTATION_AUDIT.md`.
+
+- **CI tries Python 3.15.** Its job is on trial, and fails nothing if it
+  fails. The classifiers name 3.15 once the suite passes on it.
+
+- **What others serve is checked every week.** A scheduled workflow fetches
+  the KEMAR measurements and runs the tests that read them, which skip in
+  every other job, and follows every link in the documentation. No push
+  waits for it, since a server that is down is no fault of a change here.
+
+- **42 more of the article's equations are cited by a test that checks
   them.** Two had one that did not say so. The others are written out in
   NumPy and compared with what the package renders: the waveforms, a
   glissando by ratio and by step, a transition of level, a vibrato, a

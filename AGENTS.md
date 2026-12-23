@@ -28,6 +28,10 @@ the exact lower bounds `pyproject.toml` declares.
 - **Test the samples, not the shape.** A test asserts what a routine
   computes against the equation, the article or a measurement, not only
   its length or type.
+- **Display the equation of a routine that computes a sound** in its
+  docstring, and compare each option with it, computed apart from the
+  package, in `tests/test_documented_equations.py`. An equation of the
+  article is named by its label and has a row in `docs/equations.rst`.
 - **Run every example you write.** `--doctest-modules` runs each `>>>`, and
   the tests run every code block in the README, the documentation and
   the recipes, in order. Write the example, run it, then believe it.

@@ -29,9 +29,10 @@ Run them with those options: a bare `pytest` passes at any coverage, and
 without `-W` the documentation builds over a docstring numpydoc cannot
 parse.
 
-Lint, types and tests run on **Python 3.10 through 3.14**. The docs
-build, the examples and the figures check run once each. CI has three jobs
-besides, for what a checkout does not show:
+Lint, types and tests run on **Python 3.10 through 3.14**, and on 3.15 in a
+job that is on trial, whose failure fails nothing. The docs build, the
+examples and the figures check run once each. CI has three jobs besides, for
+what a checkout does not show:
 
 - The exact lower bounds `pyproject.toml` declares, installed and tested
   against, so the floors cannot drift into fiction.
@@ -39,6 +40,11 @@ besides, for what a checkout does not show:
   eCantorix engine skip where it is not installed.
 - The wheel, built, installed and run outside the checkout on Linux, macOS
   and Windows.
+
+Two workflows run once a week, for what depends on someone else and should
+hold no push up: the SSTIM tests against that project's newest release, and
+what other servers hold, the measured head-related responses and the pages
+the documentation links to.
 
 Coverage is at 100% and the gate fails below it. That is not a claim that
 every routine is correct — it is a claim that no line is unreached, which is
@@ -58,12 +64,24 @@ it to read before writing more:
   reference implements with this package's, sample for sample.
 - [`tests/test_article.py`](tests/test_article.py) checks routines against the
   article's numbered equations, citing each by its LaTeX label.
+- [`tests/test_documented_equations.py`](tests/test_documented_equations.py)
+  computes the equation each docstring displays, apart from the package, and
+  compares every option with it.
 - [`DISCREPANCIES.md`](DISCREPANCIES.md) records where the article, the
   reference and this package disagree, and which one the package follows.
 
-If you add a routine that implements something the article states, cite the
-equation and check the samples against it. `tools/article_coverage.py` will
-tell you what is already covered.
+If you add a routine that computes a sound, display its equation in the
+docstring and compare each option with it, in
+`tests/test_documented_equations.py`: computed from the equation, not by
+calling what the routine calls, since a test that repeats the code repeats
+its mistakes. Two tests there keep watch: one fails on a routine that
+displays no equation and is not listed with the reason, and one on an
+option that no comparison gives.
+
+If the equation is the article's, name it by its label, as in
+``` ``eq:lut`` ```, which the site turns into the equation's number, and add
+the routine to its row in [`docs/equations.rst`](docs/equations.rst).
+`tools/article_coverage.py` will tell you what is already covered.
 
 ## Examples are tests
 

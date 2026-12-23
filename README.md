@@ -40,8 +40,9 @@ note to a short stereo piece.
 📖 **[Where to start](https://ttm.github.io/music/choosing_an_api.html)** — the
 few routines a common task needs.
 📖 **[API reference](https://ttm.github.io/music/api.html)** — every routine
-documented with an example, and each of the article's equations with the
-routine that computes it.
+documented with an example, and with its equation where it computes a sound.
+📐 **[The article's equations](https://ttm.github.io/music/equations.html)** —
+all 88, by number, each with the routine that computes it.
 🧪 **[Recipes](https://ttm.github.io/music/#recipes)** — binaural beats,
 stimuli for PsychoPy and BIDS, sweeps, Shepard tones, test signals,
 sonification, spatial audio, singing, change ringing, and just thirds against
@@ -115,18 +116,18 @@ What it is not:
   permutation groups, change-ringing peals and plain changes.
 * **Music theory** as the MASS companion paper states it: the seven diatonic
   modes and the single step pattern each is a rotation of, the three minor
-  scales, the triads and the tetrads that extend them, the intervals and
-  their traditional names, and the harmonic series. All in semitones from
-  a tonic of zero, so a scale becomes frequencies and then sound in two
-  steps.
+  scales, the five symmetric ones, the triads and the tetrads that extend
+  them, the intervals and their traditional names, and the harmonic series.
+  All in semitones from a tonic of zero, so a scale becomes frequencies and
+  then sound in two steps.
 * **Filter design.** `iir` applies coefficients; `low_pass`, `high_pass`,
   `band_pass` and `band_reject` compute them, from the four designs the
   article specifies.
 * **Head-related transfer functions.** `setup_hrtf()` fetches the KEMAR
   measurements into your cache and `hrir()` reads a direction out of them,
-  so a source can be placed above you or behind you -- cues the geometric
-  `localize` cannot carry. The package ships no measurements and models no
-  head; it reads someone else's.
+  at the sample rate you work at, so a source can be placed above you or
+  behind you -- cues the geometric `localize` cannot carry. The package
+  ships no measurements and models no head; it reads someone else's.
 * **Bonds between a note's characteristics**, so a piece decides once how its
   notes behave rather than note by note -- a vibrato that speeds up as the
   line rises, a tremolo that only appears above middle C.
@@ -579,12 +580,14 @@ Concrete things the code itself is waiting for, rather than a wish list:
   for sample, 9 diverge for reasons it states, and in 4 the reference itself
   does not run.
   [`tests/test_article.py`](tests/test_article.py) checks the article's
-  equations instead of its code, and covers 87 of the 89 it labels: the
-  others are a schema, which no test could settle, and the symmetric
-  scales, which the package does not have. Routines without a MASS counterpart
-  also have signal-property and composition tests, and the mutation audits
-  measure, one area at a time, whether the assertions detect deliberate
-  implementation errors.
+  equations instead of its code, and covers 88 of the 89 it labels: the
+  other is a schema, which no test could settle.
+  [`tests/test_documented_equations.py`](tests/test_documented_equations.py)
+  computes the equation each routine displays, apart from the package and at
+  each option, whether MASS has that routine or not. Routines without a MASS
+  counterpart also have signal-property and composition tests, and the
+  mutation audits measure, one area at a time, whether the assertions detect
+  deliberate implementation errors.
   [`DISCREPANCIES.md`](DISCREPANCIES.md) is where the article, the reference
   implementation and this package are recorded as disagreeing, and
   [How the fidelity is checked](https://ttm.github.io/music/fidelity.html)
@@ -632,16 +635,16 @@ python tools/check_wheel.py --wheel dist/*.whl
 [pytest-xdist](https://pytest-xdist.readthedocs.io/) installed, `-n auto`
 shares them among the processor's cores.
 
-These checks run on every push to master and on every pull request; a
-branch pushed on its own runs none of them until a pull request is
-opened from it. Lint, types and
-tests run on **Python 3.10 through 3.14 on Linux**; a further Linux job
-installs the exact lower bounds `pyproject.toml` declares and runs the
-tests against those, so the floors cannot drift into fiction, and another
-sings with both backends and measures them against the score. The docs
-build, examples and figures run once each. Installed wheels are checked
-on **Linux, macOS and Windows with Python 3.12**. Sphinx treats
-documentation warnings as errors.
+These checks run on every push to master and on every pull request; a branch
+pushed on its own runs none of them until a pull request is opened from it.
+Lint, types and tests run on **Python 3.10 through 3.14 on Linux**, and on
+3.15 in a job that is on trial and fails nothing; a further Linux job
+installs the exact lower bounds `pyproject.toml` declares and runs the tests
+against those, so the floors cannot drift into fiction, and another sings
+with both backends and measures them against the score. The docs build,
+examples and figures run once each. Installed wheels are checked on **Linux,
+macOS and Windows with Python 3.12**. Sphinx treats documentation warnings as
+errors.
 
 `run_examples.py` exercises the code readers copy. A change that broke
 three examples once passed every package check. `assessment_figures.py`
@@ -668,6 +671,10 @@ network. MASS comparisons are documented in `RECONCILIATION.md` and
 unverified. Run the complete workflow during development with
 `python tools/release.py verify --mass ../mass`. See
 [RELEASING.md](RELEASING.md) for prerequisites and release behavior.
+
+What depends on other people's servers or releases runs weekly, where it
+holds no push up: the SSTIM tests against the newest SSTIM, the tests that
+read the measured head-related responses, and the documentation's links.
 
 Docstrings are [numpydoc](https://numpydoc.readthedocs.io/en/latest/format.html)
 style throughout, and the code follows

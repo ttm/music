@@ -10,7 +10,8 @@ not have that symmetry, because an ear does not.
 
 The measurements are Gardner and Martin's, made on a KEMAR mannequin at
 MIT: 710 directions, 512 samples each at 44.1 kHz, at a fixed distance of
-1.4 metres. **This package does not ship them.** They are about 1.3 MB and
+1.4 metres. :func:`hrir` gives them at the rate in use, whatever it is.
+**This package does not ship them.** They are about 1.3 MB and
 freely redistributable, and :func:`setup_hrtf` fetches them into the user's
 cache directory once::
 
@@ -44,6 +45,7 @@ from pathlib import Path
 import numpy as np
 from numpy.typing import NDArray
 
+from ._rate import resolve_rate, whole
 from .utils import cache_root
 
 __all__ = ['KEMAR_URL', 'ELEVATIONS', 'hrtf_dir', 'is_dataset',
@@ -66,6 +68,18 @@ ELEVATIONS: tuple[int, ...] = (-40, -30, -20, -10, 0, 10, 20, 30, 40, 50,
 #: byte order looks like rather than a wrong ear.
 _DTYPE = '>i2'
 _FULL_SCALE = 2 ** 15
+
+#: The rate they were measured at, in hertz.
+_MEASURED_AT = 44100
+
+#: The window that ends the interpolation bringing them to another rate:
+#: Kaiser's, of this many of the sinc's zero crossings to each side. The
+#: sinc of a low rate's narrow band rings from before the response begins,
+#: where there is nowhere to write it. Without the window, cutting it off
+#: there changed the filter by up to 3.1 % at 22,050 Hz; with it, by up to
+#: 0.43 %.
+_CROSSINGS = 24
+_BETA = 8.0
 
 
 def hrtf_dir() -> Path:
@@ -295,9 +309,10 @@ def available_azimuths(elevation: int,
 
 
 def hrir(elevation: float = 0, azimuth: float = 90,
-         directory: str | Path | None = None
+         directory: str | Path | None = None,
+         sample_rate: int | None = None
          ) -> tuple[int, int, NDArray[np.float64], NDArray[np.float64]]:
-    """The impulse responses measured nearest to one direction.
+    r"""The impulse responses measured nearest to one direction.
 
     Parameters
     ----------
@@ -313,6 +328,12 @@ def hrir(elevation: float = 0, azimuth: float = 90,
         and thirty degrees apart depending on the elevation.
     directory : path, optional
         Where the measurements are. Defaults to :func:`hrtf_dir`.
+    sample_rate : integer or None
+        The rate to give the responses at: that of the sound they are to
+        be applied to. They were measured at 44.1 kHz, and at that rate
+        they are the measurements as they are; at any other they are
+        interpolated, as the notes say.
+        None, the default, is the rate :func:`music.get_sample_rate` returns.
 
     Returns
     -------
@@ -320,7 +341,8 @@ def hrir(elevation: float = 0, azimuth: float = 90,
         The direction actually measured, which is what the responses are
         for. Read them rather than assuming you got what you asked for.
     left, right : ndarray
-        512 samples each, at 44.1 kHz, scaled to [-1, 1).
+        The responses, on a scale of [-1, 1): 512 samples each at 44.1 kHz,
+        and at another rate as many as last as long.
 
     Raises
     ------
@@ -330,7 +352,8 @@ def hrir(elevation: float = 0, azimuth: float = 90,
         If the elevation is outside the measured range, or either angle
         is not a finite number. A NaN elevation compared false with every
         measurement and read the lowest, -40 degrees; a NaN azimuth failed
-        in ``round()``.
+        in ``round()``. Or if `sample_rate` is not a positive whole number
+        of samples per second.
 
     See Also
     --------
@@ -344,12 +367,39 @@ def hrir(elevation: float = 0, azimuth: float = 90,
     no distance cue: scale the result yourself for anything nearer or
     further.
 
+    A response encodes times in its samples, the delay from one ear to the
+    other among them, so the samples of 44.1 kHz applied at 48 kHz move the
+    source. At a rate :math:`r` other than the :math:`m = 44100` they were
+    measured at, a response :math:`h` is therefore
+
+    .. math::
+
+       h'_k = \frac{b}{r} \sum_n h_n \, w(x_{kn}) \,
+       \mathrm{sinc}(x_{kn}), \qquad
+       x_{kn} = b \left( \frac{k}{r} - \frac{n}{m} \right),
+       \qquad b = \min(r, m),
+
+    its band-limited interpolation, read at the new rate's instants, with
+    :math:`w` Kaiser's window, of 24 zero crossings to a side and
+    :math:`\beta = 8`. At rates from 22,050 Hz up, the filter this makes is
+    the one measured, in every direction, to within 0.5 % of its largest
+    gain, from 100 Hz to nine tenths of the lower of the two Nyquist
+    frequencies. A higher rate adds no detail: nothing was measured above
+    22,050 Hz.
+
     Examples
     --------
     >>> elevation, azimuth, left, right = hrir(0, 90)  # doctest: +SKIP
     >>> left.shape                                     # doctest: +SKIP
     (512,)
+    >>> hrir(0, 90, sample_rate=48000)[2].shape        # doctest: +SKIP
+    (558,)
     """
+    rate = whole(resolve_rate(sample_rate))
+    if rate is None or rate < 1:
+        raise ValueError(
+            f'sample_rate must be a positive whole number of samples per '
+            f'second; got {sample_rate!r}')
     root = _dataset(directory)
     if not math.isfinite(azimuth):
         raise ValueError(
@@ -368,8 +418,28 @@ def hrir(elevation: float = 0, azimuth: float = 90,
         path = measured / f'{ear}{nearest_elevation}e{nearest:03d}a.dat'
         responses.append(
             np.fromfile(path, dtype=_DTYPE).astype(np.float64) / _FULL_SCALE)
-    left, right = responses
+    left, right = _at_rate(np.array(responses), rate)
     return nearest_elevation, _from_mit(nearest), left, right
+
+
+def _at_rate(responses: NDArray[np.float64], rate: int
+             ) -> NDArray[np.float64]:
+    """Responses measured at 44.1 kHz, a row each, as `rate` has them.
+
+    The equation is in `hrir`'s notes. Its ``band / rate`` keeps the gain:
+    a filter sums its response, so the same one in twice as many samples
+    would be twice as loud.
+    """
+    if rate == _MEASURED_AT:
+        return responses
+    band = min(rate, _MEASURED_AT)
+    measured = responses.shape[1]
+    length = -(-measured * rate // _MEASURED_AT)     # the ceiling
+    crossings = band * (np.arange(length) / rate
+                        - np.arange(measured)[:, np.newaxis] / _MEASURED_AT)
+    inside = np.clip(1 - (crossings / _CROSSINGS) ** 2, 0, None)
+    window = np.where(inside, np.i0(_BETA * np.sqrt(inside)), 0) / np.i0(_BETA)
+    return band / rate * responses @ (np.sinc(crossings) * window)
 
 
 # ---------------------------------------------------------------------

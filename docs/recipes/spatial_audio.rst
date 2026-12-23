@@ -62,7 +62,9 @@ direction, and ``localize_hrtf()`` filters a sound through them:
    music.write_wav_stereo(behind, "behind.wav")
 
 The package ships no measurements and models no head; it reads someone
-else's. A direction nobody measured is answered with the nearest one
+else's. They were made at 44.1 kHz, and :func:`music.hrir` gives them at the
+rate in use, so set that first, or give both the sound and the response the
+same ``sample_rate``. A direction nobody measured is answered with the nearest one
 somebody did, and :func:`music.available_azimuths` lists those at an
 elevation.
 

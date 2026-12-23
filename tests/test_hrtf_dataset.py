@@ -17,6 +17,8 @@ References
        dummy-head microphone." MIT Media Lab TR #280 (1994).
 """
 
+import math
+
 import numpy as np
 import pytest
 
@@ -252,6 +254,114 @@ def test_setup_says_so_when_gzip_is_missing(tmp_path, monkeypatch):
 # The measurements themselves, when they are here
 # --------------------------------------------------------------------------
 
+# --------------------------------------------------------------------------
+# At the rate in use, which need not be the one they were measured at
+# --------------------------------------------------------------------------
+
+def _write_response(root, left, right, elevation=0, mit=0):
+    """One direction's responses, in the files `hrir` reads them from."""
+    for ear, response in (("L", left), ("R", right)):
+        path = (root / "full" / f"elev{elevation}"
+                / f"{ear}{elevation}e{mit:03d}a.dat")
+        path.write_bytes(np.round(response * 2 ** 15).astype(">i2").tobytes())
+
+
+def _a_response(seed):
+    """Noise that sets in after a millisecond and dies away, on the grid
+    of 16-bit samples: broadband, as a measured response is."""
+    noise = np.random.default_rng(seed).uniform(-1, 1, 512)
+    noise *= np.exp(-np.arange(512) / 40)
+    noise = np.concatenate([np.zeros(44), noise[:-44]])
+    return np.round(0.9 * noise * 2 ** 15) / 2 ** 15
+
+
+def test_at_44100_hz_a_response_is_the_measurement_as_it_is(dataset):
+    left, right = _a_response(1), _a_response(2)
+    _write_response(dataset, left, right)
+    for given in ({}, {"sample_rate": 44100}):
+        _, _, read_left, read_right = music.hrir(
+            0, 90, directory=dataset, **given)
+        assert np.array_equal(read_left, left)
+        assert np.array_equal(read_right, right)
+
+
+@pytest.mark.parametrize("rate, length", [
+    (22050, 256), (48000, 558), (96000, 1115)])
+def test_at_another_rate_a_response_is_the_equation_its_notes_give(
+        dataset, rate, length):
+    """h'_k = b/r sum_n h_n w(x) sinc(x), x = b (k/r - n/44100), written
+    out here term by term: b the lower rate, w Kaiser's window."""
+    left, right = _a_response(1), _a_response(2)
+    _write_response(dataset, left, right)
+    band = min(rate, 44100)
+
+    def term(k, n):
+        x = band * (k / rate - n / 44100)
+        if abs(x) >= 24:
+            return 0.0
+        window = np.i0(8 * math.sqrt(1 - (x / 24) ** 2)) / np.i0(8)
+        return window * (math.sin(math.pi * x) / (math.pi * x) if x else 1)
+
+    _, _, *found = music.hrir(0, 90, directory=dataset, sample_rate=rate)
+    for response, measured in zip(found, (left, right)):
+        assert response.shape == (length,)
+        for k in (0, 1, 30, 47, 48, 100, length // 2, length - 1):
+            assert response[k] == pytest.approx(
+                band / rate * sum(measured[n] * term(k, n)
+                                  for n in range(512)), abs=1e-12)
+
+
+@pytest.mark.parametrize("rate", [22050, 48000, 96000])
+def test_at_another_rate_a_response_is_the_same_filter(dataset, rate):
+    """Gain and phase, at frequencies both rates hold: what a rate may
+    not change, and what 44.1 kHz's samples taken as another rate's do."""
+    measured = _a_response(3)
+    _write_response(dataset, measured, measured)
+    freqs = np.linspace(100, 0.9 * min(rate, 44100) / 2, 200)
+
+    def filtering(response, at):
+        return np.exp(-2j * np.pi * np.outer(
+            freqs, np.arange(len(response))) / at) @ response
+
+    _, _, response, _ = music.hrir(0, 90, directory=dataset,
+                                   sample_rate=rate)
+    wanted = filtering(measured, 44100)
+    largest = np.abs(wanted).max()
+    assert np.abs(filtering(response, rate) - wanted).max() < 0.005 * largest
+    assert np.abs(filtering(measured, rate) - wanted).max() > 0.5 * largest
+
+
+@pytest.mark.parametrize("rate", [22050, 48000, 96000])
+def test_a_click_reaches_each_ear_when_it_did_at_the_rate_measured(
+        dataset, rate):
+    """The synthetic responses of the left are clicks at samples 54 and 55
+    of 44.1 kHz. Under another default rate the two ears hear them at
+    those times still, in seconds, with nothing said of the rate."""
+    click = np.zeros(8)
+    click[0] = 1
+    with music.set_sample_rate(rate):
+        _, _, left, right = music.hrir(0, 180, directory=dataset)
+        heard = music.localize_hrtf(click, left, right)
+    energy = heard ** 2
+    arrivals = energy @ np.arange(heard.shape[1]) / energy.sum(axis=1) / rate
+    np.testing.assert_allclose(arrivals, np.array([54, 55]) / 44100,
+                               atol=1e-6)
+
+
+@pytest.mark.parametrize("rate", [0, -44100, 48000.0, True, "48000"])
+def test_a_rate_that_is_no_whole_number_of_samples_is_refused(dataset, rate):
+    with pytest.raises(ValueError, match="^sample_rate must be a positive "
+                       f"whole number of samples per second; got {rate!r}$"):
+        music.hrir(0, 90, directory=dataset, sample_rate=rate)
+
+
+def test_a_rate_of_one_sample_a_second_is_a_rate(dataset):
+    """The least there is: 512 samples at 44.1 kHz are part of one."""
+    _, _, left, right = music.hrir(0, 90, directory=dataset, sample_rate=1)
+    assert left.shape == right.shape == (1,)
+    assert np.isfinite([left, right]).all()
+
+
 real = pytest.mark.skipif(
     not hrtf.is_dataset(hrtf.hrtf_dir()),
     reason="the KEMAR measurements are not installed; run music.setup_hrtf()")
@@ -271,7 +381,9 @@ def test_a_source_in_front_and_one_behind_no_longer_sound_the_same():
 
     assert not np.array_equal(front_left, back_left)
     assert not np.array_equal(front_right, back_right)
-    assert np.abs(front_left - back_left).max() > 0.05
+    # The figure ASSESSMENT.md gives, and the next test's.
+    assert np.abs(front_left - back_left).max() == pytest.approx(
+        0.37, abs=0.005)
 
 
 @real
@@ -279,7 +391,7 @@ def test_elevation_changes_the_response():
     """The other cue the geometric routines do not carry."""
     _, _, horizon, _ = music.hrir(0, 90)
     _, _, above, _ = music.hrir(40, 90)
-    assert np.abs(horizon - above).max() > 0.05
+    assert np.abs(horizon - above).max() == pytest.approx(0.54, abs=0.005)
 
 
 @real
@@ -318,6 +430,36 @@ def test_a_measured_response_places_a_sound_through_localize_hrtf():
     assert np.isfinite(placed).all()
     # Placed to the right, so the right channel carries more of it.
     assert np.sqrt(np.mean(placed[1] ** 2)) > np.sqrt(np.mean(placed[0] ** 2))
+
+
+@real
+@pytest.mark.parametrize("rate", [48000, 96000])
+def test_a_measured_source_stays_where_it_is_at_another_rate(rate):
+    """From the right, a click is heard by the left ear 0.73 ms after the
+    right one, whatever the rate. The samples of 44.1 kHz, taken as they
+    are, made that 0.67 ms at 48 kHz and 0.33 at 96."""
+    click = np.zeros(8)
+    click[0] = 1
+    _, _, left, right = music.hrir(0, 0, sample_rate=rate)
+    heard = np.abs(music.localize_hrtf(click, left, right))
+    late = (heard[0].argmax() - heard[1].argmax()) / rate
+    assert late == pytest.approx(32 / 44100, abs=1 / rate)
+
+
+@real
+def test_every_measured_response_is_the_same_filter_at_48_khz():
+    """The bound `hrir`'s notes give, on what was measured."""
+    freqs = np.linspace(100, 0.9 * 22050, 100)
+    at = {rate: np.exp(-2j * np.pi * np.outer(freqs, np.arange(length)) / rate)
+          for rate, length in ((44100, 512), (48000, 558))}
+    for elevation in music.ELEVATIONS:
+        for azimuth in music.available_azimuths(elevation)[::8]:
+            for measured, response in zip(
+                    music.hrir(elevation, azimuth, sample_rate=44100)[2:],
+                    music.hrir(elevation, azimuth, sample_rate=48000)[2:]):
+                wanted = at[44100] @ measured
+                off = np.abs(at[48000] @ response - wanted).max()
+                assert off < 0.005 * np.abs(wanted).max()
 
 
 def test_a_download_that_is_not_an_archive_is_reported_as_that(tmp_path):

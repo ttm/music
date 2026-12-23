@@ -33,6 +33,9 @@ recursive-include tools *.py
 include docs/*.rst
 include docs/conf.py
 include docs/_extra/llms.txt
+# tests/test_equations_page.py holds the page of the article's equations,
+# and the hook that links to it, to the article and the docstrings.
+recursive-include docs/_ext *.py
 # tests/test_listen.py runs the Listen page's sounds, and
 # tests/test_recipes.py the recipes', and each holds the notebooks
 # written from them to their pages.

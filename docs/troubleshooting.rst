@@ -3,12 +3,13 @@
 Common problems
 ===============
 
-Each section is a symptom, what makes it, and what to do. The code runs in
-order, as on every page here.
+Each section is a symptom, what makes it, and what to do. The code of every
+section takes these to be imported:
 
 .. code-block:: python
 
    import numpy as np
+   import soundfile
    import music
 
 A click between two notes
@@ -112,8 +113,6 @@ SciPy and other audio libraries use a row for each sample, ``(n, 2)``. The
 transpose, ``.T``, turns either into the other:
 
 .. code-block:: python
-
-   import soundfile
 
    placed = music.localize(music.note(440, 1))            # (2, n)
    music.write_wav_stereo(placed, "placed.wav")
@@ -226,7 +225,17 @@ rest is optional, and each part names what it lacks when it is first used:
        <music.PrimaryTables.draw_tables>`
      - ``pip install 'music[plot]'``
    * - :func:`music.hrir`
-     - Nothing: :func:`music.setup_hrtf` fetches the measurements, once
+     - ``gzip``, which Linux and macOS have: :func:`music.setup_hrtf`
+       fetches the measurements, once, and unpacks them with it
+
+"CERTIFICATE_VERIFY_FAILED" on a Mac
+------------------------------------
+
+:func:`music.setup_hrtf` fetches the measurements over HTTPS, and the Python
+that python.org's installer puts on a Mac comes without the certificates to
+know a server by. The installer leaves a command that adds them, one for
+each version of Python, in its folder in *Applications*, such as
+*Python 3.14*: open *Install Certificates.command* there, and fetch again.
 
 Still wrong?
 ------------

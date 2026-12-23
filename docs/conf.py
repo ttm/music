@@ -26,6 +26,7 @@ extensions = [
     "sphinxext.opengraph",
     "sounds",
     "reexports",
+    "equations",
 ]
 
 # The docstrings in this package are numpydoc-style, with Parameters,
@@ -48,7 +49,9 @@ autodoc_default_options = {
     "undoc-members": False,
     "show-inheritance": True,
 }
-autodoc_typehints = "description"
+# numpydoc lists each parameter with the type its docstring gives, and
+# "description" lists them all again below, with their annotations.
+autodoc_typehints = "none"
 # A signature shows a default as the source writes it, WAVEFORM_TRIANGULAR,
 # where its value would print as the ends of a table of 16,384 numbers.
 autodoc_preserve_defaults = True
@@ -58,6 +61,10 @@ intersphinx_mapping = {
     "python": ("https://docs.python.org/3", None),
     "numpy": ("https://numpy.org/doc/stable", None),
 }
+
+# An equation wider than the page breaks where it can, rather than running
+# off a phone's screen.
+mathjax4_config = {"output": {"displayOverflow": "linebreak"}}
 
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
@@ -74,6 +81,10 @@ html_extra_path = ["_extra"]
 # SSTIM's terms are hash IRIs, names rather than places on a page: w3id
 # serves the vocabulary's Turtle to a link checker, which has no anchors.
 linkcheck_anchors_ignore_for_url = [r"https://w3id\.org/sstim/.*"]
+# The Audio Engineering Society's library answers a person and refuses a
+# program, so no checker can say whether its page is still there.
+linkcheck_ignore = [r"https://aes2\.org/.*"]
+linkcheck_retries = 3
 html_css_files = ["sounds.css"]
 html_theme_options = {
     "source_repository": "https://github.com/ttm/music/",
@@ -126,9 +137,8 @@ ogp_custom_meta_tags = [
 # link was meant: fourteen did, among them sing's two links to a function
 # the reference has never listed, and every member Peals inherits. What
 # is let through below is not the package's to resolve -- the plain words
-# of numpydoc's parameter types, the annotations numpy's typing spells by
-# private paths, and libraries with no inventory here -- or is a module or
-# class the reference deliberately leaves to its routines.
+# of numpydoc's parameter types, and libraries with no inventory here -- or
+# is a module or class the reference deliberately leaves to its routines.
 nitpicky = True
 numpydoc_xref_aliases = {
     "integer": "int",
@@ -144,13 +154,7 @@ numpydoc_xref_ignore = {
     "sonic_arrays", "strings", "tuples", "vectors",
 }
 nitpick_ignore = [
-    ("py:class", "numpy._typing._array_like.ArrayLike"),
-    ("py:class", "numpy._typing._array_like.NDArray"),
-    ("py:class", "numpy.float64"),
-    ("py:class", "music._rate._RateSetting"),
-    ("py:class", "music.sequencer.NoteEvent"),
     ("py:obj", "NoteEvent"),
-    ("py:class", "rdflib.graph.Graph"),
     ("py:obj", "rdflib.Graph"),
     ("py:class", "rdflib.Namespace"),
     ("py:obj", "sstim.Report"),

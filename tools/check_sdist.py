@@ -44,6 +44,8 @@ NEEDED = (
     'docs/listen.rst',
     'docs/agents.rst',
     'docs/choosing_an_api.rst',
+    'docs/equations.rst',
+    'docs/_ext/equations.py',
     'docs/_extra/llms.txt',
     'docs/recipes/psychopy_bids.rst',
     'examples/recipes/psychopy_bids.ipynb',

@@ -95,8 +95,9 @@ What it does
 - **Spatial audio**: interaural time and intensity differences computed at
   every sample, a source moving in a line or along an arc, and measured
   head-related transfer functions.
-- **Music theory**: the diatonic modes, the minor scales, triads and
-  tetrads, intervals and their names, the harmonic series.
+- **Music theory**: the diatonic modes, the minor scales and the
+  symmetric ones, triads and tetrads, intervals and their names, the
+  harmonic series.
 - **Musical structures**: permutation groups, change-ringing peals and
   plain changes.
 - **Bonds** that tie a note's vibrato and tremolo to its pitch, once, for
@@ -122,11 +123,13 @@ vibrato pattern is folded into the wavetable lookup rather than applied
 afterwards — so the rendered sound is as close as it can be to the mathematical
 model that describes it.
 
-**Samples checked against their equations.** Each equation of the article
-that the package computes is named in the docstring of the routine that
-computes it, and the tests compare the samples with the equation, and with
-the article's own code where that runs. :doc:`fidelity` shows how to check
-one yourself, and says what the checks do not establish.
+**Samples checked against their equations.** Every routine that computes a
+sound displays its equation, or is made of routines that do. The tests
+compute the equation apart from the package, with every option, and compare
+the samples; and they compare them with the article's own code, where that
+runs. :doc:`equations` goes from each of the article's 88 equations to the
+routine that computes it. :doc:`fidelity` shows how to check one yourself,
+and says what the checks do not establish.
 
 If you use this package, please cite the article:
 
@@ -306,6 +309,7 @@ consultancy, help in projects and companies, and commissioned features:
    sstim
    agents
    fidelity
+   equations
    troubleshooting
    api
 

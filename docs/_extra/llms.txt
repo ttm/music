@@ -16,6 +16,7 @@ An AI agent can use it through its MCP server, `music-mcp` (`pip install 'music[
 - [Stimuli in SSTIM](https://ttm.github.io/music/sstim.html): describing stimuli and sessions in the SSTIM vocabulary, and rendering descriptions
 - [AI agents](https://ttm.github.io/music/agents.html): the MCP server, its tools and how to configure each client
 - [How the fidelity is checked](https://ttm.github.io/music/fidelity.html): what the samples are compared with, code to check one, and what the checks do not establish
+- [The article's equations](https://ttm.github.io/music/equations.html): each of the MASS article's 88 numbered equations, what it states and the routine that computes it
 - [Common problems](https://ttm.github.io/music/troubleshooting.html): clicks, wrong pitches, levels, stereo shapes, aliasing, long renders and missing extras, with what solves each
 - [API reference](https://ttm.github.io/music/api.html): every public routine, its parameters and the equation behind it
 

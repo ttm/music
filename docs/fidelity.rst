@@ -11,8 +11,8 @@ establishes.
 Checking a note yourself
 ------------------------
 
-The docstring of :func:`music.note` states the article's ``eq:lut``: sample
-*i* of a note of frequency *f* is entry
+The docstring of :func:`music.note` states the article's
+:ref:`equation 32 <eq-lut>`: sample *i* of a note of frequency *f* is entry
 :math:`\lfloor i f \tilde\Lambda / f_s \rfloor` of a table holding one
 period of the waveform in :math:`\tilde\Lambda` samples, counted round it.
 In NumPy that is two lines, and the note is equal to them, not merely
@@ -48,10 +48,14 @@ in the table is the sum of the steps taken to reach it. This is what
                                      max_pitch_dev=0.5)
    assert np.array_equal(vibrato, expected)
 
-Each equation of the article that the package computes is named in the
-docstring of the routine that computes it, in the :doc:`api`, so any of
-them can be checked this way. The name is the label it has in the article's
-LaTeX source, which sometimes leaves out the ``eq:``: ``eq:vbrF`` is
+Every routine that computes a sound displays its equation in the :doc:`api`,
+or is made of routines that do, so any of them can be checked this way. An
+equation that is the article's has its number there, which links to its row
+in :doc:`equations`: that page goes the other way, from each of the
+article's 88 equations to the routines that compute it. Read in Python, with
+``help``, a docstring gives the equation's label in the article's LaTeX
+source instead, since the article's later draft numbers them anew and keeps
+the labels. The source sometimes leaves out the ``eq:``: ``eq:vbrF`` is
 ``vbrF`` there.
 
 What the tests compare with what
@@ -68,6 +72,12 @@ What the tests compare with what
      - The article's numbered equations, each cited by that label
      - `tests/test_article.py
        <https://github.com/ttm/music/blob/master/tests/test_article.py>`__
+   * - Every option of the routines that compute a sound
+     - The equation in the routine's docstring, computed apart from the
+       package: on tables of random entries, at three sample rates, with
+       lengths counted in exact fractions
+     - `tests/test_documented_equations.py
+       <https://github.com/ttm/music/blob/master/tests/test_documented_equations.py>`__
    * - The routines the article's own code has
      - That code, run on the same inputs, sample by sample: which routines
        agree exactly, which differ and why, and which of the reference's do
@@ -107,10 +117,15 @@ What none of it establishes
   distances from a point to two others exactly, and a head is not two
   points: its cues for height, and for front against back, are missing.
   A measured response supplies them, for the head it was measured on.
-- **That nothing is left to compare.** Tests go first to what a routine does
-  by default, and an option can be wrong behind it. The tests compared the
-  exponential envelope of :func:`music.adsr` with ``eq:adsr`` and not the
-  linear one, whose decay went to the wrong level through 2.3.2.
+- **That nothing is left to find.** Tests go first to what a routine does
+  by default, and an option can be wrong behind it: through 2.3.2 the
+  linear decay of :func:`music.adsr` went to the wrong level, and only its
+  exponential one had been compared with the equation. Comparing every
+  option of every routine, in December 2026, found five more faults, each
+  at the edge of something: a phase below zero, a pulse that ends on a
+  sample, a cross-fade or a trill of no whole number of samples, a sound of
+  an odd length. The changelog has them. What a comparison does not think
+  to try, it does not find.
 - **A band free of aliasing.** ``note`` follows its equation to the sample,
   and the equation folds partials above the Nyquist frequency back into the
   band. :doc:`bandlimited_synthesis` says when that matters and what to

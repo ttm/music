@@ -551,10 +551,11 @@ Where to go next
   :doc:`spatial audio <recipes/spatial_audio>`, :doc:`singing
   <recipes/singing>` and the others in the menu.
 * :doc:`choosing_an_api`, which goes from a task to the few routines for
-  it, and the :doc:`api` reference. Every routine has an example, and each
-  equation of the article is given with the routine that computes it.
-* :doc:`fidelity`, to check a routine against its equation yourself, and
-  :doc:`troubleshooting`, for when something sounds wrong.
+  it, and the :doc:`api` reference, where every routine has an example, and
+  its equation if it computes a sound.
+* :doc:`equations`, from each equation of the article to the routine that
+  computes it; :doc:`fidelity`, to check a routine against its equation
+  yourself; and :doc:`troubleshooting`, for when something sounds wrong.
 * :doc:`sstim`, to write a stimulus as a description other software reads,
   and :doc:`agents`, to have an AI agent render sounds and measure them.
 * `The examples folder

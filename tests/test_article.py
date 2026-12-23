@@ -728,6 +728,29 @@ def test_the_adsr_envelope_is_the_four_pieces_equation_adsr_writes():
     assert largest_gap == pytest.approx(-sustain_db, abs=1e-6)
 
 
+@pytest.mark.parametrize("sustain_db", [-6.0, -20.0])
+def test_the_linear_adsr_is_the_other_form_equation_adsr_gives(sustain_db):
+    """i / (Lambda_A - 1), 1 - (1 - a_S) i / (Lambda_D - 1), a_S, and
+    a_S - a_S i / (Lambda_R - 1).
+
+    The decay used to take the sustain's decibels for the amplitude to end
+    on, as the MASS reference does: to -6 dB it fell to -6. The article's
+    attack runs to i = Lambda_A, one past its end, where it would be over 1.
+    """
+    envelope = music.adsr(duration=1, attack_ms=100, decay_ms=50,
+                          sustain_level=sustain_db, release_ms=200,
+                          transition="linear", sample_rate=SAMPLE_RATE)
+    lambda_a, lambda_d, lambda_r = 4410, 2205, 8820
+    a_s = 10 ** (sustain_db / 20)
+    expected = np.concatenate([
+        np.arange(lambda_a) / (lambda_a - 1),
+        1 - (1 - a_s) * np.arange(lambda_d) / (lambda_d - 1),
+        np.full(SAMPLE_RATE - lambda_a - lambda_d - lambda_r, a_s),
+        a_s - a_s * np.arange(lambda_r) / (lambda_r - 1)])
+    assert np.allclose(envelope, expected, atol=1e-14)
+    assert envelope.min() == 0 and envelope.max() == 1
+
+
 def test_each_stage_bends_by_its_own_alpha_as_the_adsr_docstring_writes():
     """The article's eq:adsr has no alpha; the docstring states where it
     goes, and that is checked here rather than trusted.

@@ -196,8 +196,12 @@ def test_adsr_hands_each_stage_the_shape_it_was_given(transition):
     assert np.allclose(env[:30], fade(
         fade_out=0, method=transition, alpha=2, db=-40, perc=100 / 30,
         number_of_samples=30))
+    # `loud` reads its deviation in decibels, or as an amplitude when the
+    # transition is linear. This expected -6 of both, which is what `adsr`
+    # passed, and so held a linear decay to falling to an amplitude of -6.
     assert np.allclose(env[30:70], loud(
-        trans_dev=-6, method=transition, alpha=2, number_of_samples=40))
+        trans_dev=-6 if transition == "exp" else sustain,
+        method=transition, alpha=2, number_of_samples=40))
     assert np.allclose(env[70:150], sustain)
     assert np.allclose(env[-50:], fade(
         method=transition, alpha=2, db=-40, perc=100 / 50,

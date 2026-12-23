@@ -9,10 +9,11 @@ so when it was written, and only the list below says what is still open.
 
 ### First
 
-1. **Release what `master` has.** The site describes `master`, and its
-   sidebar says 2.3.2, which has neither `bell_tuning` nor `music-sonify`,
-   nor the bands of the MCP server's `render_noise`. The next release is a
-   minor one, since these are new.
+1. **Release what `master` has.** In 2.3.2 a linear `adsr` falls to an
+   amplitude of -5 before its sustain, which `master` corrects. And the site
+   describes `master`, while its sidebar says 2.3.2, which has neither
+   `bell_tuning` nor `music-sonify`, nor the bands of the MCP server's
+   `render_noise`. The next release is a minor one, since these are new.
 2. **Measure the tests of the code added since 2.3.2.** `music/sonify.py`
    and `music/structures/tuning.py` are in no mutation area, nor is
    `music/__main__.py`, and `music/mcp.py` took its bands of noise after
@@ -1439,6 +1440,14 @@ told a reader to do was done, in a fresh clone.
 - **A notebook failed in Colab.** Colab opens the notebooks from `master`,
   and they installed the last release, which has no `bell_tuning`. They
   install the package from the repository now.
+- **A linear ADSR fell to -5.** `adsr(transition="linear")` took the
+  sustain's decibels for an amplitude, since MASS. Every line of it was
+  covered and every mutant reviewed; the test the audit had added compared
+  the decay with the call `adsr` makes, and so expected the mistake. It was
+  found by writing out the second form `eq:adsr` gives, which nobody had.
+  The other choices of transition, and the options of the mixing, the
+  normalizing, the panning, `fir` and a session's ramps, were then measured
+  against their docstrings, and do what they say.
 - **Documents had outlived what they described.** `RECONCILIATION.md`
   counted 12 equations checked where there are 46, `DISCREPANCIES.md`
   offered as a patch the errata the article has since published, and

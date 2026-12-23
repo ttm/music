@@ -156,9 +156,10 @@ def adsr(duration=2, attack_ms=20,
     MASS reference has it, where the article's ends at :math:`\xi` itself
     (DISCREPANCIES.md); and over the attack's first `to_zero_ms` and the
     release's last, a straight line meets zero, which an exponential
-    never reaches. ``transition="lin"`` makes each stage a straight line.
-    Given a `sonic_vector` :math:`t`, it returns :math:`t_i a_i`
-    (``eq:adsrApl``).
+    never reaches. ``transition="lin"`` gives the article's other form, a
+    straight line for each stage: from 0 to 1, from there to :math:`a_S`,
+    and at the end from :math:`a_S` to 0. Given a `sonic_vector`
+    :math:`t`, it returns :math:`t_i a_i` (``eq:adsrApl``).
 
     Cite the following article whenever you use this function.
 
@@ -192,7 +193,7 @@ def adsr(duration=2, attack_ms=20,
     decay_ms = given.get('decay_ms', decay_ms)
     release_ms = given.get('release_ms', release_ms)
     to_zero_ms = given.get('to_zero_ms', to_zero_ms)
-    _transition_is_linear(transition, 'transition')
+    linear = _transition_is_linear(transition, 'transition')
     alpha_a, alpha_d, alpha_r = _per_stage(alpha, 3, 'alpha')
     db_a, db_r = _per_stage(db_dev, 2, 'db_dev')
     to_zero_a, to_zero_r = _per_stage(to_zero_ms, 2, 'to_zero_ms')
@@ -253,10 +254,14 @@ def adsr(duration=2, attack_ms=20,
     else:
         attack = np.array([])
 
-    decay = loud(trans_dev=sustain_level, method=transition,
-                 alpha=alpha_d, number_of_samples=lambda_d)
-
+    # `loud` reads `trans_dev` in decibels when the transition is
+    # exponential, and as the amplitude to end on when it is linear. It was
+    # given the decibels for both, as the reference gives them, so a linear
+    # decay to -5 dB fell to -5: five times full scale, upside down.
     a_s = 10 ** (sustain_level / 20.)
+    decay = loud(trans_dev=a_s if linear else sustain_level,
+                 method=transition, alpha=alpha_d, number_of_samples=lambda_d)
+
     sustain = np.ones(lambda_adsr - (lambda_a + lambda_r + lambda_d)) * a_s
 
     if lambda_r:

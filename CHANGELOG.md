@@ -68,6 +68,18 @@
   partial's fall over 1.5 s within 2 dB of the fall its decay time
   implies.
 
+### Fixed
+
+- **A linear ADSR decays to its sustain level.** With
+  `transition="linear"`, `adsr`, and `adsr_stereo` through it, read the
+  decibels of `sustain_level` as the amplitude the decay ends on: with the
+  defaults the envelope fell from 1 to -5, five times full scale and upside
+  down, and jumped to the sustain's 0.56. It falls to 0.56 now, as the
+  article's `eq:adsr` has it. The MASS reference makes the same mistake,
+  and a test written to see that `adsr` passes its arguments on had
+  expected it. The exponential envelope, which is the default, is as it
+  was.
+
 ### Documentation
 
 - **A page shows how the fidelity is checked.** `docs/fidelity.rst`

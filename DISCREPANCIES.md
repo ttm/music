@@ -370,6 +370,7 @@ correctness.
 | `noises` | `c_i = e^{jx} α_i`, a complex coefficient (`eq:rosa`) | builds the coefficient array with a real dtype, discarding the imaginary part of every randomised phase |
 | `Tr` | a triangle reaching full amplitude | `hstack((ramp, ramp[::-1]))`, which duplicates the peak and tops out at `1 − 2/8192` |
 | `Sa` | a table that tiles | `linspace(-1, 1, Lt)` including the endpoint, so the wrap is a jump of 2.0 |
+| `AD`, `ADS` | a linear decay from 1 to `a_S` (`eq:adsr`) | hands the sustain's decibels to `L`, which reads them as an amplitude when the transition is linear, so a linear decay to −5 dB falls to −5. This package did the same through 2.3.2 |
 | `readHRTF` | the KEMAR responses, read from disk | reads them with a `data_type` that is defined in neither `HRTF.py` nor `functions.py`, so it raises `NameError` on every call and has never run |
 | `VV`, `PVV` | two vibratos, each with the waveform its own argument names | reads the *second* vibrato out of `tabv1`, so `tabv2` is accepted, documented and used only for its length: a square second vibrato under a sine first one gives back two sines, and two tables of different lengths index the shorter one with the longer one's modulus and raise `IndexError` |
 

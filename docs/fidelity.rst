@@ -105,6 +105,10 @@ What none of it establishes
   distances from a point to two others exactly, and a head is not two
   points: its cues for height, and for front against back, are missing.
   A measured response supplies them, for the head it was measured on.
+- **That nothing is left to compare.** Tests go first to what a routine does
+  by default, and an option can be wrong behind it. The tests compared the
+  exponential envelope of :func:`music.adsr` with ``eq:adsr`` and not the
+  linear one, whose decay went to the wrong level through 2.3.2.
 - **A band free of aliasing.** ``note`` follows its equation to the sample,
   and the equation folds partials above the Nyquist frequency back into the
   band. :doc:`bandlimited_synthesis` says when that matters and what to

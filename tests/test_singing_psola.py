@@ -64,10 +64,10 @@ def test_what_is_missing_is_named(monkeypatch, has_speaker, has_parselmouth,
 
 @pytest.mark.parametrize("missing, message", [
     (["espeak-ng"],
-     "the psola singing backend needs espeak-ng, which are not installed. "
+     "the psola singing backend needs espeak-ng, which is not installed. "
      "espeak-ng: sudo apt install espeak-ng, or brew install espeak-ng."),
     (["praat-parselmouth"],
-     "the psola singing backend needs praat-parselmouth, which are not "
+     "the psola singing backend needs praat-parselmouth, which is not "
      "installed. praat-parselmouth: pip install 'music[singing]'."),
     (["espeak-ng", "praat-parselmouth"],
      "the psola singing backend needs espeak-ng and praat-parselmouth, "

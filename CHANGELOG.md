@@ -80,6 +80,10 @@
   expected it. The exponential envelope, which is the default, is as it
   was.
 
+- **The singer names one missing part in the singular.** Without
+  praat-parselmouth alone, `sing` said it needs praat-parselmouth, "which
+  are not installed".
+
 ### Documentation
 
 - **The count of the article's equations leaves none out.**

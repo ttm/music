@@ -177,13 +177,13 @@ as every second of this beat does:
    whole = music.binaural_beats(carrier_freq=200, beat_freq=10, duration=5)
    assert np.abs(music.read_audio("long.wav") - whole).max() < 1e-4
 
-"music has no attribute 'note'"
--------------------------------
+"module 'music' has no attribute 'note'"
+----------------------------------------
 
-``AttributeError: partially initialized module 'music' has no attribute
-'note'`` means that Python imported another ``music``: a script of yours
-called ``music.py``, in the folder you ran it from. Give it another name.
-``print(music.__file__)`` says which one was imported.
+An ``AttributeError`` that says so means that Python imported another
+``music``: a script of yours called ``music.py``, in the folder you ran it
+from. Give it another name. ``print(music.__file__)`` says which one was
+imported.
 
 If the name missing is another, and these pages show it, it is newer than
 the version you have. These pages follow the repository, which can be ahead

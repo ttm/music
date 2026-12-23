@@ -179,7 +179,8 @@ def require(effect=None) -> None:
     if missing:
         raise RuntimeError(
             "the psola singing backend needs "
-            f"{' and '.join(missing)}, which are not installed. "
+            f"{' and '.join(missing)}, which "
+            f"{'is' if len(missing) == 1 else 'are'} not installed. "
             + "; ".join(_INSTALL[name] for name in missing) + ".")
 
 

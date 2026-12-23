@@ -116,10 +116,10 @@ What none of it establishes
   band. :doc:`bandlimited_synthesis` says when that matters and what to
   render with instead.
 - **What a listener hears.** The checks are of samples. One listener chose
-  among the singer's timings; beyond that nobody has been asked, and `issue
-  125 <https://github.com/ttm/music/issues/125>`__ is where a listening
-  test is planned. And the package makes no claim about what a sound does
-  to a listener.
+  among the singer's timings, and one between two voices for it; no test
+  with more has been run, and `issue 125
+  <https://github.com/ttm/music/issues/125>`__ is where one is planned. And
+  the package makes no claim about what a sound does to a listener.
 
 From the samples to the ear
 ---------------------------

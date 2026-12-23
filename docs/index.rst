@@ -122,11 +122,11 @@ vibrato pattern is folded into the wavetable lookup rather than applied
 afterwards — so the rendered sound is as close as it can be to the mathematical
 model that describes it.
 
-**Samples checked against their equations.** Every routine the article
-describes states, in its docstring, the equation it implements, and the
-tests compare its samples with that equation and with the article's own
-code. :doc:`fidelity` shows how to check one yourself, and says what the
-checks do not establish.
+**Samples checked against their equations.** Each equation of the article
+that the package computes is named in the docstring of the routine that
+computes it, and the tests compare the samples with the equation, and with
+the article's own code where that runs. :doc:`fidelity` shows how to check
+one yourself, and says what the checks do not establish.
 
 If you use this package, please cite the article:
 

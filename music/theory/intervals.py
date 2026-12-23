@@ -120,6 +120,12 @@ def interval(name: str) -> int:
     consonance : how the article classifies it.
     midi_to_hz_interval : turns these semitones into a frequency ratio.
 
+    Notes
+    -----
+    The intervals within an octave are the article's table,
+    ``eq:intervalos``. The augmented, the diminished and the compound ones
+    follow from it by the rules the article states.
+
     Examples
     --------
     >>> interval("M3"), interval("P5"), interval("m7")

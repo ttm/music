@@ -48,8 +48,11 @@ in the table is the sum of the steps taken to reach it. This is what
                                      max_pitch_dev=0.5)
    assert np.array_equal(vibrato, expected)
 
-Every routine the article describes states its equation in its docstring,
-in the :doc:`api`, so any of them can be checked this way.
+Each equation of the article that the package computes is named in the
+docstring of the routine that computes it, in the :doc:`api`, so any of
+them can be checked this way. The name is the label it has in the article's
+LaTeX source, which sometimes leaves out the ``eq:``: ``eq:vbrF`` is
+``vbrF`` there.
 
 What the tests compare with what
 --------------------------------
@@ -62,8 +65,7 @@ What the tests compare with what
      - Against what
      - Where it is recorded
    * - The routines the article describes
-     - The article's numbered equations, each cited by the label its LaTeX
-       source gives it
+     - The article's numbered equations, each cited by that label
      - `tests/test_article.py
        <https://github.com/ttm/music/blob/master/tests/test_article.py>`__
    * - The routines the article's own code has

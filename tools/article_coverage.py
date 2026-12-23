@@ -16,6 +16,10 @@ implemented equation that a test could settle.
 An equation counts as checked when a test cites its label, so the number
 below is only as honest as the citations are. It is a measure of what has
 been looked at, not a proof that the looking was thorough.
+
+The article writes about half its labels with a prefix, ``eq:lut``, and the
+rest without one, ``vbrF``. Both are cited with it, ``eq:vbrF``, because a
+bare ``square`` would count every mention of a square as a citation.
 """
 from __future__ import annotations
 
@@ -36,7 +40,12 @@ TESTS = Path(__file__).resolve().parent.parent / 'tests'
 #: things this package does not implement, and a test for those would be a
 #: test of nothing. Anything absent from this map and uncited is simply
 #: outstanding work.
-UNIMPLEMENTED: dict[str, str] = {}
+UNIMPLEMENTED: dict[str, str] = {
+    'escSim': 'the five symmetric scales, chromatic, whole tones, minor '
+              'thirds, major thirds and tritones: `music.scale` has none of '
+              'them by name. The legacy `Being` keeps all but the first as '
+              'frequencies, which `tests/test_legacy_audit.py` checks',
+}
 
 #: Statements the article makes that no test could settle as written.
 NOT_A_CHECK = {
@@ -49,22 +58,31 @@ NOT_A_CHECK = {
 #: The article's own sources, in the order a reader meets them.
 SOURCES = ('body.tex', 'spectra.tex', 'notesInMusic.tex')
 
+#: What equations() reads of a source: a section's title, where an equation
+#: begins and ends, and a label. A label outside an equation is a section's
+#: or a figure's, unless it has the prefix: the table of intervals does.
+_TOKENS = re.compile(r'\\(?:sub)*section\*?\{(?P<section>[^}]*)\}'
+                     r'|\\(?P<edge>begin|end)\{(?:equation|align)\*?\}'
+                     r'|\\label\{(?P<label>[^}]*)\}')
+
 
 def equations(doc: Path) -> OrderedDict:
-    """Every labelled equation in one source, with the section it sits in."""
+    """Every labelled equation in the sources, with the section it sits in."""
     found: OrderedDict = OrderedDict()
     for name in SOURCES:
         path = doc / name
         if not path.is_file():
             continue
-        text = path.read_text()
-        section = ''
-        pattern = r'\\(?:sub)*section\*?\{([^}]*)\}|\\label\{eq:([^}]*)\}'
-        for match in re.finditer(pattern, text):
-            if match.group(1) is not None:
-                section = match.group(1)
-            else:
-                found[match.group(2)] = (name, section)
+        text = re.sub(r'(?<!\\)%.*', '', path.read_text())
+        section, inside = '', False
+        for match in _TOKENS.finditer(text):
+            label = match['label']
+            if match['section'] is not None:
+                section = match['section']
+            elif match['edge']:
+                inside = match['edge'] == 'begin'
+            elif inside or label.startswith('eq:'):
+                found[label.removeprefix('eq:')] = (name, section)
     return found
 
 
@@ -117,7 +135,7 @@ def main(argv=None) -> int:
                 mark, note = '.', f'  -- {NOT_A_CHECK[label]}'
             else:
                 mark, note = ' ', ''
-            print(f'  [{mark}] eq:{label:<16} {section}{note}')
+            print(f'  [{mark}] eq:{label:<21} {section}{note}')
 
     total = len(found)
     total_hits = sum(1 for label in found if label in checked)

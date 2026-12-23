@@ -84,6 +84,14 @@ def note(freq: float = 220, duration: float = 2,
     Nyquist frequency folds them back into the band;
     :func:`bandlimited_note` renders one without them.
 
+    So a note is one period of its waveform (``eq:periodoUnico``) over and
+    over, whatever the waveform (``eq:notaBasica``,
+    ``eq:notaBasicaTimbre``), and where `freq` divides the sample rate the
+    samples repeat, every :math:`f_s / f` of them
+    (``eq:periodicidade``). A table of exactly that many samples, a period
+    cut from a recording for one, comes out as it is, repeated
+    (``eq:sampleandoFormaDeOnda``).
+
     A vibrato or an FM changes the frequency at each sample, so it is
     folded into this lookup, by :func:`note_with_vibrato` and
     :func:`note_with_fm`. A tremolo or an AM changes the amplitude, and
@@ -324,7 +332,8 @@ def note_with_fm(freq: float = 220, duration: float = 2, fm: float = 100,
     -----
     The modulator is read from its table as a vibrato's pattern is, and
     it moves the carrier's frequency by up to :math:`\mu` Hertz either
-    way, as the article writes FM [1]:
+    way, as the article writes FM [1], in ``eq:fmGammaAux``,
+    ``eq:fmAux``, ``eq:fmF``, ``eq:fmGamma`` and ``eq:fmT``:
 
     .. math::
 
@@ -342,7 +351,7 @@ def note_with_fm(freq: float = 220, duration: float = 2, fm: float = 100,
     deviation is in Hertz, where a vibrato's is in semitones: this is the
     linear modulation whose spectrum the article expands into sidebands at
     :math:`f \pm k f'`, weighted by Bessel functions of the index
-    :math:`\mu / f'` (``eq:fmEsp``).
+    :math:`\mu / f'` (``eq:fmEsp``, ``eq:Bessel``).
 
     Cite the following article whenever you use this function.
 
@@ -530,7 +539,8 @@ def note_with_glissando(start_freq: float = 220, end_freq: float = 440,
     -----
     The frequency moves from :math:`f_0`, `start_freq`, to
     :math:`f_{\Lambda-1}`, `end_freq`, by a constant ratio -- linearly in
-    pitch -- or by a constant step, as the article writes them [1]:
+    pitch -- or by a constant step, as the article writes them [1], in
+    ``eq:freqExponencial`` and ``eq:freqLinear``:
 
     .. math::
 
@@ -541,7 +551,9 @@ def note_with_glissando(start_freq: float = 220, end_freq: float = 440,
 
     the first bent by `alpha`, which the second does not read. The table
     is read where those frequencies accumulate, so the phase follows the
-    frequency rather than jumping with it:
+    frequency rather than jumping with it (``eq:indiceExponencial`` and
+    ``eq:serieAmostralLog``, ``eq:indiceLinear`` and
+    ``eq:serieAmostralLin``):
 
     .. math::
 
@@ -598,7 +610,7 @@ def note_with_glissando_vibrato(
         vibrato_waveform_table: ArrayLike = WAVEFORM_SINE,
         number_of_samples: int | None = None,
         sample_rate: int | None = None) -> NDArray[np.float64]:
-    """
+    r"""
     A note with a pitch transition (a glissando) and a vibrato.
 
     Parameters
@@ -653,6 +665,23 @@ def note_with_glissando_vibrato(
     tremolo : A tremolo, an oscillation of loudness.
     fade : Fade in and out.
     loud : A transition of loudness.
+
+    Notes
+    -----
+    The glissando gives the frequency at each sample, as
+    :func:`note_with_glissando` writes it (``eq:freqExponencial``), and the
+    vibrato multiplies it, as :func:`note_with_vibrato` writes one
+    (``eq:vbrF``):
+
+    .. math::
+
+        f_i = f_0 \left(\frac{f_{\Lambda-1}}{f_0}\right)^{\left(
+        \frac{i}{\Lambda-1}\right)^{\alpha}} \, 2^{t'_i \nu / 12},
+
+    with :math:`t'_i` the vibrato's pattern and :math:`\nu`
+    `max_pitch_dev`. The note's table is read where those frequencies
+    accumulate. `alpha` bends the glissando and `alpha_vibrato` the
+    vibrato.
 
     Examples
     --------
@@ -881,8 +910,13 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
 
     Notes
     -----
-    Check the functions above for more information about how each feature of
-    this function is implemented.
+    The frequency at each sample is what
+    :func:`note_with_vibratos_glissandos` makes it (``eq:freqExponencial``,
+    ``eq:vbrF``) times the Doppler factor of the source's movement, and the
+    amplitude is the inverse of its distance, both as
+    :func:`note_with_doppler` writes them (``eq:fDoppler``). In stereo that
+    is each ear's own, and the farther ear starts later by the delay
+    between the two at the start.
 
     A one-sample pitch transition uses its starting frequency for a
     positive curve index; an index of zero jumps directly to the endpoint.
@@ -1110,7 +1144,7 @@ def note_with_two_vibratos_glissando(
         number_of_samples: int | None = None,
         sample_rate: int | None = None,
         **renamed: Any) -> NDArray[np.float64]:
-    """
+    r"""
     A note with a glissando and a vibrato that also has a secondary
     oscillatory pattern.
 
@@ -1191,6 +1225,23 @@ def note_with_two_vibratos_glissando(
     fade : fade in or out.
     loud : a transition of loudness.
 
+    Notes
+    -----
+    The frequency at each sample is :func:`note_with_glissando`'s
+    (``eq:freqExponencial``) times what each vibrato bends it by, as
+    :func:`note_with_vibrato` writes one (``eq:vbrF``):
+
+    .. math::
+
+        f_i = f_0 \left(\frac{f_{\Lambda-1}}{f_0}\right)^{\left(
+        \frac{i}{\Lambda-1}\right)^{\alpha}}
+        \, 2^{t'_i \nu_1 / 12} \, 2^{t''_i \nu_2 / 12},
+
+    where :math:`t'_i` and :math:`t''_i` are the patterns the two vibratos
+    read from their tables, and :math:`\nu_1` and :math:`\nu_2` are
+    `max_pitch_dev` and `secondary_max_pitch_dev`. The note's table is read
+    where those frequencies accumulate.
+
     Examples
     --------
     >>> write_wav_mono(note_with_two_vibratos_glissando())
@@ -1270,7 +1321,7 @@ def note_with_vibratos_glissandos(freqs=(220, 440, 330),
                                                     WAVEFORM_SINE,
                                                     WAVEFORM_SINE)),
                                   number_of_samples=None, sample_rate=None):
-    """
+    r"""
     A note with an arbitrary sequence of pitch transition and a meta-vibrato.
 
     A meta-vibrato consists in multiple vibratos.
@@ -1333,6 +1384,23 @@ def note_with_vibratos_glissandos(freqs=(220, 440, 330),
     tremolo : a tremolo, an oscillation of loudness.
     fade : fade in and out.
     loud : a transition of loudness.
+
+    Notes
+    -----
+    The frequency at each sample is that of the glissando then playing, as
+    :func:`note_with_glissando` writes it (``eq:freqExponencial``), times
+    what each line of vibratos bends it by, as :func:`note_with_vibrato`
+    writes one (``eq:vbrF``):
+
+    .. math::
+
+        f_i = g_i \prod_k 2^{t'_{k,i} \nu_{k,i} / 12},
+
+    where :math:`g_i` is the glissando's frequency, and :math:`t'_{k,i}`
+    and :math:`\nu_{k,i}` the pattern and the depth of the vibrato then
+    playing in line :math:`k`. Each starts its pattern anew. The tables are
+    read where the frequencies accumulate, so the phase runs on from one
+    glissando to the next.
 
     Examples
     --------
@@ -1465,7 +1533,9 @@ def note_with_vibrato(
     The vibrato's pattern is read from its own table at its own
     frequency, as :func:`note` reads a table; it sets the note's
     frequency at each sample, and the note's table is read where those
-    frequencies accumulate. In the article's terms [1]:
+    frequencies accumulate. In the article's terms [1], those of
+    ``eq:vbrGamma``, ``eq:vbrAux``, ``eq:vbrF``, ``eq:vbrGamma2`` and
+    ``eq:vbrT``:
 
     .. math::
 
@@ -1541,7 +1611,7 @@ def note_with_two_vibratos(
         number_of_samples: int | None = None,
         sample_rate: int | None = None,
         **renamed: Any) -> NDArray[np.float64]:
-    """
+    r"""
     A note with a vibrato that also has a secondary oscillatory pattern.
 
     Parameters
@@ -1610,6 +1680,21 @@ def note_with_two_vibratos(
     tremolo : A tremolo, an oscillation of loudness.
     fade : Fade in and out.
     loud : A transition of loudness.
+
+    Notes
+    -----
+    Each vibrato bends the note's frequency as :func:`note_with_vibrato`
+    writes it (``eq:vbrF``), one on top of the other:
+
+    .. math::
+
+        f_i = f \, 2^{t'_i \nu_1 / 12} \, 2^{t''_i \nu_2 / 12},
+
+    where :math:`t'_i` and :math:`t''_i` are the patterns the two read from
+    their tables, and :math:`\nu_1` and :math:`\nu_2` are `max_pitch_dev`
+    and `secondary_max_pitch_dev`. In semitones they add, so the pitch
+    strays by up to the sum of the two depths. The note's table is read
+    where those frequencies accumulate.
 
     Examples
     --------

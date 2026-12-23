@@ -114,6 +114,11 @@ def scale(name: str = 'major', tonic: int = 0) -> tuple[int, ...]:
     mode_by_rotation : the same seven modes, reached by rotating the steps.
     pitch_to_freq : turns these semitones into frequencies.
 
+    Notes
+    -----
+    The modes are the sets the article's ``eq:escalas`` lists, and the
+    minor scales those of its ``eq:escalasMenores``.
+
     Examples
     --------
     >>> scale('major')
@@ -180,7 +185,8 @@ def harmonic_series(partials: int = 20) -> tuple[float, ...]:
 
     The n-th partial is at ``12 * log2(n)``, which is what this computes.
     :data:`HARMONIC_SERIES_AS_PRINTED` is the article's table of the first
-    twenty, rounded to two decimals and with one typo.
+    twenty, ``eq:serieHarmonica``, rounded to two decimals and with one
+    typo.
 
     Parameters
     ----------

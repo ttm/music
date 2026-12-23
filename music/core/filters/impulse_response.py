@@ -150,7 +150,7 @@ def iir(sonic_vector, a, b):
 
     Notes
     -----
-    The recurrence implemented is
+    The recurrence implemented is the article's ``eq:diferencas`` [1],
 
     .. math::
         b_0 y[n] = \\sum_k a_k x[n-k] + \\sum_{j \\geq 1} b_j y[n-j]

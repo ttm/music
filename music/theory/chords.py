@@ -73,6 +73,11 @@ def chord(name: str = 'major', root: int = 0) -> tuple[int, ...]:
     add_seventh : builds a tetrad from a triad, as the article describes.
     invert : moves a note by an octave, for inversions and open positions.
 
+    Notes
+    -----
+    The triads are the sets the article's ``eq:triades`` lists, and a tetrad
+    is one of them with a third more on top.
+
     Examples
     --------
     >>> chord('major')

@@ -20,17 +20,21 @@ true.
   and the entry here says only what the *article* adds.
 - `tests/test_article.py` compares the package with the article's numbered
   equations; `tools/article_coverage.py` measures how far that has got.
+  An equation is cited by its label in the LaTeX, `eq:lut`, and with the
+  same prefix where the label has none there, as `vbrF` has none.
 - `tools/assessment_figures.py` checks the version stamped above, so this
   file cannot go on naming a release the package has left behind.
 
 ## The article and the code disagree
 
-> **The errors of typesetting are in the article's published errata:**
+> **Four errors of typesetting are in the article's published errata:**
 > [`doc/errata.md`](https://github.com/ttm/mass/blob/master/doc/errata.md)
 > in `ttm/mass`, since 2026-12-09, lists the three in
-> `eq:reconsCompleta` and the one in `eq:serieHarmonica`. The LaTeX and
-> the PDF are as they were, so the entries below still describe what a
-> reader of the article meets.
+> `eq:reconsCompleta` and the one in `eq:serieHarmonica`. Those in
+> `eq:sawTooth`, `eq:specAM`, the reverberation and the ranges were
+> found on 2026-12-22 and are not there yet. The LaTeX and the PDF are as
+> they were, so the entries below still describe what a reader of the
+> article meets.
 
 ### `eq:reconsCompleta` — the phase sign
 
@@ -84,6 +88,84 @@ the Nyquist frequency is lost, for even Λ and odd alike.
 With the three corrections the reconstruction is exact to 6e-15. With the
 Nyquist term as typeset it is out by 4e-3 on the spectrum the test uses,
 and with the sum stopping where the article stops it, by 2e-3.
+
+### `eq:sawTooth` — a period one sample too long
+
+The article writes the sawtooth as `2 (i % (λ_f + 1)) / λ_f − 1`, where
+λ_f is the samples in a period. The ramp then runs from −1 to 1 with both
+ends in it, and repeats every λ_f + 1 samples, where `eq:periodicidade`
+has a note repeat every λ_f. With 100 samples to a period, that is 17
+cents flat. The other three waveforms count modulo λ_f.
+
+**This package leaves the last sample out**, so its ramp is the same one
+and repeats every λ_f. The reference has the article's ramp, end included,
+as the table it reads for a period of that many samples: it is in tune,
+and does not tile, as the table of its defects below says.
+`tests/test_article.py::test_the_sawtooth_is_equation_sawtooth_without_its_last_sample`
+checks both the ramp and the article's period.
+
+### `eq:square` — which half comes first
+
+The article's square is 1 for the first half of its period and −1 for the
+second. The reference's table, `Q`, is −1 first. Either is the other half
+a period later, so alone they sound the same; summed, they cancel.
+
+**This package follows the reference**, to the sample.
+`tests/test_article.py::test_the_square_is_equation_square_upside_down`
+checks it against the article's.
+
+### `eq:specAM` — the phases of the sidebands
+
+The article multiplies a sine by `1 + M sin(2π f' t)`, and expands the
+product as
+
+> P sin(2π f t) + (P M / 2) [sin(2π (f − f') t) + sin(2π (f + f') t)]
+
+A product of two sines is a difference of cosines: the brackets should hold
+**`cos(2π (f − f') t) − cos(2π (f + f') t)`**. As typeset it is what a
+cosine modulator gives. Where the sidebands stand and how tall they are is
+right; their phases are not. For `P = 1` and `M = 0.4` the typeset sum is
+out by 0.57 at its worst sample, and `music.am` follows the cosines to
+within a step of its table.
+
+The same equation and `eq:fmEsp` put sample i at `i / (f_s − 1)` seconds,
+where `eq:sinusoid` has `i / f_s`. At 44.1 kHz that is 0.04 cents sharp.
+
+**This package multiplies the two sounds**, as `eq:amA` and `eq:amT` say,
+and reads sample i at `i / f_s`.
+`tests/test_article.py::test_the_sidebands_of_am_are_cosines_where_equation_specam_has_sines`
+compares what it renders with both expansions and both clocks.
+
+### `eq:p1rev` and `eq:rev` — the direct sound, and two samples
+
+`eq:p1rev` brings the sound back at sample i with probability `(i/Λ_1)²`,
+which is zero at `i = 0`: as written, the response never holds the sound
+itself. The reference's `R` computes the same equations and then sets the
+first sample to 1; it stops before that on a misnamed variable, as
+`RECONCILIATION.md` says, but the line is there. `eq:rev` takes the first
+period for `i < Λ_1 − 1` and the second for `i < Λ_R − 1`, which leaves the
+last sample of each without a value.
+
+**This package does what that code means to**: the first sample is 1, and
+no other is missing.
+`tests/test_article.py::test_the_reverberation_is_the_two_periods_equations_p1rev_and_p2rev`
+checks those three samples.
+
+### Ranges and indices that are a step out
+
+Read to the letter these ask for a sample that does not exist, or leave one
+out. The package computes what is meant, and the tests named check it.
+
+| Equation | As typeset | What is meant |
+|---|---|---|
+| `eq:concatenacao` | `t_i = t_{l,i}`, for i up to `ΣΔ_k − 1` | `t_{l, i − ΣΛ_j}`, the sum over the sounds before l, for i up to `ΣΛ_k − 1`: a duration is not a count of samples |
+| `eq:branco`, `eq:rosa` | a value for `f_i < f_⌈Λ/2−1⌉` | for `f_i ≤ f_⌈Λ/2−1⌉`, or the last coefficient below the Nyquist frequency has none |
+| `eq:adsr` | a linear attack `i/(Λ_A − 1)` up to `i = Λ_A` | up to `Λ_A − 1`, where it reaches 1 |
+
+`test_concatenation_lays_the_sounds_end_to_end_as_equation_concatenacao`,
+`test_noise_has_every_coefficient_below_the_nyquist_frequency` and
+`test_the_linear_adsr_is_the_other_form_equation_adsr_gives`, all in
+`tests/test_article.py`.
 
 ### `eq:passa-banda` and `eq:rejeita-banda` — what `bw` measures
 
@@ -368,8 +450,8 @@ correctness.
 |---|---|---|
 | `loc_` | `f_i = i·f_s/Λ` (`eq:branco`) | reads the bin spacing as `2·f_s/Λ`, so every coefficient stands for twice its frequency |
 | `noises` | `c_i = e^{jx} α_i`, a complex coefficient (`eq:rosa`) | builds the coefficient array with a real dtype, discarding the imaginary part of every randomised phase |
-| `Tr` | a triangle reaching full amplitude | `hstack((ramp, ramp[::-1]))`, which duplicates the peak and tops out at `1 − 2/8192` |
-| `Sa` | a table that tiles | `linspace(-1, 1, Lt)` including the endpoint, so the wrap is a jump of 2.0 |
+| `Tr` | a triangle reaching full amplitude (`eq:triangular`) | `hstack((ramp, ramp[::-1]))`, which duplicates the peak and tops out at `1 − 2/8192` |
+| `Sa` | a period that repeats every λ samples (`eq:periodicidade`), though its own `eq:sawTooth` has one more | `linspace(-1, 1, Lt)` including the endpoint, so the wrap is a jump of 2.0 |
 | `AD`, `ADS` | a linear decay from 1 to `a_S` (`eq:adsr`) | hands the sustain's decibels to `L`, which reads them as an amplitude when the transition is linear, so a linear decay to −5 dB falls to −5. This package did the same through 2.3.2 |
 | `readHRTF` | the KEMAR responses, read from disk | reads them with a `data_type` that is defined in neither `HRTF.py` nor `functions.py`, so it raises `NameError` on every call and has never run |
 | `VV`, `PVV` | two vibratos, each with the waveform its own argument names | reads the *second* vibrato out of `tabv1`, so `tabv2` is accepted, documented and used only for its length: a square second vibrato under a sine first one gives back two sines, and two tables of different lengths index the shorter one with the longer one's modulus and raise `IndexError` |
@@ -384,8 +466,11 @@ Not disagreements: scope. `tools/article_coverage.py` lists these as `[-]`
 and reports them separately from what is merely unchecked, so that "100 %
 of the equations" is never mistaken for the target.
 
-No labelled, testable equation remains unimplemented. `eq:intervalos`, the
-interval nomenclature, is implemented by `music.theory.intervals` and
+One labelled equation is not implemented: **`eq:escSim`**, the five
+symmetric scales, chromatic, whole tones, minor thirds, major thirds and
+tritones. `music.scale` has none of them by name; `Being`, in
+`music.legacy`, keeps all but the first as frequencies. `eq:intervalos`,
+the interval nomenclature, is implemented by `music.theory.intervals` and
 checked in `tests/test_theory.py`. The four IIR designs of `body.tex` were
 on this list until `music.core.filters.design` implemented them, and the
 scales, minor scales and harmonic series of `notesInMusic.tex` were until

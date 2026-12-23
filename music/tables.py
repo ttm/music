@@ -47,7 +47,8 @@ class PrimaryTables:
 
     See Also
     --------
-    waveform_table : one of these waveforms, as an array.
+    waveform_table : one of these waveforms, as an array, and the equation
+                     of each.
 
     Examples
     --------

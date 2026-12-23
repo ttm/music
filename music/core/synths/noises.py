@@ -93,8 +93,11 @@ def noise(noise_type: str | float = "brown", duration: float = 2,
         \log_2 (f_i / f_{\min})},
 
     from :math:`f_{\min}`, `min_freq`, to `max_freq`, and zero outside
-    them; conjugate above the Nyquist frequency, so the noise is real,
-    and normalized to a peak of 1. :math:`\beta` is -6 for brown
+    them. Those above the Nyquist frequency are the conjugates of those
+    below, as a real signal's are (``eq:equavalenciasTermos``), so the
+    inverse transform (``eq:recomposicaoFourier``) is a sum of cosines
+    (``eq:reconsCompleta``), and it is normalized to a peak of 1.
+    :math:`\beta` is -6 for brown
     (``eq:marrom``), -3 for pink (``eq:rosa``), 0 for white, 3 for blue
     (``eq:azul``), 6 for violet (``eq:violeta``) and -12 for black, which
     ``eq:preto`` asks only to fall faster than brown.

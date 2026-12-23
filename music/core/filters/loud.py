@@ -74,8 +74,9 @@ def loud(duration=2, trans_dev=10, alpha=1, to=True, method="exp",
 
     Notes
     -----
-    The exponential transition is the article's, in decibels [1]: from
-    0 dB to :math:`V_{dB}`, `trans_dev`, bent by `alpha`,
+    The exponential transition is the article's, in decibels [1], its
+    ``eq:seqAmpDB``: from 0 dB to :math:`V_{dB}`, `trans_dev`, bent by
+    `alpha`,
 
     .. math::
 
@@ -84,8 +85,11 @@ def loud(duration=2, trans_dev=10, alpha=1, to=True, method="exp",
         \qquad i = 0, 1, \ldots, \Lambda - 1,
 
     or from :math:`V_{dB}` back to 0 dB with `to` false, :math:`i` then
-    counted from the end. The linear one moves the amplitude itself, from
-    :math:`a_0 = 1` to :math:`a_{\Lambda-1}`, `trans_dev`, or back:
+    counted from the end. ``eq:seqAmp`` writes the same envelope with the
+    amplitude it reaches in place of the decibels, and a `sonic_vector` is
+    multiplied by it (``eq:transAmp``). The linear one moves the amplitude
+    itself, from :math:`a_0 = 1` to :math:`a_{\Lambda-1}`, `trans_dev`, or
+    back (``eq:seqAmpLin``):
 
     .. math::
 
@@ -235,6 +239,10 @@ def louds(durations=(2, 4, 2), trans_devs=(5, -10, 20), alpha=(1, .5, 20),
 
     Notes
     -----
+    Each transition is :func:`loud`'s (``eq:seqAmpDB``, or
+    ``eq:seqAmpLin`` for a linear one) times the value the one before it
+    ended on, so the level runs on from one to the next without a step.
+
     Cite the following article whenever you use this function.
 
     References

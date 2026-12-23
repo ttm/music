@@ -100,6 +100,29 @@ def test_article_strict_accepts_coverage_with_documented_exceptions(
     assert article.main(['--strict', '--mass', str(article_sources)]) == 0
 
 
+def test_article_reads_every_labelled_equation_and_no_other_label(
+        article_sources):
+    """Half the article's equations are labelled without the prefix.
+
+    A section, a figure and an equation that is commented out have labels
+    too, and none of those is an equation. The table of intervals has the
+    prefix, outside any equation.
+    """
+    (article_sources / 'doc' / article.SOURCES[0]).write_text(
+        '\\section{Pitch}\\label{sec:pitch}\n'
+        '\\begin{equation}\\label{square}\nq\n\\end{equation}\n'
+        '\\begin{align}\na \\label{first}\\\\\nb \\label{eq:' + 'second}\n'
+        '\\end{align}\n'
+        '\\begin{figure}\\label{fig:wave}\\end{figure}\n'
+        '% \\begin{equation}\\label{gone}\\end{equation}\n'
+        '\\begin{table}50\\% of them\\label{eq:' + 'table}\\end{table}\n')
+    found = article.equations(article_sources / 'doc')
+    assert [label for label, (source, _) in found.items()
+            if source == article.SOURCES[0]] == [
+                'square', 'first', 'second', 'table']
+    assert found['square'] == (article.SOURCES[0], 'Pitch')
+
+
 @pytest.mark.parametrize('missing', article.SOURCES)
 def test_article_strict_requires_each_source(article_sources, missing, capsys):
     (article_sources / 'doc' / missing).unlink()

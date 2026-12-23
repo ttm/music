@@ -64,7 +64,8 @@ def localize(sonic_vector=None, theta=None, distance=0, x=.1, y=.01,
     -----
     The ears are `zeta` meters apart on the x axis, either side of the
     origin, and the source is at :math:`(x, y)`, or `distance` meters
-    towards `theta`. Its distance from each ear is a straight line, the
+    towards `theta`, the arctangent of :math:`y` over :math:`x`
+    (``eq:angulo``). Its distance from each ear is a straight line, the
     article's ``eq:distOuvidos`` [1], and the farther ear hears it later
     by the difference over the speed of sound (``eq:dti``) and quieter by
     the ratio (``eq:dii``):
@@ -327,12 +328,12 @@ def localize_linear(sonic_vector=None, theta1=90, theta2=0, dist=.1,
 
     Both cues are measured against the nearer ear at each sample, as
     :func:`localize` measures them against the nearer ear of its one fixed
-    position. The nearer ear is therefore heard undelayed and unattenuated,
-    and the farther ear is delayed by the extra distance the sound travels
-    to reach it, and attenuated by the ratio of the two distances. Only the
-    *difference* between the ears is applied: the propagation delay common
-    to both is not, so the result stays aligned with its input and keeps its
-    length.
+    position (``eq:distOuvidos``). The nearer ear is therefore heard
+    undelayed and unattenuated, and the farther ear is delayed by the extra
+    distance the sound travels to reach it (``eq:dti``), and attenuated by
+    the ratio of the two distances (``eq:dii``). Only the *difference*
+    between the ears is applied: the propagation delay common to both is
+    not, so the result stays aligned with its input and keeps its length.
 
     The delay varies by a fraction of a sample from one sample to the next,
     so it is applied by reading the input at positions interpolated
@@ -474,10 +475,9 @@ def localize2(sonic_vector=None, theta=-70, x=.1, y=.01, zeta=0.215,
     ``eq:branco``, and this routine had read it as twice that -- see
     ``tests/test_article.py``.
 
-    Treat the refinement as a rule of thumb that sounds better than the
-    geometric model, not as a result the article supports. A full
-    treatment needs an HRTF: :func:`localize_hrtf` applies a measured
-    one, which :func:`hrir` reads.
+    Treat the refinement as a rule of thumb, not as a result the article
+    supports. A full treatment needs an HRTF: :func:`localize_hrtf`
+    applies a measured one, which :func:`hrir` reads.
 
     See localize() for further notes.
 

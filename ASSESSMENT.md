@@ -79,7 +79,7 @@ are settled by the tests and tools each row names.
 | Docstring/signature agreement | `tests/test_docstring_signature.py` | every documented parameter exists, in signature order |
 | Docstring cross-references | `tests/test_docstring_references.py` | every name a See Also or an example points at exists |
 | MASS reconciliation | `tools/mass_reconcile.py` | **22 of 35 routines sample-exact**; 9 divergent with a stated reason, 4 where the reference does not run |
-| Article coverage | `tools/article_coverage.py --strict` | **46 of 47 labelled equations** cited by a test; **all 46** a test could settle |
+| Article coverage | `tools/article_coverage.py --strict` | **87 of 89 labelled equations** cited by a test; **all 87** that are implemented and that a test could settle |
 | Docstring examples | `pytest --doctest-modules` | **every one runs** but those marked `+SKIP` |
 | Examples | `python tools/run_examples.py` | **every one runs** |
 | Public API | `tests/test_public_api.py` | every export callable on its own defaults |
@@ -112,7 +112,7 @@ produced.
 
 | Grade | What earns it |
 |---|---|
-| **Exceptional** | Docstrings and scientific grounding: every routine the article describes states the equation it implements, and `RECONCILIATION.md` now measures the correspondence routine by routine rather than asserting it |
+| **Exceptional** | Docstrings and scientific grounding: every equation of the article that the package computes is named by the routine that computes it, which a test holds, and `RECONCILIATION.md` now measures the correspondence routine by routine rather than asserting it |
 | **Excellent** | Conceptual architecture; breadth of synthesis primitives; the release and archival process, which is reproducible and produces a citable DOI per version |
 | **Very good** | Test suite and its coverage gate; Linux CI across Python 3.10–3.14 including a job pinned to the declared lower bounds; installed-wheel checks on Linux, macOS and Windows with Python 3.12 |
 | **Good** | Curated flat public API; examples; published API reference; the sensory-stimulation toolkit, whose stimuli are each tested against the property that defines them rather than against their shape |
@@ -155,17 +155,19 @@ either documented in the code or tracked in the issue list.
   checks. And the geometric routines are untouched, so anything that used
   them before is unchanged.
 
-- **One of the article's equations is not checked, and could not be.**
+- **Two of the article's equations are not checked.** One could not be,
+  and one is not implemented.
   `tests/test_article.py`, `tests/test_theory.py`, `tests/test_bonds.py` and
   `tests/test_filter_design.py` check routines against the article's
   numbered equations, citing each by the label its LaTeX source gives it,
   and `tools/article_coverage.py` measures the result across `body.tex`,
-  `spectra.tex` and `notesInMusic.tex`: 46 of 47, which is **all 46 that a
-  test could settle**. `eq:intervalos`, the interval nomenclature, is
-  implemented by `music.theory.intervals` and checked by `tests/test_theory.py`.
-  The remaining equation is `eq:vinculos`, a schema rather than a formula.
-  `music.bonds` is where such a formula would go, and its tests check that
-  place rather than a function the article declines to name.
+  `spectra.tex` and `notesInMusic.tex`: 87 of 89. `eq:vinculos` is a
+  schema rather than a formula. `music.bonds` is where such a formula would
+  go, and its tests check that place rather than a function the article
+  declines to name. `eq:escSim` is the five symmetric scales, chromatic,
+  whole tones, minor and major thirds and tritones, which `music.scale`
+  does not have. This entry said 46 of 47 until 2026-12-22: the tool read
+  only the labels that begin with `eq:`, and about half of them do not.
 - **Nothing here says the article is right.** The tests establish that the
   package computes what the paper writes. Where the paper and the reference
   implementation disagree with each other, or where the paper disagrees
@@ -301,7 +303,10 @@ either documented in the code or tracked in the issue list.
   and functions, so isolated adapters were needed to reach session
   methods and the one cached function; properties remain outside
   mutation scope. The measured results apply to those
-  files and their selected tests.
+  files and their selected tests. And an audit cannot see what the code and
+  its test get wrong together: a test that one added expected a linear
+  `adsr` to fall to -6 on its way to a sustain of -6 dB, as it did until
+  2026-12-22.
 
   **Every area was measured again for 2.0.0,** on 2026-10-29, over the
   code it ships. The runs found one defect, in the resampler this

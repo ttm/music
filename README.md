@@ -40,7 +40,8 @@ note to a short stereo piece.
 📖 **[Where to start](https://ttm.github.io/music/choosing_an_api.html)** — the
 few routines a common task needs.
 📖 **[API reference](https://ttm.github.io/music/api.html)** — every routine
-documented with an example, and each the article describes with its equation.
+documented with an example, and each of the article's equations with the
+routine that computes it.
 🧪 **[Recipes](https://ttm.github.io/music/#recipes)** — binaural beats,
 stimuli for PsychoPy and BIDS, sweeps, Shepard tones, test signals,
 sonification, spatial audio, singing, change ringing, and just thirds against
@@ -578,8 +579,9 @@ Concrete things the code itself is waiting for, rather than a wish list:
   for sample, 9 diverge for reasons it states, and in 4 the reference itself
   does not run.
   [`tests/test_article.py`](tests/test_article.py) checks the article's
-  equations instead of its code, and covers 46 of 47 labelled equations:
-  all 46 that a test could settle. Routines without a MASS counterpart
+  equations instead of its code, and covers 87 of the 89 it labels: the
+  others are a schema, which no test could settle, and the symmetric
+  scales, which the package does not have. Routines without a MASS counterpart
   also have signal-property and composition tests, and the mutation audits
   measure, one area at a time, whether the assertions detect deliberate
   implementation errors.

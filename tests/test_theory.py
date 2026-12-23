@@ -1,8 +1,8 @@
 """Scales, chords and the harmonic series, against the article that gives them.
 
 `notesInMusic.tex` is the MASS companion paper. Its equations ``eq:escalas``,
-``eq:relacaoDia``, ``eq:escalasMenores``, ``eq:serieHarmonica`` and its
-``triades`` are what `music.theory` implements, and these are the checks.
+``eq:relacaoDia``, ``eq:escalasMenores``, ``eq:serieHarmonica`` and
+``eq:triades`` are what `music.theory` implements, and these are the checks.
 
 References
 ----------
@@ -157,7 +157,7 @@ def test_a_partial_below_the_first_is_refused():
 
 
 # --------------------------------------------------------------------------
-# triades -- the chords
+# eq:triades -- the chords
 # --------------------------------------------------------------------------
 
 @pytest.mark.parametrize("name, notes", [

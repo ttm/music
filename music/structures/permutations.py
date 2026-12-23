@@ -71,6 +71,14 @@ class InterestingPermutations:
     PlainChanges : every permutation, a swap of neighbours at a time.
     Peals : the peals Tintinnalogia names.
 
+    Notes
+    -----
+    The rotations are a group as the article's ``eq:groups`` defines one:
+    two of them in a row are a third, one of them changes nothing, and each
+    has another that undoes it. So are the even permutations, the
+    alternating group. The mirrors are not one by themselves, since two in
+    a row are a rotation; with the rotations they make the dihedral group.
+
     Examples
     --------
     >>> structures = InterestingPermutations(nelements=4)

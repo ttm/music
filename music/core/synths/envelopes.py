@@ -52,7 +52,8 @@ def am(duration=2, fm=50, max_amplitude=.4, waveform_table=WAVEFORM_SINE,
     Notes
     -----
     The modulator is read from its table as a vibrato's pattern is, and
-    it scales the amplitude linearly, as the article writes AM [1]:
+    it scales the amplitude linearly, as the article writes AM [1], in
+    ``eq:amA``:
 
     .. math::
 
@@ -63,10 +64,10 @@ def am(duration=2, fm=50, max_amplitude=.4, waveform_table=WAVEFORM_SINE,
 
     where :math:`\tilde{m}` is `waveform_table`, :math:`f'` is `fm` and
     :math:`\alpha` is `max_amplitude`. Given a `sonic_vector`
-    :math:`t`, it returns :math:`t_i a_i`, and a sinusoidal carrier at
-    :math:`f` comes out with one sideband each side of it, at
-    :math:`f \pm f'` (``eq:specAM``). :func:`tremolo` oscillates the
-    level in decibels instead.
+    :math:`t`, it returns :math:`t_i a_i` (``eq:amT``), and a sinusoidal
+    carrier at :math:`f` comes out with one sideband each side of it, at
+    :math:`f \pm f'` and :math:`\alpha / 2` as tall (``eq:specAM``).
+    :func:`tremolo` oscillates the level in decibels instead.
 
     Cite the following article whenever you use this function.
 
@@ -168,7 +169,7 @@ def tremolo(duration=2, tremolo_freq=2, max_db_dev=10, alpha=1,
     -----
     The tremolo's pattern is read from its table as a vibrato's is, and
     it takes the level up to :math:`V_{dB}` decibels either way, as the
-    article writes a tremolo [1]:
+    article writes a tremolo [1], in ``eq:trA``:
 
     .. math::
 
@@ -179,12 +180,12 @@ def tremolo(duration=2, tremolo_freq=2, max_db_dev=10, alpha=1,
 
     where :math:`\tilde{m}` is `waveform_table`, :math:`f'` is
     `tremolo_freq` and :math:`V_{dB}` is `max_db_dev`. Given a
-    `sonic_vector` :math:`t`, it returns :math:`t_i a_i`. In decibels the
-    swing is the same either way -- 10 dB up and down is a factor of 3.16
-    one way and of 0.316 the other -- which is why a tremolo is written in
-    them, where :func:`am` moves the amplitude itself. With `alpha` other
-    than 1 the exponent is bent as :func:`note_with_vibrato` bends its
-    own.
+    `sonic_vector` :math:`t`, it returns :math:`t_i a_i` (``eq:trT``). In
+    decibels the swing is the same either way -- 10 dB up and down is a
+    factor of 3.16 one way and of 0.316 the other -- which is why a tremolo
+    is written in them, where :func:`am` moves the amplitude itself. With
+    `alpha` other than 1 the exponent is bent as :func:`note_with_vibrato`
+    bends its own.
 
     Cite the following article whenever you use this function.
 
@@ -340,6 +341,10 @@ def tremolos(durations=((3, 4, 5), (2, 3, 7, 4)),
 
     Notes
     -----
+    A line is one tremolo after another, each as :func:`tremolo` writes it
+    (``eq:trA``) and each starting its pattern anew. The lines multiply, so
+    in decibels they add.
+
     Cite the following article whenever you use this function.
 
     References

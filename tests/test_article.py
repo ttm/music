@@ -9,10 +9,12 @@ not a proof.
 This is the other leg. Each test below names the equation it checks by the
 label the article's LaTeX source gives it, so that a reader can find it:
 `eq:branco` is `\\label{eq:branco}` in `doc/body.tex` of ttm/mass, and
-`article.pdf` beside it is the same document typeset.
+`article.pdf` beside it is the same document typeset. About half the
+labels have no prefix there, as `\\label{vbrF}` has none; they are cited
+with it, `eq:vbrF`, so that a citation can be told from a word.
 
 Only what the article actually specifies can be checked here.
-`tests/test_article_coverage.py` measures how much of it that is.
+`tools/article_coverage.py` measures how much of it that is.
 
 References
 ----------
@@ -22,6 +24,7 @@ References
 
 import inspect
 import math
+import re
 
 import numpy as np
 import pytest
@@ -29,8 +32,30 @@ import pytest
 import music
 from music.core.filters.localization import localize2
 from test_public_api import ZERO_ARG_EXPORTS
+from tools import article_coverage
 
 SAMPLE_RATE = 44100
+
+
+def _looked_up(frequencies, table):
+    """The samples of a note whose frequency is given at each of them.
+
+    gamma_i = floor(sum_(j <= i) f_j Lambda_table / f_s), read modulo the
+    table, which is how the article writes every note whose pitch moves.
+    """
+    steps = frequencies * len(table) / SAMPLE_RATE
+    gamma = np.floor(np.cumsum(steps)).astype(np.int64)
+    return table[gamma % len(table)]
+
+
+def _oscillation(rate, count, table):
+    """t'_i = m_(gamma'_i % Lambda_M), gamma'_i = floor(i f' Lambda_M / f_s).
+
+    The pattern of a vibrato, a tremolo, an FM and an AM alike.
+    """
+    gamma = np.floor(np.arange(count) * rate * len(table)
+                     / SAMPLE_RATE).astype(np.int64)
+    return table[gamma % len(table)]
 
 
 # --------------------------------------------------------------------------
@@ -60,6 +85,26 @@ def test_a_coefficient_stands_for_the_frequency_equation_branco_gives_it():
     assert spectrum[edge:edge + 20].max() > 1e-6 * spectrum.max()
     # And the edge really is where min_freq falls, not at half or twice it.
     assert edge * spacing <= min_freq < (edge + 1) * spacing
+
+
+@pytest.mark.parametrize("length", [8, 9, 4410, 4411])
+@pytest.mark.parametrize("colour, decibels_per_octave", [("white", 0),
+                                                         ("pink", -3)])
+def test_noise_has_every_coefficient_below_the_nyquist_frequency(
+        length, colour, decibels_per_octave):
+    """eq:branco and eq:rosa give values for f_i < f_ceil(Lambda/2 - 1).
+
+    That stops one short: the last coefficient below the Nyquist frequency
+    is given none. Here it follows its colour like the one before it. See
+    DISCREPANCIES.md.
+    """
+    samples = music.noise(colour, number_of_samples=length, seed=0,
+                          max_freq=SAMPLE_RATE / 2, sample_rate=SAMPLE_RATE)
+    magnitude = np.abs(np.fft.fft(samples))
+    last = math.ceil(length / 2) - 1
+    assert last == math.ceil(length / 2 - 1)      # where the article stops
+    assert magnitude[last] / magnitude[last - 1] == pytest.approx(
+        10 ** (decibels_per_octave / 20 * math.log2(last / (last - 1))))
 
 
 def test_localize2_reads_its_coefficients_at_the_spacing_branco_states():
@@ -175,6 +220,18 @@ def test_black_noise_is_steeper_than_the_bound_equation_preto_puts_on_it():
 # --------------------------------------------------------------------------
 # eq:potencia and eq:dobraVol -- power, and the amplitude a decibel buys
 # --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("decibels", [-80.0, -6.0, 0.5, 10.0, 35.0])
+def test_a_level_is_ten_times_the_log_of_a_ratio_of_powers(decibels):
+    """eq:ampDec gives the factor for a level, and eq:decibels measures it."""
+    tone = music.note(freq=441, duration=0.1, sample_rate=SAMPLE_RATE)
+    factor = music.db_to_amp(decibels)
+    assert factor == pytest.approx(10 ** (decibels / 20), rel=1e-14)
+
+    ratio = np.mean((factor * tone) ** 2) / np.mean(tone ** 2)
+    assert 10 * np.log10(ratio) == pytest.approx(decibels)
+    assert music.amp_to_db(factor) == pytest.approx(10 * np.log10(ratio))
+
 
 def test_power_is_the_mean_square_equation_potencia_defines():
     """pow(T) = sum(t_i ** 2) / Lambda."""
@@ -488,7 +545,13 @@ def test_mixing_is_the_sample_by_sample_sum_equation_mixagem_writes():
 
 
 def test_concatenation_lays_the_sounds_end_to_end_as_equation_concatenacao():
-    """Sound l starts where the sum of the lengths before it ends."""
+    """Sound l starts where the sum of the lengths before it ends.
+
+    The article finds l, the smallest with Lambda_l > i - sum_(j < l)
+    Lambda_j, and writes t_(l,i): another sample of that sound, or one past
+    its end. What is meant is the sample that difference counts to. See
+    DISCREPANCIES.md.
+    """
     parts = [music.note(freq=f, duration=d, sample_rate=SAMPLE_RATE)
              for f, d in ((220, 0.03), (330, 0.05), (440, 0.02))]
     joined = music.horizontal_stack(*parts)
@@ -498,6 +561,14 @@ def test_concatenation_lays_the_sounds_end_to_end_as_equation_concatenacao():
     for part in parts:
         assert np.array_equal(joined[start:start + len(part)], part)
         start += len(part)
+
+    lengths = [len(part) for part in parts]
+    before = [sum(lengths[:k]) for k in range(len(parts))]
+    for i in range(0, len(joined), 97):
+        sound = min(k for k in range(len(parts))
+                    if lengths[k] > i - before[k])
+        assert joined[i] == parts[sound][i - before[sound]]
+    assert sound == 2 and i >= lengths[sound]       # t_(l,i) does not exist
 
 
 # --------------------------------------------------------------------------
@@ -575,6 +646,54 @@ def test_a_real_signal_is_the_cosine_sum_equation_reconscompleta_writes():
         "test's note about the Nyquist term is out of date")
 
 
+@pytest.mark.parametrize("length", [8, 9, 512, 513])
+def test_the_spectrum_of_a_noise_is_paired_as_the_supplement_says(length):
+    """`spectra.tex`'s statements on real signals, on one `noise` renders.
+
+    `noise` writes the coefficients below the Nyquist frequency and leaves
+    the rest to be their conjugates, so each of these is something it
+    relies on: the sum that gives the samples back (eq:recomposicaoFourier),
+    its real form (eq:moduloEfase), and the pairs of coefficients, which
+    share a frequency (eq:equivalenciasFreqs) and are conjugate
+    (eq:equavalenciasTermos), so of one modulus (eq:equivalenciasModulos)
+    and of opposite phases (eq:equivalenciasFases).
+
+    Two of them carry the errors of eq:reconsCompleta, which is built on
+    them: eq:moduloEfase subtracts the phase it should add, and
+    eq:coefsPareados counts one pair too few. See DISCREPANCIES.md.
+    """
+    samples = music.noise("pink", number_of_samples=length, seed=3,
+                          sample_rate=SAMPLE_RATE)
+    coefficients = np.fft.fft(samples)
+    index = np.arange(length)
+    omega = 2 * np.pi * index / length
+    turns = np.outer(index, omega)              # w_k i, a row for each i
+
+    recomposed = (np.exp(1j * turns) * coefficients).sum(axis=1) / length
+    assert np.allclose(recomposed, samples, atol=1e-12)
+
+    a, b = coefficients.real, coefficients.imag
+    modulus, phase = np.hypot(a, b), np.arctan2(b, a)
+    by_parts = (a * np.cos(turns) - b * np.sin(turns)).sum(axis=1) / length
+    assert np.allclose(by_parts, samples, atol=1e-12)
+    by_modulus = (modulus * np.cos(turns + phase)).sum(axis=1) / length
+    assert np.allclose(by_modulus, samples, atol=1e-12)
+    typeset = (modulus * np.cos(turns - phase)).sum(axis=1) / length
+    assert not np.allclose(typeset, samples, atol=1e-3)
+
+    pairs = [k for k in range(1, length) if k < length - k]
+    assert len(pairs) == math.ceil(length / 2) - 1
+    for k in pairs:
+        mirror = length - k
+        assert np.allclose(np.exp(1j * omega[k] * index),
+                           np.exp(-1j * omega[mirror] * index))
+        assert a[k] == pytest.approx(a[mirror], abs=1e-12)
+        assert b[k] == pytest.approx(-b[mirror], abs=1e-12)
+        assert modulus[k] == pytest.approx(modulus[mirror], abs=1e-12)
+        if modulus[k] > 1e-6:       # a phase of rounding error has no sign
+            assert phase[k] == pytest.approx(-phase[mirror], abs=1e-6)
+
+
 def test_noise_comes_back_real_because_its_spectrum_is_conjugate_symmetric():
     """The consequence of eq:reconsCompleta, on the routine that uses it."""
     np.random.seed(0)
@@ -647,7 +766,7 @@ def test_a_note_of_any_timbre_is_one_period_repeated(table):
     eq:notaBasica writes the note for the primary waveforms; this one says
     the same of an arbitrary period `l`. The package reaches that through
     the lookup of eq:lut, so the repetition is what to check rather than
-    the indexing.
+    the indexing: t_i = t_(i + lambda), which is eq:periodicidade.
     """
     freq, duration = 441.0, 0.1        # 441 Hz divides 44100 exactly
     produced = music.note(freq=freq, duration=duration,
@@ -660,6 +779,174 @@ def test_a_note_of_any_timbre_is_one_period_repeated(table):
     first = produced[:period]
     for k in range(1, whole_periods):
         assert np.array_equal(produced[k * period:(k + 1) * period], first)
+
+
+def test_a_sampled_period_sounds_as_equation_sampleandoformadeonda_says():
+    """eq:sampleandoFormaDeOnda, t_i = r_(i % lambda): any period will do.
+
+    One cut from a recording comes out sample for sample at the frequency
+    that has as many samples to a period, f_s / lambda. eq:periodoUnico is
+    what is repeated: the note's first lambda samples.
+    """
+    period = np.random.default_rng(0).uniform(-1, 1, 100)
+    produced = music.note(freq=SAMPLE_RATE / 100, duration=0.1,
+                          waveform_table=period, sample_rate=SAMPLE_RATE)
+    index = np.arange(len(produced))
+    assert np.array_equal(produced, period[index % 100])
+
+
+# --------------------------------------------------------------------------
+# eq:sinusoid, eq:triangular, eq:sawTooth, eq:square -- the four waveforms
+# --------------------------------------------------------------------------
+
+PERIODS = [4, 99, 100, 16384]
+
+
+@pytest.mark.parametrize("period", PERIODS)
+def test_the_sine_and_the_triangle_are_the_waveforms_the_article_writes(
+        period):
+    """eq:sinusoid and eq:triangular, over three periods of each."""
+    index = np.arange(3 * period)
+    sine = np.sin(2 * np.pi * index / period)
+    triangle = 1 - np.abs(2 - 4 * (index % period) / period)
+    for kind, expected in (("sine", sine), ("triangle", triangle)):
+        table = music.waveform_table(kind, period)
+        assert np.allclose(np.tile(table, 3), expected, atol=1e-13)
+
+
+@pytest.mark.parametrize("period", PERIODS)
+def test_the_sawtooth_is_equation_sawtooth_without_its_last_sample(period):
+    """eq:sawTooth counts ``i % (lambda + 1)``, so that the ramp ends on 1.
+
+    That is lambda + 1 samples to a period of lambda: repeated, it falls
+    behind the note eq:periodicidade describes by a sample every period.
+    The package's table is the same ramp without the last sample, so it
+    ends one step short of 1 and tiles. See DISCREPANCIES.md.
+    """
+    index = np.arange(2 * (period + 1))
+    typeset = 2 * (index % (period + 1)) / period - 1
+    assert typeset[period] == 1
+    assert np.array_equal(typeset[period + 1:], typeset[:period + 1])
+
+    table = music.waveform_table("sawtooth", period)
+    assert np.allclose(table, typeset[:period], atol=1e-13)
+    assert 1 - table[-1] == pytest.approx(2 / period)
+
+
+@pytest.mark.parametrize("period", PERIODS)
+def test_the_square_is_equation_square_upside_down(period):
+    """eq:square is 1 for the first half of its period, then -1.
+
+    The package's table is -1 first, as the MASS code's is, to the sample:
+    `Q` in RECONCILIATION.md. See DISCREPANCIES.md.
+    """
+    index = np.arange(period)
+    typeset = np.where(index % period < period / 2, 1, -1)
+    assert np.array_equal(music.waveform_table("square", period), -typeset)
+
+
+# --------------------------------------------------------------------------
+# eq:freqLinear and eq:freqExponencial -- a pitch that moves along the note
+# --------------------------------------------------------------------------
+
+def test_a_linear_glissando_is_the_lookup_equation_freqlinear_feeds():
+    """f_i = f_0 + (f_end - f_0) i / (Lambda - 1).
+
+    eq:indiceLinear sums the steps through the table that those
+    frequencies take, and eq:serieAmostralLin reads it there.
+    """
+    produced = music.note_with_glissando(
+        start_freq=220, end_freq=880, duration=0.3, method="linear",
+        waveform_table=music.WAVEFORM_TRIANGULAR, sample_rate=SAMPLE_RATE)
+    index = np.arange(len(produced))
+    frequencies = 220 + (880 - 220) * index / (len(produced) - 1)
+    assert np.array_equal(
+        produced, _looked_up(frequencies, music.WAVEFORM_TRIANGULAR))
+
+
+def test_a_glissando_is_the_lookup_equation_freqexponencial_feeds():
+    """f_i = f_0 (f_end / f_0) ** (i / (Lambda - 1)).
+
+    With eq:indiceExponencial and eq:serieAmostralLog, which sum and read
+    as the linear ones do.
+    """
+    produced = music.note_with_glissando(
+        start_freq=220, end_freq=880, duration=0.3,
+        waveform_table=music.WAVEFORM_TRIANGULAR, sample_rate=SAMPLE_RATE)
+    index = np.arange(len(produced))
+    frequencies = 220 * (880 / 220) ** (index / (len(produced) - 1))
+    assert np.array_equal(
+        produced, _looked_up(frequencies, music.WAVEFORM_TRIANGULAR))
+
+
+# --------------------------------------------------------------------------
+# eq:seqAmp, eq:transAmp, eq:seqAmpDB, eq:seqAmpLin -- a level that moves
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("alpha", [0.5, 1, 2])
+def test_a_transition_of_loudness_is_the_power_equation_seqamp_writes(alpha):
+    """a_i = a_end ** ((i / (Lambda - 1)) ** alpha), starting from a_0 = 1.
+
+    eq:transAmp multiplies the sound by it, and eq:seqAmpDB writes the
+    same product with the end given in decibels, which `loud` takes.
+    """
+    tone = music.note(freq=440, duration=0.05, sample_rate=SAMPLE_RATE)
+    decibels = -20
+    last = 10 ** (decibels / 20)
+    progress = (np.arange(len(tone)) / (len(tone) - 1)) ** alpha
+    produced = music.loud(trans_dev=decibels, alpha=alpha, sonic_vector=tone)
+    assert np.allclose(produced, tone * last ** progress, atol=1e-14)
+    assert np.allclose(produced, tone * 10 ** (decibels / 20 * progress),
+                       atol=1e-14)
+
+
+def test_a_linear_transition_is_the_line_equation_seqamplin_writes():
+    """a_i = a_0 + (a_end - a_0) i / (Lambda - 1), here from 1 to 0.25."""
+    envelope = music.loud(trans_dev=0.25, method="linear",
+                          number_of_samples=1000)
+    index = np.arange(1000)
+    assert np.allclose(envelope, 1 + (0.25 - 1) * index / 999, atol=1e-14)
+
+
+# --------------------------------------------------------------------------
+# eq:vbrF and eq:trA -- the vibrato and the tremolo
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("shape", ["sine", "square"])
+def test_a_vibrato_is_the_lookup_equation_vbrf_feeds(shape):
+    """f_i = f ((f + mu) / f) ** t'_i = f 2 ** (t'_i nu / 12).
+
+    t'_i is the pattern eq:vbrGamma and eq:vbrAux read from its own table,
+    and the note is read where the frequencies accumulate, by eq:vbrGamma2
+    and eq:vbrT. The article gives the depth both ways, mu in Hertz above
+    the note and nu in semitones; `max_pitch_dev` is nu.
+    """
+    freq, semitones = 440, 3
+    pattern_table = music.waveform_table(shape)
+    produced = music.note_with_vibrato(
+        freq=freq, duration=0.3, vibrato_freq=6, max_pitch_dev=semitones,
+        waveform_table=music.WAVEFORM_TRIANGULAR,
+        vibrato_waveform_table=pattern_table, sample_rate=SAMPLE_RATE)
+
+    pattern = _oscillation(6, len(produced), pattern_table)
+    frequencies = freq * 2 ** (pattern * semitones / 12)
+    hertz = freq * 2 ** (semitones / 12) - freq
+    assert np.allclose(frequencies, freq * ((freq + hertz) / freq) ** pattern)
+    assert np.array_equal(
+        produced, _looked_up(frequencies, music.WAVEFORM_TRIANGULAR))
+
+
+def test_a_tremolo_is_the_gain_equation_tra_writes():
+    """a_i = 10 ** (t'_i V_dB / 20) = a_max ** t'_i, and eq:trT is t_i a_i."""
+    tone = music.note(freq=440, duration=0.3, sample_rate=SAMPLE_RATE)
+    pattern = _oscillation(6, len(tone), music.WAVEFORM_SINE)
+    envelope = music.tremolo(tremolo_freq=6, max_db_dev=12,
+                             number_of_samples=len(tone))
+    assert np.allclose(envelope, 10 ** (pattern * 12 / 20), atol=1e-14)
+    assert np.allclose(envelope, music.db_to_amp(12) ** pattern, atol=1e-12)
+    assert np.array_equal(
+        music.tremolo(tremolo_freq=6, max_db_dev=12, sonic_vector=tone),
+        tone * envelope)
 
 
 # --------------------------------------------------------------------------
@@ -798,6 +1085,10 @@ def test_the_reverberation_is_the_two_periods_equations_p1rev_and_p2rev():
     grows as (i/Lambda_1)**2; eq:p2rev fills the second with noise; both
     are scaled by 10 ** (V_dB/20 . i/(Lambda_R - 1)), and eq:rev joins them
     at Lambda_1.
+
+    As typeset, nothing brings back the sound itself, whose probability is
+    (0 / Lambda_1) ** 2, and eq:rev leaves out the last sample of each
+    period. See DISCREPANCIES.md.
     """
     duration, first_phase, decay = 0.4, 0.1, -50.0
     lambda_r = int(duration * SAMPLE_RATE)
@@ -828,6 +1119,10 @@ def test_the_reverberation_is_the_two_periods_equations_p1rev_and_p2rev():
     second = impulse[lambda_1:]
     assert np.count_nonzero(second) > 0.99 * len(second)
     assert np.all(np.abs(second) <= envelope[lambda_1:] + 1e-12)
+
+    assert impulse[0] == 1
+    assert impulse[lambda_1 - 1] == pytest.approx(envelope[lambda_1 - 1])
+    assert impulse[-1] != 0
 
 
 def test_the_reverberation_decays_by_exactly_the_curve_it_documents():
@@ -862,6 +1157,33 @@ def test_the_reverberation_decays_by_exactly_the_curve_it_documents():
         i = np.arange(int(duration * SAMPLE_RATE))
         curve = 10. ** ((decay / 20) * (i / (len(i) - 1)))
         assert music.amp_to_db(curve[-1] / curve[0]) == pytest.approx(decay)
+
+
+# --------------------------------------------------------------------------
+# eq:fmF and eq:amA -- modulation, as the signal it makes
+# --------------------------------------------------------------------------
+
+def test_fm_is_the_lookup_equation_fmf_feeds():
+    """f_i = f + mu t'_i, in Hertz, where a vibrato's depth is a ratio.
+
+    t'_i is read as a vibrato's is, by eq:fmGammaAux and eq:fmAux, and the
+    note where the frequencies accumulate, by eq:fmGamma and eq:fmT.
+    """
+    produced = music.note_with_fm(
+        freq=440, duration=0.3, fm=110, max_fm_deviation=50,
+        waveform_table=music.WAVEFORM_TRIANGULAR, sample_rate=SAMPLE_RATE)
+    pattern = _oscillation(110, len(produced), music.WAVEFORM_SINE)
+    assert np.array_equal(
+        produced,
+        _looked_up(440 + 50 * pattern, music.WAVEFORM_TRIANGULAR))
+
+
+def test_am_is_the_gain_equation_ama_writes():
+    """a_i = 1 + alpha t'_i, and eq:amT is t_i a_i."""
+    tone = music.note(freq=440, duration=0.3, sample_rate=SAMPLE_RATE)
+    pattern = _oscillation(110, len(tone), music.WAVEFORM_SINE)
+    produced = music.am(fm=110, max_amplitude=0.6, sonic_vector=tone)
+    assert np.allclose(produced, tone * (1 + 0.6 * pattern), atol=1e-14)
 
 
 # --------------------------------------------------------------------------
@@ -977,3 +1299,54 @@ def test_am_puts_one_sideband_each_side_as_equation_specam_says():
     # And nothing at twice the modulator away, where FM would have partials.
     for far in (carrier - 2 * modulator, carrier + 2 * modulator):
         assert _at(freqs, magnitude, far) / carrier_height < 0.02
+
+
+def test_the_sidebands_of_am_are_cosines_where_equation_specam_has_sines():
+    """sin a sin b = (cos(a - b) - cos(a + b)) / 2.
+
+    eq:specAM multiplies a sine by a sine and writes the sidebands as
+    sines, which a cosine modulator would give: where they stand and how
+    tall they are is right, and their phases are not. It also has sample i
+    at i / (f_s - 1) seconds, as eq:fmEsp has. See DISCREPANCIES.md.
+    """
+    carrier, modulator, depth = 4000.0, 300.0, 0.4
+    tone = music.note(freq=carrier, duration=0.5,
+                      waveform_table=music.WAVEFORM_SINE,
+                      sample_rate=SAMPLE_RATE)
+    produced = music.am(fm=modulator, max_amplitude=depth,
+                        waveform_table=music.WAVEFORM_SINE,
+                        sonic_vector=tone, sample_rate=SAMPLE_RATE)
+
+    def distance(wave, sign, rate):
+        time = 2 * np.pi * np.arange(len(tone)) / rate
+        sidebands = (wave((carrier - modulator) * time)
+                     + sign * wave((carrier + modulator) * time))
+        expansion = np.sin(carrier * time) + depth / 2 * sidebands
+        return np.max(np.abs(produced - expansion))
+
+    assert distance(np.cos, -1, SAMPLE_RATE) < 1e-3   # a step of the table
+    assert distance(np.sin, 1, SAMPLE_RATE) > depth
+    assert distance(np.cos, -1, SAMPLE_RATE - 1) > 0.1
+
+
+# --------------------------------------------------------------------------
+# Where a reader finds each equation
+# --------------------------------------------------------------------------
+
+#: Steps of the supplement's derivation of eq:reconsCompleta. They hold for
+#: any real signal and no routine computes one, so no docstring names them.
+DERIVATION = {"moduloEfase", "coefsPareados", "equivalenciasFreqs",
+              "equivalenciasModulos", "equivalenciasFases"}
+
+
+def test_every_equation_checked_is_named_by_the_routine_that_computes_it():
+    """The documentation says so: from a docstring to its equation and back.
+
+    And a docstring names no equation that nothing here checks.
+    """
+    docstrings = [inspect.getdoc(getattr(music, name)) or ""
+                  for name in dir(music) if not name.startswith("_")]
+    named = {label for docstring in docstrings
+             for label in re.findall(r"eq:([\w-]+)", docstring)}
+    assert article_coverage.cited() - named == DERIVATION
+    assert named <= article_coverage.cited()

@@ -53,22 +53,26 @@ so when it was written, and only the list below says what is still open.
 
 ### Features, by the next real use
 
-7. **Waveform tables from recordings,** from WAV before any SoundFont
+7. **The article's symmetric scales, by name,** in `music.scale`:
+   chromatic, whole tones, minor thirds, major thirds and tritones. They
+   are the one equation the article labels, `eq:escSim`, that the package
+   does not have, and five short rows in a table.
+8. **Waveform tables from recordings,** from WAV before any SoundFont
    parsing ([#3](https://github.com/ttm/music/issues/3)).
-8. **A tuning sounded as an ambience**
+9. **A tuning sounded as an ambience**
    ([#1](https://github.com/ttm/music/issues/1)), now that `bell_tuning`
    gives the tuning.
-9. **Singing that asks espeak-ng only for the phonemes**
-   ([#5](https://github.com/ttm/music/issues/5)): vowels from their
-   spectra, beside the speech engine rather than instead of it, since
-   consonants are where it would be weak. Smaller, on the way: a
-   pitch-synchronous overlap-add in NumPy, which would remove
-   praat-parselmouth, a compiled dependency. Worth it only if it sounds
-   as good.
-10. **Counterpoint, harmonic expansion and modulation,** which the
+10. **Singing that asks espeak-ng only for the phonemes**
+    ([#5](https://github.com/ttm/music/issues/5)): vowels from their
+    spectra, beside the speech engine rather than instead of it, since
+    consonants are where it would be weak. Smaller, on the way: a
+    pitch-synchronous overlap-add in NumPy, which would remove
+    praat-parselmouth, a compiled dependency. Worth it only if it sounds
+    as good.
+11. **Counterpoint, harmonic expansion and modulation,** which the
     companion paper describes and `music.theory` does not have. No issue
     asks for them yet.
-11. **A head-related transfer function the package computes,** for the
+12. **A head-related transfer function the package computes,** for the
     directions nobody measured.
 
 ### Waiting on others
@@ -92,6 +96,12 @@ so when it was written, and only the list below says what is still open.
 
 ### Smaller
 
+- **More errata for the article.** `doc/errata.md` in `ttm/mass` has four.
+  `DISCREPANCIES.md` has since recorded the period of `eq:sawTooth`, the
+  phases in `eq:specAM`, the direct sound and two samples missing from the
+  equations of the reverberation, the clock of `eq:specAM` and
+  `eq:fmEsp`, and four more a step out in an index or a range; and, for the
+  author to settle, the sign of `eq:square`, which is not its code's.
 - **Two defects in the fork of eCantorix:** the notes a syllable is held
   over, and flite's rms voice. Each is described
   [below](#open-after-the-september-2026-audits), and needs a new pin.
@@ -1448,11 +1458,23 @@ told a reader to do was done, in a fresh clone.
   The other choices of transition, and the options of the mixing, the
   normalizing, the panning, `fir` and a session's ramps, were then measured
   against their docstrings, and do what they say.
+- **The count of the article's equations left out half of them.** "46 of
+  47" was of the labels that begin with `eq:`. The article labels 89: the
+  waveforms, the glissandi, the vibrato, the tremolo and the signals of AM
+  and FM were not counted, and few tests named them, though the package's
+  samples turned out to be right. 87 are cited now. One is not
+  implemented, the symmetric scales, and one is a schema.
+- **The article has more errors than were on record,** found by reading its
+  89 equations as they are typeset beside the tests that cite them. Some of
+  those tests checked a corrected form without saying so.
+- **The docstrings did not all name their equations,** where README and the
+  site said they did: 17 of the 46 then checked were in no routine's. Every
+  equation the package computes is now, and a test holds it.
 - **Documents had outlived what they described.** `RECONCILIATION.md`
-  counted 12 equations checked where there are 46, `DISCREPANCIES.md`
-  offered as a patch the errata the article has since published, and
-  `ASSESSMENT.md` gave closed issues as open and an import time that no
-  longer depended on matplotlib.
+  counted 12 equations checked long after there were more,
+  `DISCREPANCIES.md` offered as a patch the errata the article has since
+  published, and `ASSESSMENT.md` gave closed issues as open and an import
+  time that no longer depended on matplotlib.
 - **A third departure in `eq:reconsCompleta`.** The errata list where its
   sum stops; `DISCREPANCIES.md` and the test of that equation did not, and
   do now.

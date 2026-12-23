@@ -36,7 +36,7 @@ WAVEFORMS = ("sine", "sawtooth", "square", "triangle")
 
 def waveform_table(kind: str,
                    size: int = LAMBDA_TILDE) -> NDArray[np.float64]:
-    """One period of a primary waveform, as a lookup table.
+    r"""One period of a primary waveform, as a lookup table.
 
     Each table is written directly as a function of the phase, so it is
     exact at any size and holds exactly `size` samples. Building them by
@@ -66,6 +66,31 @@ def waveform_table(kind: str,
     PrimaryTables : the four waveforms at a size of your choosing, with a plot.
     bandlimited_note : a waveform without the partials its pitch cannot hold.
     note : reads a table at a frequency.
+
+    Notes
+    -----
+    Of :math:`\lambda` samples, `size`, sample :math:`i` is, for the sine,
+    the triangle, the sawtooth and the square [1]:
+
+    .. math::
+
+        \sin\left(2\pi \frac{i}{\lambda}\right), \qquad
+        1 - \left|2 - 4\frac{i}{\lambda}\right|, \qquad
+        2\frac{i}{\lambda} - 1, \qquad
+        \begin{cases} -1 & i < \lambda / 2 \\ 1 & \text{otherwise.}
+        \end{cases}
+
+    The first two are the article's ``eq:sinusoid`` and ``eq:triangular``.
+    Its ``eq:sawTooth`` has one sample more, to end on 1, and so a period
+    of :math:`\lambda + 1` samples; without it the ramp repeats every
+    :math:`\lambda`. Its ``eq:square`` has the signs the other way round,
+    1 first, where the article's own code has them as here. See
+    DISCREPANCIES.md.
+
+    References
+    ----------
+    .. [1] Fabbri, Renato, et al. "Musical elements in the discrete-time
+           representation of sound." arXiv preprint arXiv:abs/1412.6853 (2017)
 
     Examples
     --------
@@ -260,13 +285,17 @@ def db_to_amp(db_difference: float) -> float:
 
     Notes
     -----
-    The article's relation between a level and an amplitude [1]:
+    The article's relation between a level and an amplitude, ``eq:ampDec``
+    [1]:
 
     .. math::
 
         A = 10^{V_{dB} / 20},
 
-    so 6 dB is about twice the amplitude and 20 dB exactly ten times it.
+    so 20 dB is ten times the amplitude and 10 dB the square root of ten
+    times it, which is ten times the power (``eq:dobraVol``). 6 dB is about
+    twice the amplitude (``eq:ampVol``) and 3 dB about twice the power
+    (``eq:potVol``).
 
     References
     ----------
@@ -313,11 +342,14 @@ def amp_to_db(amplitude_difference: float) -> float:
 
     Notes
     -----
-    The inverse of :func:`db_to_amp` [1]:
+    The inverse of :func:`db_to_amp`. The article measures a level as ten
+    times the logarithm of a ratio of powers (``eq:decibels``), and the
+    power of a sound is the mean of its samples squared (``eq:potencia``),
+    so it grows as the square of the amplitude [1]:
 
     .. math::
 
-        V_{dB} = 20 \log_{10} A.
+        V_{dB} = 10 \log_{10} A^2 = 20 \log_{10} A.
 
     References
     ----------
@@ -342,7 +374,7 @@ def amp_to_db(amplitude_difference: float) -> float:
 
 
 def hz_to_midi(hertz_value: float) -> np.float64:
-    """Converts a frequency in Hertz to a MIDI note number.
+    r"""Converts a frequency in Hertz to a MIDI note number.
 
     This function takes a frequency value in Hertz as input and returns
     the corresponding MIDI note number.
@@ -366,6 +398,21 @@ def hz_to_midi(hertz_value: float) -> np.float64:
     midi_to_hz : the inverse, a frequency from a note number.
     interval_between : the semitones between two frequencies.
 
+    Notes
+    -----
+    MIDI counts semitones from the A of 440 Hz, its note 69, and twelve of
+    them double the frequency, the article's ``eq:micro`` [1]. Turned
+    round:
+
+    .. math::
+
+        n = 69 + 12 \log_2 \frac{f}{440}.
+
+    References
+    ----------
+    .. [1] Fabbri, Renato, et al. "Musical elements in the discrete-time
+           representation of sound." arXiv preprint arXiv:abs/1412.6853 (2017)
+
     Examples
     --------
     >>> float(hz_to_midi(440))
@@ -378,7 +425,7 @@ def hz_to_midi(hertz_value: float) -> np.float64:
 
 
 def midi_to_hz(midi_value: float) -> float:
-    """Converts a MIDI note number to the corresponding frequency in Hertz.
+    r"""Converts a MIDI note number to the corresponding frequency in Hertz.
 
     This function takes a MIDI note number as input and returns the
     corresponding frequency value in Hertz.
@@ -400,6 +447,20 @@ def midi_to_hz(midi_value: float) -> float:
     midi_to_hz_interval : the ratio of an interval, rather than a frequency.
     pitch_to_freq : frequencies from semitones above one of your own.
 
+    Notes
+    -----
+    MIDI counts semitones from the A of 440 Hz, its note 69, and twelve of
+    them double the frequency, the article's ``eq:micro`` [1]:
+
+    .. math::
+
+        f = 440 \cdot 2^{(n - 69) / 12}.
+
+    References
+    ----------
+    .. [1] Fabbri, Renato, et al. "Musical elements in the discrete-time
+           representation of sound." arXiv preprint arXiv:abs/1412.6853 (2017)
+
     Examples
     --------
     >>> midi_to_hz(69)
@@ -411,7 +472,7 @@ def midi_to_hz(midi_value: float) -> float:
 
 
 def midi_to_hz_interval(midi_interval: float) -> float:
-    """Converts an interval in semitones to the ratio of its frequencies.
+    r"""Converts an interval in semitones to the ratio of its frequencies.
 
     An interval is a ratio between two frequencies, whatever they are:
     an octave, 12 semitones, is a ratio of 2, from 110 Hz to 220 Hz as
@@ -434,6 +495,16 @@ def midi_to_hz_interval(midi_interval: float) -> float:
     --------
     midi_to_hz : the frequency of a MIDI note, rather than a ratio.
 
+    Notes
+    -----
+    The ratio of :math:`n` semitones is :math:`2^{n / 12}`, the article's
+    ``eq:micro`` with twelve steps to the octave [1].
+
+    References
+    ----------
+    .. [1] Fabbri, Renato, et al. "Musical elements in the discrete-time
+           representation of sound." arXiv preprint arXiv:abs/1412.6853 (2017)
+
     Examples
     --------
     >>> midi_to_hz_interval(12)
@@ -448,7 +519,7 @@ def pitch_to_freq(
     start_freq: float = 220.0,
     semitones: tuple[int, ...] = (0, 7, 7, 4, 7, 0),
 ) -> list[float]:
-    """Generates a list of frequencies based on a list of semitones and a
+    r"""Generates a list of frequencies based on a list of semitones and a
     starting frequency.
 
     This function calculates a list of frequencies based on the given list of
@@ -474,6 +545,20 @@ def pitch_to_freq(
     scale : a scale's semitones, which this takes.
     chord : a chord's semitones, which this takes.
     midi_to_hz : a frequency from a MIDI note number.
+
+    Notes
+    -----
+    The article's ``eq:micro`` [1], with twelve steps to the octave: from
+    `start_freq`, :math:`f`, the note :math:`s_i` semitones away is at
+
+    .. math::
+
+        f_i = f \, 2^{s_i / 12}.
+
+    References
+    ----------
+    .. [1] Fabbri, Renato, et al. "Musical elements in the discrete-time
+           representation of sound." arXiv preprint arXiv:abs/1412.6853 (2017)
 
     Examples
     --------
@@ -1326,7 +1411,8 @@ def _pan_leg(start, end, progress, law):
 def mix_many(sonic_vectors, end=False, offset=0, sample_rate=None):
     """Mix sonic vectors of arbitrary lengths.
 
-    The operation consists in summing sample by sample [1].
+    The operation consists in summing sample by sample, as
+    :func:`mix` does (``eq:mixagem``) [1].
     This function helps when the sonic_vectors are not
     of the same size.
 
@@ -1669,6 +1755,10 @@ def rhythm_to_durations(durations=(4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 4),
 
     Notes
     -----
+    The article addresses a unit of rhythm by its level and its place in
+    it (``eq:rhythmicUnit``) [1]; here a cell inside `durations` or `freqs`
+    is a unit, and what follows its first entry the units a level down.
+
     The durations parameter is considered to be in a temporal notation
     for durations/rhythm: each entry is a relative duration to
     be multiplied by the base duration given through duration,

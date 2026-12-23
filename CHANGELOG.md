@@ -82,6 +82,30 @@
 
 ### Documentation
 
+- **The count of the article's equations leaves none out.**
+  `tools/article_coverage.py` read only the labels that begin with `eq:`,
+  and the documents said that 46 of 47 were checked. The article labels 89:
+  the four waveforms, the glissandi, the vibrato, the tremolo and the
+  signals of AM and FM were among those left out. 87 are cited by a test
+  now. The other two are a schema, and the symmetric scales, which the
+  package does not have.
+
+- **Every equation is named by the routine that computes it.** README and
+  the site said that each routine states its equation, and many docstrings
+  named none: those of the waveform tables, of the conversions of pitch and
+  level, and of the notes that combine glissandi and vibratos, among
+  others. They state them now, and a test holds the docstrings to the
+  equations it checks.
+
+- **More of the article's own errors are recorded.** `eq:sawTooth` repeats
+  a sample late; `eq:specAM` expands a product of sines into sines, where
+  it makes cosines; the equations of the reverberation leave out the sound
+  itself; and four more are a step out in an index or a range. `eq:square`
+  has the sign opposite to the table of the article's code, which the
+  package follows. `DISCREPANCIES.md` has each beside what the package
+  computes, and a test of it. The package had them right, and no sample
+  changes.
+
 - **A page shows how the fidelity is checked.** `docs/fidelity.rst`
   computes a note and a vibrato from the article's equations in a few
   lines of NumPy and finds the package's samples equal, says what the
@@ -143,6 +167,14 @@
   open, in order of priority.
 
 ### Tests
+
+- **41 more of the article's equations are cited by a test that checks
+  them.** Two had one that did not say so. The others are written out in
+  NumPy and compared with what the package renders: the waveforms, a
+  glissando by ratio and by step, a transition of level, a vibrato, a
+  tremolo, FM and AM sample by sample, and the pairs a real signal's
+  spectrum is made of. So is the linear form of `eq:adsr`, of which only
+  the exponential one was checked.
 
 - **A test of the MCP server is skipped where its extra is missing,** as
   its neighbours are, rather than failing.

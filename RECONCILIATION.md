@@ -157,7 +157,7 @@ gives it. `tools/article_coverage.py` lists which are cited, across
 `body.tex`, `spectra.tex` and `notesInMusic.tex`, and the release gate
 fails while one that a test could settle is not. There were 12 when this
 file was first written; `ASSESSMENT.md` says how many there are now, and
-names the one no test could settle.
+names the two that are not.
 
 One row of the register above is settled that way. `loc_`/`localize2`
 diverges for four corrections that were first argued in comments. The

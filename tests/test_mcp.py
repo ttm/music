@@ -402,6 +402,27 @@ def test_an_open_edge_runs_to_zero_or_to_nyquist(tools):
     assert bottom[(freqs >= 2) & (freqs <= 15)].sum() > 0
 
 
+def test_a_band_open_below_starts_at_zero_hertz(tools):
+    # Four seconds have components at 0.25, 0.5 and 0.75 Hz, which a band
+    # starting anywhere above 0 Hz would lose.
+    rate = 48000
+    found = tools.render_noise("white", duration=4, seed=2, sample_rate=rate,
+                               band=(None, 300))
+    _same(found, music.adsr(
+        sonic_vector=music.noise("white", duration=4, min_freq=0,
+                                 max_freq=300, sample_rate=rate, seed=2),
+        attack_ms=20, decay_ms=0, sustain_level=0, release_ms=20,
+        sample_rate=rate), rate)
+
+
+def test_two_bands_of_the_same_noise_are_two_files(tools):
+    first, second, again = (
+        tools.render_noise("pink", duration=1, seed=1, band=band)["file"]
+        for band in ((500, 2000), (500, 2001), (500, 2000)))
+    assert first != second
+    assert first == again
+
+
 def test_noise_without_a_band_keeps_the_name_it_had(tools):
     # Files already rendered keep answering to the same request.
     found = tools.render_noise("pink", duration=1, seed=1)

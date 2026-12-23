@@ -18,7 +18,7 @@ def about():
     them, the article to cite, and the credit."""
     try:
         links = metadata("music").get_all("Project-URL") or []
-    except PackageNotFoundError:  # pragma: no cover - running from a checkout
+    except PackageNotFoundError:  # run from a checkout nobody installed
         links = []
     pairs = [link.split(", ", 1) for link in links]
     width = max((len(label) for label, _ in pairs), default=0)

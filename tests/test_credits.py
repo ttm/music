@@ -12,7 +12,7 @@ import json
 import pathlib
 import re
 import runpy
-from importlib.metadata import metadata
+from importlib.metadata import PackageNotFoundError, metadata
 
 import pytest
 
@@ -122,6 +122,50 @@ def test_python_m_music_prints_links_article_and_credit(capsys):
     assert re.search(rf"^BioSynCare +{re.escape(SITE)}$", shown, re.M)
     assert "arXiv:1412.6853" in shown
     assert shown.rstrip().endswith(f"{music.__credits__}.")
+
+
+def test_python_m_music_lays_out_the_links_and_the_article():
+    """Each link beside its label, in a column, and the article wrapped
+    and indented under the line that asks for it to be cited."""
+    from music.__main__ import ARTICLE, about
+
+    links = [link.split(", ", 1)
+             for link in metadata("music").get_all("Project-URL")]
+    width = max(len(label) for label, _ in links)
+    shown = about().split("\n")
+    assert shown[:2] == [f"music {music.__version__}: extreme-fidelity "
+                         "synthesis of musical elements", ""]
+    assert shown[2:2 + len(links)] == [
+        label + " " * (width - len(label) + 2) + url for label, url in links]
+    rest = shown[2 + len(links):]
+    assert rest[:2] == [
+        "", "If you use it, please cite the article it implements:"]
+    assert rest[2:-2] == [
+        "  Fabbri, R., Vieira da Silva Junior, V., Pessotti, A. C. S., "
+        "Corrêa, D. C.,",
+        "  & Oliveira Jr., O. N. (2017). Musical elements in the "
+        "discrete-time",
+        "  representation of sound. arXiv:1412.6853"]
+    assert " ".join(line.strip() for line in rest[2:-2]) == ARTICLE
+    assert rest[-2:] == ["", f"{music.__credits__}."]
+
+
+def test_python_m_music_works_in_a_checkout_that_is_not_installed(
+        monkeypatch):
+    """There is no metadata to read the links from there, and what does not
+    need it is said all the same."""
+    import music.__main__ as entry
+
+    def nothing(name):
+        raise PackageNotFoundError(name)
+
+    monkeypatch.setattr(entry, "metadata", nothing)
+    shown = [line for line in entry.about().split("\n") if line]
+    assert shown[:2] == [
+        f"music {music.__version__}: extreme-fidelity synthesis of musical "
+        "elements", "If you use it, please cite the article it implements:"]
+    assert " ".join(line.strip() for line in shown[2:-1]) == entry.ARTICLE
+    assert shown[-1] == f"{music.__credits__}."
 
 
 def test_importing_the_entry_point_prints_nothing(capsys):

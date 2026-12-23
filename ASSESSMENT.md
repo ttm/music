@@ -79,7 +79,8 @@ are settled by the tests and tools each row names.
 | Docstring/signature agreement | `tests/test_docstring_signature.py` | every documented parameter exists, in signature order |
 | Docstring cross-references | `tests/test_docstring_references.py` | every name a See Also or an example points at exists |
 | MASS reconciliation | `tools/mass_reconcile.py` | **22 of 35 routines sample-exact**; 9 divergent with a stated reason, 4 where the reference does not run |
-| Article coverage | `tools/article_coverage.py --strict` | **87 of 89 labelled equations** cited by a test; **all 87** that are implemented and that a test could settle |
+| Article coverage | `tools/article_coverage.py --strict` | **88 of 89 labelled equations** cited by a test; **all 88** that a test could settle |
+| Documented equations | `tests/test_documented_equations.py` | every routine that computes a sound displays its equation, and its samples are that equation computed apart from the package, at each option: tables of random entries, three sample rates, lengths in exact fractions |
 | Docstring examples | `pytest --doctest-modules` | **every one runs** but those marked `+SKIP` |
 | Examples | `python tools/run_examples.py` | **every one runs** |
 | Public API | `tests/test_public_api.py` | every export callable on its own defaults |
@@ -137,37 +138,48 @@ either documented in the code or tracked in the issue list.
   Gardner and Martin's KEMAR measurements -- 710 directions, freely
   redistributable, about 1.3 MB -- into the user's cache, `hrir()` reads
   one direction out of them, and `localize_hrtf` convolves a sound with
-  the pair. A source in front and one behind differ by 0.37 in the impulse
-  response and an elevation of 40 degrees by 0.54 -- measured, but only
-  where the measurements are installed. Those tests skip otherwise, so CI
-  never runs them: what CI checks is the reading, the two azimuth
-  conventions and the nearest-angle search, against a synthetic dataset in
-  MIT's layout. The two figures above are the weakest claims in this file,
-  and they are weak in a way nothing here can fix without shipping the
-  data.
+  the pair. A source in front and one behind differ by up to 0.37 in a
+  sample of the left ear's response, on a scale where full scale is 1, and
+  one at an elevation of 40 degrees from one at the horizon by up to 0.54.
+  The tests that measure this skip where the measurements are not
+  installed, which is every job a push waits for: there CI checks the
+  reading, the two azimuth conventions, the nearest-angle search and the
+  interpolation against a synthetic dataset in MIT's layout. A workflow
+  that runs weekly fetches the measurements and tests them.
 
   What it is not is a model. The package computes no transfer function of
   its own, so a direction MIT did not measure is answered with the nearest
   one they did -- ten degrees of elevation, and five of azimuth at best.
   The measurements are of a mannequin, an approximation for any listener
-  whose own ears differ. They are at 44.1 kHz, and at another rate they
-  place the source somewhere else, which the docstrings say and nothing
-  checks. And the geometric routines are untouched, so anything that used
-  them before is unchanged.
+  whose own ears differ. They are at 44.1 kHz, and `hrir` gives them at the
+  rate in use, by interpolation: within 0.5 % of each response's largest
+  gain, from 100 Hz to nine tenths of the lower of the two Nyquist
+  frequencies, at every rate from 22,050 Hz up, over all 710 directions.
+  And the geometric routines are untouched, so anything that used them
+  before is unchanged.
 
-- **Two of the article's equations are not checked.** One could not be,
-  and one is not implemented.
+- **One of the article's equations is not checked, and could not be.**
   `tests/test_article.py`, `tests/test_theory.py`, `tests/test_bonds.py` and
   `tests/test_filter_design.py` check routines against the article's
   numbered equations, citing each by the label its LaTeX source gives it,
   and `tools/article_coverage.py` measures the result across `body.tex`,
-  `spectra.tex` and `notesInMusic.tex`: 87 of 89. `eq:vinculos` is a
+  `spectra.tex` and `notesInMusic.tex`: 88 of 89. `eq:vinculos` is a
   schema rather than a formula. `music.bonds` is where such a formula would
   go, and its tests check that place rather than a function the article
-  declines to name. `eq:escSim` is the five symmetric scales, chromatic,
-  whole tones, minor and major thirds and tritones, which `music.scale`
-  does not have. This entry said 46 of 47 until 2026-12-22: the tool read
-  only the labels that begin with `eq:`, and about half of them do not.
+  declines to name. `docs/equations.rst` lists them all by the number the
+  article gives each, with the routines that compute it.
+- **An option can be wrong where the default is right.** Most of a
+  routine's tests call it on its defaults or on round numbers. In
+  December 2026 the linear form of `adsr` was found wrong that way, and
+  then every option of every routine was compared with the equation in its
+  docstring, which found five more faults: a table read an entry late below
+  a phase of zero; isochronic pulses a sample longer than others; a
+  cross-fade that overlapped a sample more than it faded; a trill a note
+  short; and the highest component of a sound of an odd length, which
+  `localize2` did not move. `tests/test_documented_equations.py` keeps the
+  comparison.
+  What it does not cover is what no equation here states: how a voice
+  sounds, and whether an option should exist.
 - **Nothing here says the article is right.** The tests establish that the
   package computes what the paper writes. Where the paper and the reference
   implementation disagree with each other, or where the paper disagrees
@@ -262,18 +274,14 @@ either documented in the code or tracked in the issue list.
   degenerate parameters now checks the mean as well, with these seven
   registered, so the class has somewhere to be recorded.
 
-- **Mutation testing covers every module that synthesizes, in twenty
-  areas, as of 2.3.2.** The audits change each module, one operation at a
+- **Mutation testing covers every module that defines anything, in
+  twenty areas.** The audits change each module, one operation at a
   time: the 36 that 1.10.0 had, in sixteen areas, the SSTIM package and
   the band-limited oscillators added since, in two more, the four
-  modules 2.0.0 added, in a nineteenth, and the MCP server, in a
+  modules 2.0.0 added, with `music/__main__.py`, in a nineteenth, and
+  the MCP server, with the command that turns a CSV into a melody, in a
   twentieth. All twenty areas are complete, with their surviving
-  mutants individually reviewed. Besides `structures/symmetry.py`, which
-  only re-exports, three modules are in none:
-  `music/__main__.py`, which prints what is installed, and
-  `music/structures/tuning.py` and `music/sonify.py`, added since 2.3.2,
-  as the MCP server's bands of noise were. [ROADMAP.md](ROADMAP.md) has
-  measuring them among its open tasks.
+  mutants individually reviewed. The modules in none only re-export.
   These tests exposed timing, gain, modulation, envelope-rate, phase,
   padding, naming, permutation and refusal defects that line and branch
   coverage had not revealed. `noises`, `stimuli` and `singing` were
@@ -306,7 +314,8 @@ either documented in the code or tracked in the issue list.
   files and their selected tests. And an audit cannot see what the code and
   its test get wrong together: a test that one added expected a linear
   `adsr` to fall to -6 on its way to a sustain of -6 dB, as it did until
-  2026-12-22.
+  2026-12-22, and another took the entry an oscillator reads by the cast
+  that made it wrong below a phase of zero.
 
   **Every area was measured again for 2.0.0,** on 2026-10-29, over the
   code it ships. The runs found one defect, in the resampler this

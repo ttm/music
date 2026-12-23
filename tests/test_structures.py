@@ -397,6 +397,15 @@ def test_bell_tuning_six_bells_matches_the_ratios_in_issue_1():
         370.0, 329.6, 293.7, 277.2, 246.9, 220.0]
 
 
+def test_bell_tuning_of_a_tenor_of_one_is_the_ratios_themselves():
+    """Any positive tenor will do, however low, so a tenor of 1 gives each
+    bell's ratio to it."""
+    assert [round(ratio, 4) for ratio in music.bell_tuning(6, tenor=1)] == [
+        1.6818, 1.4983, 1.3348, 1.2599, 1.1225, 1]
+    assert music.bell_tuning(2, tenor=0.5) == pytest.approx(
+        [0.5 * 2 ** (2 / 12), 0.5])
+
+
 def test_bell_tuning_is_the_major_scale_from_the_tenor_up():
     """Treble first, each bell a major-scale step above the next:
     semitones 9, 7, 5, 4, 2, 0 over the tenor on six bells."""

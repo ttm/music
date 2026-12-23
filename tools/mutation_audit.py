@@ -56,6 +56,7 @@ AREAS = {
             'music/stimulation/session.py',
         ),
         'tests': (
+            'tests/test_documented_equations.py',
             'tests/test_normalization.py',
             'tests/test_io_paths.py',
             'tests/test_io.py',
@@ -78,6 +79,7 @@ AREAS = {
             'music/core/synths/notes.py',
         ),
         'tests': (
+            'tests/test_documented_equations.py',
             'tests/test_degenerate.py',
             'tests/test_properties.py',
             'tests/test_fidelity.py',
@@ -133,6 +135,7 @@ AREAS = {
             'music/core/filters/fade.py',
         ),
         'tests': (
+            'tests/test_documented_equations.py',
             'tests/test_degenerate.py',
             'tests/test_public_api.py',
             'tests/test_io_paths.py',
@@ -169,6 +172,7 @@ AREAS = {
             'music/stimulation/stimuli.py',
         ),
         'tests': (
+            'tests/test_documented_equations.py',
             'tests/test_stimulation.py',
             'tests/test_stimuli_audit.py',
             'tests/test_degenerate.py',
@@ -190,6 +194,7 @@ AREAS = {
             'music/core/filters/localization.py',
         ),
         'tests': (
+            'tests/test_documented_equations.py',
             'tests/test_localize_linear.py',
             'tests/test_localization_audit.py',
             'tests/test_hrtf.py',
@@ -220,6 +225,7 @@ AREAS = {
             'music/utils.py',
         ),
         'tests': (
+            'tests/test_documented_equations.py',
             'tests/test_branches.py',
             'tests/test_utils.py',
             'tests/test_mixing.py',
@@ -250,6 +256,7 @@ AREAS = {
             'music/core/filters/stretches.py',
         ),
         'tests': (
+            'tests/test_documented_equations.py',
             'tests/test_filter_design.py',
             'tests/test_filters_response.py',
             'tests/test_filters.py',
@@ -314,7 +321,8 @@ AREAS = {
         ),
         'dataclass_adapter': None,
     },
-    # Permutation families and the change-ringing peals built from them.
+    # Permutation families, the change-ringing peals built from them, and
+    # the tuning of the bells that ring them.
     # Selected from full-suite per-test coverage.
     'structures': {
         'sources': (
@@ -322,6 +330,7 @@ AREAS = {
             'music/structures/peals/base.py',
             'music/structures/peals/peals.py',
             'music/structures/peals/plain_changes.py',
+            'music/structures/tuning.py',
         ),
         'tests': (
             'tests/test_structures.py',
@@ -362,6 +371,7 @@ AREAS = {
             'music/core/synths/noises.py',
         ),
         'tests': (
+            'tests/test_documented_equations.py',
             'tests/test_noises_audit.py',
             'tests/test_article.py',
             'tests/test_stimulation.py::test_full_depth_takes_the_noise_envelope_to_silence',
@@ -556,6 +566,7 @@ AREAS = {
             'music/core/synths/polyblep.py',
         ),
         'tests': (
+            'tests/test_documented_equations.py',
             'tests/test_alias_attribution.py',
             'tests/test_bandlimited.py',
             'tests/test_bandlimited_audit.py',
@@ -608,12 +619,14 @@ AREAS = {
         'dataclass_adapter': None,
     },
     # The default sample rate, the deprecation and warning helpers and the
-    # structures' lazy sympy, which arrived after 1.11.0.
+    # structures' lazy sympy, which arrived after 1.11.0, and what
+    # `python -m music` prints.
     'foundations': {
         'sources': (
             'music/_rate.py',
             'music/_deprecation.py',
             'music/_warn.py',
+            'music/__main__.py',
             'music/structures/_sympy.py',
         ),
         'tests': (
@@ -622,18 +635,23 @@ AREAS = {
             'tests/test_warnings.py',
             'tests/test_import_cost.py',
             'tests/test_sample_counts.py',
+            'tests/test_credits.py::test_python_m_music_lays_out_the_links_and_the_article',
+            'tests/test_credits.py::test_python_m_music_works_in_a_checkout_that_is_not_installed',
         ),
         'dataclass_adapter': None,
     },
     # Added with the MCP server, which renders for agents and measures
     # what it rendered; the measurements are what an agent checks a render
     # by, so they are what most needs a test to notice when they change.
+    # `music-sonify` is one of its tools on a command line.
     'agents': {
         'sources': (
             'music/mcp.py',
+            'music/sonify.py',
         ),
         'tests': (
             'tests/test_mcp.py',
+            'tests/test_sonify_cli.py',
         ),
         'dataclass_adapter': None,
     },

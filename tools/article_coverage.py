@@ -36,16 +36,12 @@ from tools.mass_reference import ReferenceNotFound, locate  # noqa: E402
 TESTS = Path(__file__).resolve().parent.parent / 'tests'
 
 #: Why an equation is not checked, where the reason is not "nobody has yet".
-#: `100 %` is not the target: some of what the article states is about
-#: things this package does not implement, and a test for those would be a
-#: test of nothing. Anything absent from this map and uncited is simply
-#: outstanding work.
-UNIMPLEMENTED: dict[str, str] = {
-    'escSim': 'the five symmetric scales, chromatic, whole tones, minor '
-              'thirds, major thirds and tritones: `music.scale` has none of '
-              'them by name. The legacy `Being` keeps all but the first as '
-              'frequencies, which `tests/test_legacy_audit.py` checks',
-}
+#: A test of something this package does not implement would be a test of
+#: nothing, so an equation it leaves out goes here, by its label, with the
+#: reason. None is left out now: the symmetric scales, ``escSim``, were the
+#: last. Anything absent from this map and uncited is simply outstanding
+#: work.
+UNIMPLEMENTED: dict[str, str] = {}
 
 #: Statements the article makes that no test could settle as written.
 NOT_A_CHECK = {

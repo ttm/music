@@ -4,9 +4,10 @@ them.
 `notesInMusic.tex` states the seven diatonic modes as sets of semitone
 offsets from a tonic (``eq:escalas``), the rotation of one step pattern that
 generates all of them (``eq:relacaoDia``), the three minor scales
-(``eq:escalasMenores``) and the first twenty partials of the harmonic series
-in semitones (``eq:serieHarmonica``). This module is those, and the
-routines for reaching a scale by name or by rotation.
+(``eq:escalasMenores``), the five symmetric scales (``eq:escSim``) and the
+first twenty partials of the harmonic series in semitones
+(``eq:serieHarmonica``). This module is those, and the routines for reaching
+a scale by name or by rotation.
 
 Everything here counts semitones from a tonic of zero, which is what
 :func:`~music.pitch_to_freq` takes, so a scale becomes frequencies in one
@@ -25,9 +26,9 @@ from __future__ import annotations
 
 import math
 
-__all__ = ['DIATONIC_STEPS', 'MODES', 'MINOR_SCALES', 'SCALES',
-           'HARMONIC_SERIES_AS_PRINTED', 'scale', 'mode_by_rotation',
-           'harmonic_series']
+__all__ = ['DIATONIC_STEPS', 'MODES', 'MINOR_SCALES', 'SYMMETRIC_SCALES',
+           'SCALES', 'HARMONIC_SERIES_AS_PRINTED', 'scale',
+           'mode_by_rotation', 'harmonic_series']
 
 #: The step pattern every diatonic mode is a rotation of, from
 #: ``eq:relacaoDia``: tone, tone, semitone, tone, tone, tone, semitone.
@@ -56,12 +57,24 @@ MINOR_SCALES: dict[str, tuple[int, ...]] = {
     'melodic minor': (0, 2, 3, 5, 7, 9, 11, 12, 10, 8, 7, 5, 3, 2, 0),
 }
 
+#: The five symmetric scales of ``eq:escSim``, under the names the article
+#: gives them. Each divides the octave into equal steps, of one, two,
+#: three, four and six semitones, so it is its own transposition by a step.
+SYMMETRIC_SCALES: dict[str, tuple[int, ...]] = {
+    'chromatic': (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11),
+    'whole tones': (0, 2, 4, 6, 8, 10),
+    'minor thirds': (0, 3, 6, 9),
+    'major thirds': (0, 4, 8),
+    'tritones': (0, 6),
+}
+
 #: Every scale this module knows, by name. The two synonyms the article
 #: gives -- ionian for the major scale, aeolian for the natural minor --
 #: are both present and are the same tuple.
 SCALES: dict[str, tuple[int, ...]] = {
     **MODES,
     **MINOR_SCALES,
+    **SYMMETRIC_SCALES,
     'major': MODES['ionian'],
     'minor': MODES['aeolian'],
 }
@@ -92,7 +105,9 @@ def scale(name: str = 'major', tonic: int = 0) -> tuple[int, ...]:
     Parameters
     ----------
     name : string
-        One of :data:`SCALES`: the seven modes, the three minor scales, or
+        One of :data:`SCALES`: the seven modes, the three minor scales,
+        the five symmetric ones -- ``"chromatic"``, ``"whole tones"``,
+        ``"minor thirds"``, ``"major thirds"`` and ``"tritones"`` -- or
         ``"major"`` and ``"minor"`` for the two the article names twice.
     tonic : integer
         Semitones to shift the whole scale by. Zero leaves it on its own
@@ -116,8 +131,9 @@ def scale(name: str = 'major', tonic: int = 0) -> tuple[int, ...]:
 
     Notes
     -----
-    The modes are the sets the article's ``eq:escalas`` lists, and the
-    minor scales those of its ``eq:escalasMenores``.
+    The modes are the sets the article's ``eq:escalas`` lists, the minor
+    scales those of its ``eq:escalasMenores``, and the symmetric scales
+    those of its ``eq:escSim``.
 
     Examples
     --------
@@ -127,6 +143,12 @@ def scale(name: str = 'major', tonic: int = 0) -> tuple[int, ...]:
     True
     >>> scale('dorian', tonic=2)
     (2, 4, 5, 7, 9, 11, 12)
+
+    The article's own example, the third note of the whole-tone scale on
+    200 Hz:
+
+    >>> round(pitch_to_freq(200, scale('whole tones'))[2], 2)
+    251.98
     """
     try:
         degrees = SCALES[name]

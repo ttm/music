@@ -267,6 +267,7 @@ the article's own table of partials, and the intervals.
    SCALES
    MODES
    MINOR_SCALES
+   SYMMETRIC_SCALES
    DIATONIC_STEPS
    CHORDS
    TRIADS

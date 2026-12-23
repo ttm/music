@@ -1,8 +1,9 @@
 """Scales, chords and the harmonic series, against the article that gives them.
 
-`notesInMusic.tex` is the MASS companion paper. Its equations ``eq:escalas``,
-``eq:relacaoDia``, ``eq:escalasMenores``, ``eq:serieHarmonica`` and
-``eq:triades`` are what `music.theory` implements, and these are the checks.
+`notesInMusic.tex` is the MASS companion paper. Its equations ``eq:escSim``,
+``eq:escalas``, ``eq:relacaoDia``, ``eq:escalasMenores``,
+``eq:serieHarmonica`` and ``eq:triades`` are what `music.theory` implements,
+and these are the checks.
 
 References
 ----------
@@ -63,6 +64,45 @@ def test_the_melodic_minor_rises_one_way_and_falls_another():
     # minor ones, which is the whole point of it.
     assert 9 in rising and 11 in rising
     assert 8 in falling and 10 in falling
+
+
+# --------------------------------------------------------------------------
+# eq:escSim -- the five symmetric divisions of the octave
+# --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("name, step, degrees", [
+    ("chromatic", 1, (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)),
+    ("whole tones", 2, (0, 2, 4, 6, 8, 10)),
+    ("minor thirds", 3, (0, 3, 6, 9)),
+    ("major thirds", 4, (0, 4, 8)),
+    ("tritones", 6, (0, 6)),
+])
+def test_the_symmetric_scales_are_equation_escsim_s(name, step, degrees):
+    """E = {step * i}, up to the octave: the last column of the equation
+    against the one before it, which lists the degrees."""
+    assert music.scale(name) == degrees
+    assert degrees == tuple(step * i for i in range(12 // step))
+    # What makes it symmetric: moved by its own step, it is itself again.
+    assert {(degree + step) % 12 for degree in degrees} == set(degrees)
+    # And what sets it apart: by a smaller one, it is not.
+    for smaller in range(1, step):
+        assert {(degree + smaller) % 12
+                for degree in degrees} != set(degrees)
+
+
+def test_the_symmetric_scales_are_the_article_s_five_and_no_other():
+    """"There are 5 perfectly symmetric divisions of the octave": one for
+    each divisor of twelve but twelve itself, the octave undivided."""
+    assert {len(degrees) for degrees in scales.SYMMETRIC_SCALES.values()} \
+        == {12 // step for step in range(1, 12) if 12 % step == 0}
+    assert len(scales.SYMMETRIC_SCALES) == 5
+
+
+def test_the_article_s_own_note_of_the_whole_tone_scale():
+    """"The third note of the whole tone scale with f_0 = 200 Hz" is at
+    2 ** (4 / 12) * 200, which it gives as 251.98 Hz."""
+    third = music.pitch_to_freq(200, music.scale("whole tones"))[2]
+    assert third == pytest.approx(251.98, abs=0.005)
 
 
 # --------------------------------------------------------------------------

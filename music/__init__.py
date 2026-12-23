@@ -130,7 +130,8 @@ from .sequencer import Sequencer
 from .theory import (CHORDS, CONSONANCE, DIATONIC_STEPS,
                      HARMONIC_SERIES_AS_PRINTED,
                      MINOR_SCALES, MODES, SCALES, SEVENTHS,
-                     SIMPLE_INTERVALS, TRIADS, add_seventh, chord,
+                     SIMPLE_INTERVALS, SYMMETRIC_SCALES, TRIADS,
+                     add_seventh, chord,
                      consonance, harmonic_series, interval,
                      interval_between, interval_names, invert,
                      mode_by_rotation, scale)
@@ -173,6 +174,7 @@ __all__ = [
     'MODES',
     'SCALES',
     'SEVENTHS',
+    'SYMMETRIC_SCALES',
     'TRIADS',
     'add_seventh',
     'chord',

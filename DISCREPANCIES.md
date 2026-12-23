@@ -450,6 +450,8 @@ correctness.
 |---|---|---|
 | `loc_` | `f_i = i·f_s/Λ` (`eq:branco`) | reads the bin spacing as `2·f_s/Λ`, so every coefficient stands for twice its frequency |
 | `noises` | `c_i = e^{jx} α_i`, a complex coefficient (`eq:rosa`) | builds the coefficient array with a real dtype, discarding the imaginary part of every randomised phase |
+| `N`, `N_` and every routine that reads a table | the entry at the floor of a position (`eq:lut`) | casts the position to an integer, which goes towards zero: below zero, where a negative phase or frequency takes it, that is the entry after. This package did the same through 2.3.2 |
+| `loc_` | the coefficients of a sound of any length (`eq:recomposicaoFourier`) | raises for a sound of an odd number of samples |
 | `Tr` | a triangle reaching full amplitude (`eq:triangular`) | `hstack((ramp, ramp[::-1]))`, which duplicates the peak and tops out at `1 − 2/8192` |
 | `Sa` | a period that repeats every λ samples (`eq:periodicidade`), though its own `eq:sawTooth` has one more | `linspace(-1, 1, Lt)` including the endpoint, so the wrap is a jump of 2.0 |
 | `AD`, `ADS` | a linear decay from 1 to `a_S` (`eq:adsr`) | hands the sustain's decibels to `L`, which reads them as an amplitude when the transition is linear, so a linear decay to −5 dB falls to −5. This package did the same through 2.3.2 |
@@ -462,20 +464,19 @@ The reference documents BPM as beats per second, even though the name convention
 
 ## What the article states that this package does not implement
 
-Not disagreements: scope. `tools/article_coverage.py` lists these as `[-]`
-and reports them separately from what is merely unchecked, so that "100 %
-of the equations" is never mistaken for the target.
+None of the equations it labels. An equation left out would be scope, not a
+disagreement, and `tools/article_coverage.py` lists one as `[-]`, apart
+from what is merely unchecked, so that "100 % of the equations" is never
+mistaken for the target.
 
-One labelled equation is not implemented: **`eq:escSim`**, the five
-symmetric scales, chromatic, whole tones, minor thirds, major thirds and
-tritones. `music.scale` has none of them by name; `Being`, in
-`music.legacy`, keeps all but the first as frequencies. `eq:intervalos`,
-the interval nomenclature, is implemented by `music.theory.intervals` and
-checked in `tests/test_theory.py`. The four IIR designs of `body.tex` were
-on this list until `music.core.filters.design` implemented them, and the
-scales, minor scales and harmonic series of `notesInMusic.tex` were until
-`music.theory` did. `eq:vinculos` remains outside the set of testable
-equations for the reason below.
+The four IIR designs of `body.tex` were here until
+`music.core.filters.design` implemented them; the scales, minor scales and
+harmonic series of `notesInMusic.tex` until `music.theory` did; and last,
+until 2026-12-23, `eq:escSim`, the five symmetric scales, which are now
+`music.theory.SYMMETRIC_SCALES`. `eq:vinculos` remains outside the set of
+testable equations for the reason below. What the article describes without
+an equation is wider: counterpoint, harmonic expansion and modulation are
+in [ROADMAP.md](ROADMAP.md).
 
 ## What no test could settle
 

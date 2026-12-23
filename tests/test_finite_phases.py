@@ -88,10 +88,16 @@ def test_a_nan_frequency_read_one_entry_for_every_sample():
     assert index[0] == index[1]
 
 
-@pytest.mark.parametrize("phase", [[], [0.0, 2.7, 16383.9], [-3.5]])
-def test_a_finite_phase_is_its_whole_part(phase):
-    np.testing.assert_array_equal(_entries(phase),
-                                  np.array(phase).astype(np.int64))
+@pytest.mark.parametrize("phase, entries", [
+    ([], []),
+    ([0.0, 2.7, 16383.9], [0, 2, 16383]),
+    ([-0.25, -3.0, -3.5], [-1, -3, -4]),
+])
+def test_a_finite_phase_reads_the_entry_at_its_floor(phase, entries):
+    """``eq:lut``'s index is a floor, below zero too. The entries are
+    written out: this test computed them by a cast, as the code did, and
+    expected -3 for a phase of -3.5 as long as the code gave it."""
+    np.testing.assert_array_equal(_entries(phase), entries)
     assert _entries(phase).dtype == np.int64
 
 

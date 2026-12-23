@@ -111,7 +111,7 @@ def binaural_beats(carrier_freq: float = 200.0, beat_freq: float = 10.0,
                    waveform_table: ArrayLike = WAVEFORM_SINE,
                    number_of_samples: int | None = None,
                    sample_rate: int | None = None) -> NDArray[np.float64]:
-    """Synthesize a binaural beat: ``sstim-v:techBinauralBeats``.
+    r"""Synthesize a binaural beat: ``sstim-v:techBinauralBeats``.
 
     Two sine tones at slightly different frequencies presented
     dichotically, one per ear, producing a perceived beat at their
@@ -160,6 +160,17 @@ def binaural_beats(carrier_freq: float = 200.0, beat_freq: float = 10.0,
 
     Notes
     -----
+    Each ear hears the tone :func:`music.note` reads from
+    `waveform_table`: half the beat below the carrier in the left, half
+    above it in the right. With :math:`T_i(f)` for sample :math:`i` of
+    that tone at :math:`f` Hz, :math:`f_c` for `carrier_freq` and
+    :math:`f_b` for `beat_freq`:
+
+    .. math::
+
+        t^{(L)}_i = T_i\left(f_c - \frac{f_b}{2}\right), \qquad
+        t^{(R)}_i = T_i\left(f_c + \frac{f_b}{2}\right).
+
     **The beat is not in the signal.** SSTIM records this technique as
     producing a perceptually constructed rather than a physically
     present modulation. Each channel here is a steady tone, and a
@@ -167,9 +178,9 @@ def binaural_beats(carrier_freq: float = 200.0, beat_freq: float = 10.0,
     neural construct from dichotic presentation.
 
     Channel separation is therefore the mechanism, not a packaging
-    detail, and the stimulus only works over headphones. Summing the two
-    channels does not preserve it -- it produces a real envelope at the
-    difference frequency, numerically identical to
+    detail, and the stimulus only works over headphones. Mixing the two
+    channels does not preserve it: their mean has a real envelope at the
+    difference frequency, and is sample for sample
     :func:`monaural_beats`, which is a different technique with a
     different mechanism and a different evidence base. Anything that
     downmixes this output has silently substituted one for the other.
@@ -206,7 +217,7 @@ def monaural_beats(carrier_freq: float = 200.0, beat_freq: float = 10.0,
                    waveform_table: ArrayLike = WAVEFORM_SINE,
                    number_of_samples: int | None = None,
                    sample_rate: int | None = None) -> NDArray[np.float64]:
-    """Synthesize a monaural beat: ``sstim-v:techMonauralBeats``.
+    r"""Synthesize a monaural beat: ``sstim-v:techMonauralBeats``.
 
     Two close-frequency tones summed in a single channel, producing a
     physically present amplitude beat at their difference frequency
@@ -254,6 +265,24 @@ def monaural_beats(carrier_freq: float = 200.0, beat_freq: float = 10.0,
 
     Notes
     -----
+    The sound is the mean of the two tones :func:`binaural_beats` gives
+    one to each ear. With :math:`T_i(f)` for sample :math:`i` of
+    :func:`music.note` at :math:`f` Hz, :math:`f_c` for `carrier_freq`
+    and :math:`f_b` for `beat_freq`:
+
+    .. math::
+
+        t_i = \frac{1}{2} \left[ T_i\left(f_c - \frac{f_b}{2}\right)
+        + T_i\left(f_c + \frac{f_b}{2}\right) \right].
+
+    For two sines that is the carrier under the envelope of the beat,
+    which falls to zero `beat_freq` times a second:
+
+    .. math::
+
+        t_i = \cos\left(\pi f_b \frac{i}{f_s}\right)
+        \sin\left(2 \pi f_c \frac{i}{f_s}\right).
+
     **The beat is in the signal.** Unlike :func:`binaural_beats`, the
     modulation is physically present: the sum of two tones a few Hertz
     apart rises and falls at their difference frequency, which a
@@ -295,7 +324,7 @@ def isochronic_tones(carrier_freq: float = 200.0, pulse_rate: float = 10.0,
                      waveform_table: ArrayLike = WAVEFORM_SINE,
                      number_of_samples: int | None = None,
                      sample_rate: int | None = None) -> NDArray[np.float64]:
-    """Synthesize an isochronic tone train: ``sstim-v:techIsochronicTones``.
+    r"""Synthesize an isochronic tone train: ``sstim-v:techIsochronicTones``.
 
     A single tone switched on and off at evenly spaced intervals -- a
     gated pulse train -- at a target rate, in one channel [2]_.
@@ -312,7 +341,8 @@ def isochronic_tones(carrier_freq: float = 200.0, pulse_rate: float = 10.0,
     duration : scalar
         The duration in seconds.
     ramp_duration : scalar
-        A linear fade in and out applied at each pulse edge, in seconds.
+        A linear fade in and out applied at each pulse edge, in seconds,
+        of as many whole samples as fit in it.
         Zero, the default, gates abruptly, which is the literal
         technique; see the note below on what that costs. A ramp longer
         than half the sounding part of a pulse leaves the two ramps
@@ -360,6 +390,29 @@ def isochronic_tones(carrier_freq: float = 200.0, pulse_rate: float = 10.0,
 
     Notes
     -----
+    The tone is multiplied by a gate. With :math:`T_i(f_c)` for sample
+    :math:`i` of :func:`music.note` at `carrier_freq`, :math:`r` for
+    `pulse_rate` and :math:`d` for `duty_cycle`, the gate is open while
+    the part :math:`p_i` of its period gone by is less than :math:`d`:
+
+    .. math::
+
+        t_i = g_i \, T_i(f_c), \qquad
+        p_i = \frac{i r}{f_s} \bmod 1, \qquad
+        g_i = \begin{cases}
+            1, & p_i < d, \\
+            0, & p_i \ge d.
+        \end{cases}
+
+    With a ramp of :math:`\Lambda_r` samples, a sample of the pulse is as
+    loud as it is far from the nearer edge, up to 1:
+
+    .. math::
+
+        g_i = \min\left(1, \; \frac{p_i}{\Lambda_r} \frac{f_s}{r}, \;
+        \frac{d - p_i}{\Lambda_r} \frac{f_s}{r}\right),
+        \qquad p_i < d.
+
     **The modulation is physically present**, and at ``pulse_rate``
     rather than at ``carrier_freq``.
 
@@ -403,9 +456,13 @@ def isochronic_tones(carrier_freq: float = 200.0, pulse_rate: float = 10.0,
     tone = note(freq=carrier_freq, waveform_table=waveform_table,
                 number_of_samples=count, sample_rate=sample_rate)
 
-    samples = np.arange(count)
-    phase = (samples * pulse_rate / sample_rate) % 1.0
-    gate = (phase < duty_cycle).astype(np.float64)
+    # Periods gone by, and the fraction gone by of the one running. Both
+    # are compared to a billionth of a period, as `sample_count` rounds a
+    # duration: 2.3 periods leave 0.2999999999999998, which is below a
+    # duty cycle of 0.3, so some pulses lasted a sample more than others.
+    periods = np.arange(count) * pulse_rate / sample_rate
+    phase = periods - np.floor(np.round(periods, 9))
+    gate = (np.round(duty_cycle - phase, 9) > 0).astype(np.float64)
 
     if ramp_duration:
         ramp = sample_count(ramp_duration, sample_rate)
@@ -427,7 +484,7 @@ def amplitude_modulation(
         modulation_waveform_table: ArrayLike = WAVEFORM_SINE,
         number_of_samples: int | None = None,
         sample_rate: int | None = None) -> NDArray[np.float64]:
-    """Sinusoidally modulate a carrier: ``sstim-v:techAmplitudeModulation``.
+    r"""Sinusoidally modulate a carrier: ``sstim-v:techAmplitudeModulation``.
 
     A carrier tone whose amplitude is sinusoidally modulated at a target
     rate, which SSTIM names as the canonical stimulus for auditory
@@ -484,6 +541,20 @@ def amplitude_modulation(
 
     Notes
     -----
+    The tone is multiplied by an envelope that runs from 1 down to
+    :math:`1 - d`. With :math:`T_i(f_c)` for sample :math:`i` of
+    :func:`music.note` at `carrier_freq`, :math:`d` for
+    `modulation_depth`, and :math:`m_i` for the modulator,
+    `modulation_waveform_table` read at `modulation_freq` as
+    :func:`music.am` reads its own:
+
+    .. math::
+
+        t_i = T_i(f_c) \left[1 - \frac{d}{2} (1 - m_i)\right].
+
+    :func:`music.am` swings the amplitude above 1 as well as below it;
+    here the carrier is never louder than it is unmodulated.
+
     **The modulation is physically present**: a spectrum of the output
     shows the carrier with a sideband ``modulation_freq`` to each side of
     it. With a sinusoidal modulator at a depth of :math:`d` the carrier
@@ -536,7 +607,7 @@ def frequency_modulation(
         modulation_waveform_table: ArrayLike = WAVEFORM_SINE,
         number_of_samples: int | None = None,
         sample_rate: int | None = None) -> NDArray[np.float64]:
-    """Sweep a carrier's pitch: ``sstim-v:techFrequencyModulation``.
+    r"""Sweep a carrier's pitch: ``sstim-v:techFrequencyModulation``.
 
     A tone whose pitch sweeps over time. SSTIM types this as the generic
     technique, rather than as entrainment-based or not, because it holds
@@ -592,13 +663,24 @@ def frequency_modulation(
 
     Notes
     -----
-    **The modulation is physically present.**
+    The modulator moves the frequency at each sample, and the table is
+    read where those frequencies accumulate:
 
-    The instantaneous frequency is computed per sample and integrated
-    into the lookup index, rather than the modulation being applied to
-    an already-rendered tone. This is the package's model throughout,
-    and it is why the rendered sound matches the mathematics that
-    describes it rather than approximating it.
+    .. math::
+
+        f_i = f_c + \Delta f \, m_i, \qquad
+        t_i = \tilde{l}_{\gamma_i \bmod \tilde{\Lambda}}, \qquad
+        \gamma_i = \left\lfloor \sum_{j=0}^{i} f_j
+        \frac{\tilde{\Lambda}}{f_s} \right\rfloor,
+
+    with :math:`f_c` for `carrier_freq`, :math:`\Delta f` for
+    `frequency_deviation`, :math:`m_i` for `modulation_waveform_table`
+    read at `modulation_freq`, and :math:`\tilde{l}` for
+    `waveform_table`, of :math:`\tilde{\Lambda}` entries. Given the same
+    tables, :func:`music.note_with_fm` renders the same samples.
+
+    **The modulation is physically present.** It is in the frequencies
+    the table is read at, not applied to a tone already rendered.
 
     References
     ----------
@@ -644,7 +726,7 @@ def modulated_noise(noise_type: str | float = 'pink',
                     number_of_samples: int | None = None,
                     sample_rate: int | None = None,
                     seed: int | None = None) -> NDArray[np.float64]:
-    """Modulate a band of noise: ``sstim-v:techBroadbandNoise``.
+    r"""Modulate a band of noise: ``sstim-v:techBroadbandNoise``.
 
     Broadband noise of a chosen colour, optionally amplitude-modulated at
     a target rate. Unmodulated it is the continuous broadband stimulus
@@ -719,6 +801,16 @@ def modulated_noise(noise_type: str | float = 'pink',
 
     Notes
     -----
+    The noise is multiplied by :func:`amplitude_modulation`'s envelope:
+
+    .. math::
+
+        t_i = n_i \left[1 - \frac{d}{2} (1 - m_i)\right],
+
+    with :math:`n_i` for the noise :func:`music.noise` makes of the same
+    colour and band, :math:`d` for `modulation_depth` and :math:`m_i` for
+    `modulation_waveform_table` read at `modulation_freq`.
+
     **The modulation is physically present** when there is one. With
     ``modulation_freq`` at zero there is no modulation to be present or
     absent, and the stimulus is a spectral one rather than a temporal
@@ -776,7 +868,7 @@ def spatial_motion(carrier_freq: float = 200.0, motion_rate: float = 0.2,
                    zeta: float = 0.215, air_temp: float = 20.0,
                    number_of_samples: int | None = None,
                    sample_rate: int | None = None) -> NDArray[np.float64]:
-    """Sweep a source between two directions: ``sstim-v:techSpatialAuditory``.
+    r"""Sweep a source between two directions: ``sstim-v:techSpatialAuditory``.
 
     A sound whose apparent position sweeps back and forth between two
     azimuths at a chosen rate. SSTIM catalogues structured spatial
@@ -866,7 +958,18 @@ def spatial_motion(carrier_freq: float = 200.0, motion_rate: float = 0.2,
     where :func:`music.localize_linear` travels the straight line
     between its two endpoints, which is what makes that one linear. The
     azimuth moves at a constant rate, so the trajectory is triangular in
-    angle and the source neither pauses nor lurches at the turns.
+    angle and the source neither pauses nor lurches at the turns. With
+    :math:`r` for `motion_rate` and :math:`D` for `dist`, it is at
+
+    .. math::
+
+        \theta_i = \theta_1 + (\theta_2 - \theta_1) \left(1 - \left|
+        1 - 2 \left(\frac{i r}{f_s} \bmod 1\right)\right|\right),
+        \qquad
+        x_i = D \cos \theta_i, \quad y_i = D \sin \theta_i,
+
+    and each ear hears it from there as :func:`music.localize_linear`
+    writes.
 
     **There is no head-related transfer function here.** Interaural time
     and intensity differences place a source on the left-right axis and

@@ -43,7 +43,7 @@ def bandlimited_note(
         waveform: str = "sine", number_of_samples: int | None = None,
         sample_rate: int | None = None, table_size: int = 16384,
         rolloff_hz: float = 0.0) -> NDArray[np.float64]:
-    """Render a static-pitch periodic note with prefiltered harmonics.
+    r"""Render a static-pitch periodic note with prefiltered harmonics.
 
     Parameters
     ----------
@@ -89,6 +89,20 @@ def bandlimited_note(
 
     Notes
     -----
+    The note is the waveform's Fourier series, with the coefficients
+    :math:`a_k` and :math:`b_k`, stopped below the Nyquist frequency:
+
+    .. math::
+
+        t_i = \sum_{0 < k f < f_s / 2} g_k \left[
+        a_k \cos\left(2 \pi k f \frac{i}{f_s}\right)
+        + b_k \sin\left(2 \pi k f \frac{i}{f_s}\right)\right], \qquad
+        g_k = \min\left(1, \frac{f_s / 2 - k f}{R}\right),
+
+    with :math:`R` for `rolloff_hz`; without one, every :math:`g_k` is 1.
+    One period of that sum is made as a table of `table_size` entries,
+    and read between them in a straight line.
+
     This is **opt-in**: `music.note` remains sample-identical to MASS.
     Band-limiting is frequency-dependent. Do not reuse one filtered
     table for glissandi or FM. Hard-gated isochronic envelopes, clipping,

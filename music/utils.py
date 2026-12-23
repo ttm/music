@@ -701,7 +701,9 @@ def mix_stereo(
 
     Notes
     -----
-    If `second_sonic_vector` is not provided, the `end` parameter is ignored.
+    Each channel of the mix is the sum :func:`mix` makes of the two sounds'
+    own (``eq:mixagem``). If `second_sonic_vector` is not provided, the `end`
+    parameter is ignored.
 
     Given one sound, this returned it mixed with itself, at twice its
     amplitude: the default was the empty list, padded to the first
@@ -1068,8 +1070,8 @@ def _integrate_phase(increments, length, block=16384):
 def _entries(phase):
     """The table entries `phase` falls on, refused if it is not a number.
 
-    Every oscillator here reads its waveform table at the whole part of
-    a phase, cast to an integer. NaN and infinity cast to the most
+    Every oscillator here reads its waveform table at the floor of a
+    phase, cast to an integer. NaN and infinity cast to the most
     negative integer, the same entry at every sample, so a note at a
     frequency of NaN, or a vibrato of infinite depth, came back as a
     constant read from the table: finite, plausible and meaningless,
@@ -1083,7 +1085,9 @@ def _entries(phase):
             "the waveform table is read at a phase that is not a finite "
             "number: a frequency, a depth or a position given is NaN or "
             "infinite")
-    return phase.astype(np.int64)
+    # The cast alone goes towards zero, not down: below zero, which a
+    # negative phase or a negative rate reaches, it read an entry late.
+    return np.floor(phase).astype(np.int64)
 
 
 def mix_with_offset(
@@ -1135,6 +1139,9 @@ def mix_with_offset(
 
     Notes
     -----
+    The mix is the sum :func:`mix` makes (``eq:mixagem``), of the first
+    sound and the second with the offset's silence before it.
+
     A negative offset counts back from the end of the first sound, so it
     can reach that sound's first sample, ``first_sonic_vector.shape[-1]``
     samples back, and no further.
@@ -1214,6 +1221,10 @@ def mix_many_with_offsets(*args: ArrayLike) -> NDArray[np.float64]:
     mix_with_offset : two sounds and a single offset.
     mix_many : a list of sounds aligned at their starts or their ends.
 
+    Notes
+    -----
+    The mix is the sum :func:`mix` makes (``eq:mixagem``), of each sound
+    with the silence its offset puts before it.
 
     Examples
     --------
@@ -1713,7 +1724,7 @@ def profile(adict, sample_rate=None):
 def rhythm_to_durations(durations=(4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 4),
                         freqs=None, duration=.25, bpm=None,
                         total_duration=None):
-    """Returns durations from rhythmic patterns.
+    r"""Returns durations from rhythmic patterns.
 
     Parameters
     ----------
@@ -1727,7 +1738,7 @@ def rhythm_to_durations(durations=(4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 4),
     bpm : scalar
         Tempo in beats per minute. One beat lasts ``60 / bpm`` seconds.
         If supplied, duration is ignored.
-    total_duration: scalar
+    total_duration : scalar
         The total duration of the sequence in seconds.
         If supplied, both BPM and duration are ignored.
 
@@ -1759,46 +1770,32 @@ def rhythm_to_durations(durations=(4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 4),
     it (``eq:rhythmicUnit``) [1]; here a cell inside `durations` or `freqs`
     is a unit, and what follows its first entry the units a level down.
 
-    The durations parameter is considered to be in a temporal notation
-    for durations/rhythm: each entry is a relative duration to
-    be multiplied by the base duration given through duration,
-    BPM or total_duration::
+    A rhythm is written in either of two notations, over a base duration
+    :math:`D`: `duration`, one beat of `bpm`, or what makes the sequence
+    last `total_duration`. In `durations`, the temporal notation, an entry
+    :math:`x` lasts :math:`x` of it. In `freqs`, the frequential one,
+    :math:`x` of them last as long as it, as the quarters, eighths and
+    sixteenths of a whole note are 4, 8 and 16.
 
-        durs = [i*duration for i in durations]
+    .. math::
 
-    The frequencies parameter is considered to be in a
-    frequential notation: each entry is the number of the
-    entry that fits a same duration (also given through duration,
-    BPM or total_duration)::
+        x \, D \quad \text{in } durations, \qquad
+        \frac{D}{x} \quad \text{in } freqs.
 
-        durs = [duration/i for i in freqs]
+    A cell :math:`[x, y_1, \ldots, y_n]` in place of an entry is a tuplet:
+    it lasts what :math:`x` would, divided among its parts, in proportion
+    to them in `durations` and in inverse proportion in `freqs`:
+
+    .. math::
+
+        x \, D \, \frac{y_k}{\sum_j y_j}
+        \quad \text{in } durations, \qquad
+        \frac{D}{x} \, \frac{1 / y_k}{\sum_j 1 / y_j}
+        \quad \text{in } freqs.
 
     The examples below yield, two by two, the same sequences of
     durations, by using duration=0.25 in temporal notation and
-    duration=4 in frequential notation.
-
-    To facilitate the description of rhythms (e.g. for tuplets),
-    some set of durations might be an iterable inside durations
-    or frequencies. In this case::
-
-        ### if mode is temporal:
-            total_dur = cell[0]*duration
-            # durations are proportional to remaining values:
-            d_ = [i/sum(cell[1:]) for i in cell[1:]]
-            durs = [i*total_dur for i in d_]
-        ### if mode is frequential:
-            total_dur = duration/cell[0]
-            # durations are inversely proportional to remaining values:
-            d_ = [i/sum(cell[1:]) for i in cell[1:]]
-            durs = [i*total_dur for i in d_]
-
-    An example for achieving the same sequence of durations through
-    temporal or frequential notation and with cells for tuplets
-    is the last two sequences of the examples.
-
-    It might be a good idea to incorporate also this notation::
-
-        d2 = [1, 4, 1, 4]  # [quarter note + 4 sixteenth notes] x 2
+    duration=4 in frequential notation; the last two have tuplets.
 
     Cite the following article whenever you use this function.
 
@@ -1823,6 +1820,9 @@ def rhythm_to_durations(durations=(4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 4),
     >>> durs1_ = rhythm_to_durations(freqs=dtuf2, duration=4)
     >>> np.allclose(durs1_, durs1)   # the tuplets, in either notation
     True
+    >>> with_triplet = rhythm_to_durations([1, [2, 1, 1, 1], 1], bpm=100)
+    >>> [round(seconds, 3) for seconds in with_triplet]
+    [0.6, 0.4, 0.4, 0.4, 0.6]
 
     """
     durations = tuple(durations)

@@ -19,7 +19,7 @@ def _scaled(values, factor):
 
 def normalize_mono(sonic_vector: ArrayLike,
                    remove_bias: bool = True) -> NDArray[np.float64]:
-    """
+    r"""
     Normalize a mono sonic vector.
 
     The final array will have values only between -1 and 1.
@@ -57,6 +57,21 @@ def normalize_mono(sonic_vector: ArrayLike,
     normalize_stereo : the same for two channels.
     write_wav_mono : which normalizes what it writes unless told not to.
 
+    Notes
+    -----
+    With :math:`\bar{t}` the mean of the samples :math:`t_i`, the result
+    is
+
+    .. math::
+
+        t'_i = \frac{t_i - \bar{t}}{\max_j |t_j - \bar{t}|}
+        \quad \text{or} \quad
+        t'_i = 2 \, \frac{t_i - \min_j t_j}
+        {\max_j t_j - \min_j t_j} - 1,
+
+    the second with `remove_bias` false. A sound whose samples are all
+    the same is silence either way.
+
     Examples
     --------
     >>> normalize_mono([-1., -.5, 0., .5, 1.])  # already normalized
@@ -86,7 +101,7 @@ def normalize_mono(sonic_vector: ArrayLike,
 
 def normalize_stereo(sonic_vector: ArrayLike, remove_bias: bool = True,
                      normalize_sep: bool = False) -> NDArray[np.float64]:
-    """
+    r"""
     Normalize a stereo sonic vector.
 
     The final array will have values only between -1 and 1.
@@ -124,6 +139,22 @@ def normalize_stereo(sonic_vector: ArrayLike, remove_bias: bool = True,
     --------
     normalize_mono : the same for one channel.
     write_wav_stereo : which normalizes what it writes unless told not to.
+
+    Notes
+    -----
+    Each channel :math:`c` loses its own mean :math:`\bar{t}_c`, and both
+    are divided by the one peak that is left, so one stays as loud beside
+    the other as it was:
+
+    .. math::
+
+        t'_{c,i} = \frac{t_{c,i} - \bar{t}_c}
+        {\max_{k,j} |t_{k,j} - \bar{t}_k|}.
+
+    With `remove_bias` false, the smallest and the largest sample of the
+    two channels go to -1 and 1 as :func:`normalize_mono` writes it. With
+    `normalize_sep` each channel is normalized by itself, as
+    :func:`normalize_mono` would.
 
     Examples
     --------

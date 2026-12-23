@@ -80,7 +80,7 @@ def fraction_of(freq: float, sample_rate: int | None = None) -> float:
 
 def low_pass(cutoff: float = 0.1) -> tuple[NDArray[np.float64],
                                            NDArray[np.float64]]:
-    """A one-pole low pass, from the article's equation ``eq:passa-baixas``.
+    """A one-pole low pass, from the article's ``eq:passa-baixas``.
 
     ``x = exp(-2 pi f_c)``, then ``a_0 = 1 - x`` and ``b_1 = x``.
 
@@ -131,7 +131,7 @@ def low_pass(cutoff: float = 0.1) -> tuple[NDArray[np.float64],
 
 def high_pass(cutoff: float = 0.1) -> tuple[NDArray[np.float64],
                                             NDArray[np.float64]]:
-    """A one-pole high pass, from the article's equation ``eq:passa-altas``.
+    """A one-pole high pass, from the article's ``eq:passa-altas``.
 
     ``x = exp(-2 pi f_c)``, then ``a_0 = (x + 1) / 2``, ``a_1 = -a_0`` and
     ``b_1 = x``.

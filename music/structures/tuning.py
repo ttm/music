@@ -17,7 +17,7 @@ __all__ = ['bell_tuning']
 
 
 def bell_tuning(n: int, tenor: float = 220.0) -> list[float]:
-    """The frequencies of ``n`` bells, from the treble to the tenor.
+    r"""The frequencies of ``n`` bells, from the treble to the tenor.
 
     *Tintinnalogia* [1]_ tunes a ring from the tenor, the biggest bell,
     upwards: "begin at the Tenor, or biggest Bell, and count 3 whole
@@ -33,7 +33,8 @@ def bell_tuning(n: int, tenor: float = 220.0) -> list[float]:
         How many bells are in the ring, the tenor included.
     tenor : float, optional
         The frequency in Hertz of the tenor, the lowest and biggest
-        bell. By default 220.
+        bell. By default 220. A tenor of 1 gives each bell's ratio to
+        the tenor.
 
     Returns
     -------
@@ -57,10 +58,17 @@ def bell_tuning(n: int, tenor: float = 220.0) -> list[float]:
     Notes
     -----
     The spacing is equal temperament, which is what
-    :func:`~music.pitch_to_freq` computes. A real bell is neither
-    tempered nor just: its partials are inharmonic and its strike
-    note is a virtual pitch, so this is the rule the book states,
-    without a claim about any one bell's partials.
+    :func:`~music.pitch_to_freq` computes. Counted up from the tenor, at
+    :math:`f_0`, the bells are at
+
+    .. math::
+
+        f_k = f_0 \, 2^{s_k / 12}, \qquad
+        s = 0, 2, 4, 5, 7, 9, 11, 12, 14, \ldots
+
+    A real bell is neither tempered nor just: its partials are inharmonic
+    and its strike note is a virtual pitch, so this is the rule the book
+    states, without a claim about any one bell's partials.
 
     References
     ----------

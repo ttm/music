@@ -6,7 +6,7 @@ from ..._rate import resolve_rate, sample_count
 
 
 def stretches(x, durations=(1, 4, 8, 12), sample_rate=None):
-    """
+    r"""
     Makes a sequence of squeezes of the fragment in x.
 
     Parameters
@@ -51,7 +51,16 @@ def stretches(x, durations=(1, 4, 8, 12), sample_rate=None):
     position of the fragment, with neither interpolation nor filtering:
     a squeeze can fold partials past the Nyquist frequency back into the
     band, and a stretch holds each sample for several. It makes a rhythm,
-    or a melody of speeds, out of any material.
+    or a melody of speeds, out of any material. Of a fragment of
+    :math:`\Lambda_x` samples, a repeat of :math:`\Lambda` is
+
+    .. math::
+
+        t_i = x_j, \qquad j = \min\left(\left\lfloor
+        i \, \frac{\Lambda_x}{\Lambda} \right\rceil,
+        \Lambda_x - 1\right),
+
+    with :math:`\lfloor \cdot \rceil` the nearest whole number.
 
     Examples
     --------

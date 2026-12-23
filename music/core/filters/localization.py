@@ -263,7 +263,7 @@ def _localize_positions(sonic_vector, xpos, ypos, zeta, air_temp,
 
 def localize_linear(sonic_vector=None, theta1=90, theta2=0, dist=.1,
                     zeta=0.215, air_temp=20, sample_rate=None):
-    """
+    r"""
     Localize a sound along a straight path between two angles.
 
     The source moves at a constant rate from `theta1` to `theta2`, both at
@@ -316,7 +316,15 @@ def localize_linear(sonic_vector=None, theta1=90, theta2=0, dist=.1,
     Notes
     -----
     The path is a straight line between the two positions, not an arc, which
-    is what makes it linear.
+    is what makes it linear. At sample :math:`i` of :math:`\Lambda`, with
+    :math:`D` for `dist`, the source is at
+
+    .. math::
+
+        x_i = D \left[\cos\theta_1 + (\cos\theta_2 - \cos\theta_1)
+        \frac{i}{\Lambda - 1}\right], \qquad
+        y_i = D \left[\sin\theta_1 + (\sin\theta_2 - \sin\theta_1)
+        \frac{i}{\Lambda - 1}\right].
 
     **The angle is measured from the ear axis, not from straight ahead.**
     Zero degrees is the right ear's side, 180 the left, and 90 and -90 are
@@ -334,6 +342,17 @@ def localize_linear(sonic_vector=None, theta1=90, theta2=0, dist=.1,
     the ratio of the two distances (``eq:dii``). Only the *difference*
     between the ears is applied: the propagation delay common to both is
     not, so the result stays aligned with its input and keeps its length.
+    For each ear :math:`e`, with :math:`m_i` the smaller of the two
+    distances and :math:`c = 331.3 + 0.606\,T` m/s the speed of sound at
+    `air_temp` :math:`T`:
+
+    .. math::
+
+        d^{(e)}_i = \sqrt{(x_i \pm \zeta/2)^2 + y_i^2}, \qquad
+        t^{(e)}_i = \frac{m_i}{d^{(e)}_i} \; t\left(i -
+        \frac{d^{(e)}_i - m_i}{c} f_s\right),
+
+    with the plus sign for the left ear and the minus for the right.
 
     The delay varies by a fraction of a sample from one sample to the next,
     so it is applied by reading the input at positions interpolated
@@ -393,7 +412,7 @@ def localize_linear(sonic_vector=None, theta1=90, theta2=0, dist=.1,
 
 def localize2(sonic_vector=None, theta=-70, x=.1, y=.01, zeta=0.215,
               air_temp=20, method="ifft", sample_rate=None):
-    """
+    r"""
     Make a mono sound stereo and localize it by experimental methods.
 
     See below for implementation notes. These implementations are not
@@ -425,8 +444,9 @@ def localize2(sonic_vector=None, theta=-70, x=.1, y=.01, zeta=0.215,
         coefficients. Set to "brute" for using an implementation that
         synthesizes each sinusoid in the fourier spectrum separately, from
         the bins holding all but the last 1% of the energy, counted from
-        the lowest frequency up; it is slow, and its output is longer than
-        the input by the largest interaural delay.
+        the lowest frequency up. A constant offset is no sinusoid, and is
+        left out. It is slow, and its output is longer than the input by
+        the largest interaural delay.
     sample_rate : integer or None
         The sample rate.
         None, the default, is the rate :func:`music.get_sample_rate` returns.
@@ -461,11 +481,28 @@ def localize2(sonic_vector=None, theta=-70, x=.1, y=.01, zeta=0.215,
     -----
     Works per frequency rather than on the sound as a whole: the delay
     between the ears is longer below 4 kHz than above it, and the shadow
-    the head casts grows with frequency as ``1 + (f/1000) ** .8`` scaled by
-    ``sin|theta|``.
+    the head casts grows with frequency. Of a source at :math:`\theta`
+    from straight ahead, the component of the sound at :math:`f` Hz
+    reaches the far ear :math:`\tau(f)` seconds later than the near one,
+    where it is :math:`g(f)` times stronger:
+
+    .. math::
+
+        \tau(f) = k(f) \, \frac{\zeta \, |\sin\theta|}{c}, \qquad
+        k(f) = \begin{cases}
+            0.3, & f \le 4000, \\
+            0.2, & f > 4000,
+        \end{cases} \qquad
+        g(f) = 1 + \left(\frac{f}{1000}\right)^{0.8} |\sin\theta|,
+
+    with :math:`c = 331.3 + 0.606\,T` m/s the speed of sound at `air_temp`
+    :math:`T`. The far ear hears the sound's own level, and the near one
+    is raised. ``"brute"`` delays by whole samples, and ``"ifft"`` by a
+    phase of :math:`-2 \pi f \tau(f)`, which wraps the end of the sound
+    round to its start.
 
     **The article does not specify this model.** It gives the geometric ITD
-    and IID that :func:`localize` implements (its equations ``eq:dti`` and
+    and IID that :func:`localize` implements (its ``eq:dti`` and
     ``eq:dii``), and then says in one sentence that low frequencies
     diffract and reach the far ear with a greater ITD; the crossover
     frequency, the two delay coefficients and the shadow exponent appear in
@@ -526,7 +563,12 @@ def localize2(sonic_vector=None, theta=-70, x=.1, y=.01, zeta=0.215,
     angles = np.angle(c)
 
     lambda_l = len(sonic_vector)
-    max_coef = int(lambda_l / 2)
+    # The constant and every component with a conjugate partner, which is
+    # all of them below the Nyquist frequency: (N - 1) // 2 pairs, whatever
+    # the parity. Half the length, which this was, is one short for an odd
+    # one, and its highest component was left where it was.
+    paired = (lambda_l - 1) // 2
+    max_coef = paired + 1
     # The spacing between FFT bins is sample_rate / lambda_l. This read
     # 2 * sample_rate / lambda_l, so every frequency the routine worked
     # with was twice the true frequency of its bin: the interaural delay
@@ -626,14 +668,9 @@ def localize2(sonic_vector=None, theta=-70, x=.1, y=.01, zeta=0.215,
             # ear that is comes from theta_ -- the same variable the
             # amplification below uses.
             itd_l = abs(int(sample_rate * itd))
-            # The Nyquist bin is not doubled, having no conjugate partner.
-            # Unreachable as written: the loop runs to ncoeffs - 1, and
-            # ncoeffs <= max_coef == int(lambda_l / 2), so i never reaches
-            # lambda_l / 2. Kept in case that bound is ever widened.
-            if i == lambda_l / 2:  # pragma: no cover
-                amplitude = norms[i] / lambda_l
-            else:
-                amplitude = 2 * norms[i] / lambda_l
+            # Doubled for the conjugate partner, which every component
+            # below the Nyquist frequency has; the one on it is not here.
+            amplitude = 2 * norms[i] / lambda_l
             # The FFT's angles are a cosine's, and this reads a sine
             # table, so a quarter cycle turns one into the other. Without
             # it every partial came back a quarter cycle early: a sine
@@ -672,21 +709,11 @@ def localize2(sonic_vector=None, theta=-70, x=.1, y=.01, zeta=0.215,
             s += s_
     if method == "ifft":
         coefsl = normsl * np.e ** (anglesl * 1j)
-        # The conjugate mirror runs to lambda_l - max_coef, not max_coef:
-        # for an odd length those differ and the assignment did not fit.
-        mirror = slice(1, lambda_l - max_coef)
-        coefsl[max_coef + 1:] = np.real(
-                coefsl[mirror])[::-1] - 1j * np.imag(
-                        coefsl[mirror])[::-1]
+        coefsl[lambda_l - paired:] = np.conj(coefsl[1:paired + 1][::-1])
         sl = np.fft.ifft(coefsl).real
 
         coefsr = normsr * np.e ** (anglesr * 1j)
-        # The conjugate mirror runs to lambda_l - max_coef, not max_coef:
-        # for an odd length those differ and the assignment did not fit.
-        mirror = slice(1, lambda_l - max_coef)
-        coefsr[max_coef + 1:] = np.real(
-                coefsr[mirror])[::-1] - 1j * np.imag(
-                        coefsr[mirror])[::-1]
+        coefsr[lambda_l - paired:] = np.conj(coefsr[1:paired + 1][::-1])
         sr = np.fft.ifft(coefsr).real
         s = np.vstack((sl, sr))
     return s
@@ -702,18 +729,19 @@ def localize_hrtf(sonic_vector: ArrayLike,
     pinnae and torso apply to a sound arriving from a particular direction,
     and it is the thing that carries the cues :func:`localize` and
     :func:`localize2` do not: the height of a source, and whether it is in
-    front of the listener or behind. Applying one is a convolution, which
-    is what the article says of it and what this does -- once per ear, with
-    the impulse response measured for that ear from that direction.
+    front of the listener or behind. Applying one is a convolution
+    (``eq:conv``), which is what the article says of it and what this does
+    -- once per ear, with the impulse response measured for that ear from
+    that direction.
 
     **This routine is not an HRTF; it is the step that applies one.** The
-    pair can be Gardner and Martin's KEMAR measurements, made at 44.1 kHz,
-    which :func:`~music.setup_hrtf` fetches once and :func:`~music.hrir`
-    reads for the measured direction nearest the one asked for. Or it can
-    come from anywhere else: a database such as CIPIC, a set interpolated
-    for a direction between measured ones, or one synthesised for a
-    generic head. Choosing or making a response is research rather than
-    signal processing, and none of it happens here.
+    pair can be Gardner and Martin's KEMAR measurements, which
+    :func:`~music.setup_hrtf` fetches once and :func:`~music.hrir` reads,
+    at the rate in use, for the measured direction nearest the one asked
+    for. Or it can come from anywhere else: a database such as CIPIC, a set
+    interpolated for a direction between measured ones, or one synthesised
+    for a generic head. Choosing or making a response is research rather
+    than signal processing, and none of it happens here.
 
     Parameters
     ----------
@@ -725,10 +753,12 @@ def localize_hrtf(sonic_vector: ArrayLike,
         length as each other; the difference between them across the two
         ears is what carries the direction.
     sample_rate : integer or None
-        The sample rate. It has to be the rate the responses were measured
-        at, and nothing here can check that, so it is taken on trust. It is
-        accepted for symmetry with the other routines; a convolution needs
-        no rate.
+        The sample rate, which the sound and both responses have to share.
+        :func:`~music.hrir` gives its responses at the rate in use; one
+        from elsewhere has to be brought to the sound's, as the notes say.
+        Nothing here can tell what rate a response is at, so it is taken on
+        trust, and accepted for symmetry with the other routines: a
+        convolution needs no rate.
         None, the default, is the rate :func:`music.get_sample_rate` returns.
 
     Returns
@@ -755,10 +785,14 @@ def localize_hrtf(sonic_vector: ArrayLike,
     Notes
     -----
     An HRTF is measured per listener, and one measured on another head is
-    an approximation whose error is itself a research subject. A response
-    measured at one sample rate and applied at another places the source
-    somewhere else, because the interaural delay it encodes is a number of
-    samples.
+    an approximation whose error is itself a research subject.
+
+    A response measured at one sample rate and applied at another places
+    the source somewhere else, because the interaural delay it encodes is a
+    number of samples. To bring a response from ``old`` to ``new`` samples a
+    second, resample both ears' alike and multiply them by ``old / new``,
+    which keeps their gain: ``scipy.signal.resample_poly(left, new, old) *
+    old / new``.
 
     Cite the following article whenever you use this function.
 
@@ -775,8 +809,7 @@ def localize_hrtf(sonic_vector: ArrayLike,
     >>> placed.shape[0]
     2
 
-    With measured ears, from above and behind, at the default rate, which
-    is the one the KEMAR responses were measured at:
+    With measured ears, from above and behind:
 
     >>> setup_hrtf()  # doctest: +SKIP
     >>> _, _, left, right = hrir(elevation=30, azimuth=270)  # doctest: +SKIP

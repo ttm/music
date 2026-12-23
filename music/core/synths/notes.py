@@ -828,7 +828,7 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
         vibratos and then of the position transitions, in seconds. Each
         segment is as many whole samples as its duration lasts. A position
         transition must span at least one sample to define its velocity.
-    vibratos_freqs :  list of lists of scalars
+    vibratos_freqs : list of lists of scalars
         The frequencies of each vibrato.
     vibratos_max_pitch_devs : list of lists of scalars
         The maximum deviation of pitch in the vibratos in semitones.
@@ -1340,7 +1340,7 @@ def note_with_vibratos_glissandos(freqs=(220, 440, 330),
         Durations of the pitch transitions and then of the vibratos, in
         seconds. Every segment is as many whole samples as its duration
         lasts.
-    vibratos_freqs :  list of lists of scalars
+    vibratos_freqs : list of lists of scalars
         The frequencies of each vibrato.
     vibratos_max_pitch_devs : list of lists of scalars
         The maximum deviation of pitch in the vibratos in semitones.
@@ -1753,7 +1753,7 @@ def note_with_two_vibratos(
 
 def trill(freqs=(440, 440 * 2 ** (2 / 12)), notes_per_second=17, duration=5,
           sample_rate=None, number_of_samples=None):
-    """
+    r"""
     A trill: notes alternating fast, one after another.
 
     The notes cycle through `freqs`, `notes_per_second` of them a second,
@@ -1805,6 +1805,20 @@ def trill(freqs=(440, 440 * 2 ** (2 / 12)), notes_per_second=17, duration=5,
 
     Notes
     -----
+    Note :math:`k` lasts from sample :math:`b_k` to the one before
+    :math:`b_{k+1}`, and sounds the frequency at its turn among the
+    :math:`K` in `freqs`, :math:`F_0` to :math:`F_{K-1}`:
+
+    .. math::
+
+        b_k = \left\lfloor \frac{k f_s}{r} \right\rfloor, \qquad
+        t_i = a_{i - b_k} \, T_{i - b_k}\left(F_{k \bmod K}\right),
+        \qquad b_k \le i < b_{k+1},
+
+    with :math:`r` for `notes_per_second`, :math:`T_i(f)` for sample
+    :math:`i` of :func:`note` at :math:`f` Hz and :math:`a` for
+    :func:`adsr`'s envelope over the note.
+
     Cite the following article whenever you use this function.
 
     References
@@ -1835,20 +1849,20 @@ def trill(freqs=(440, 440 * 2 ** (2 / 12)), notes_per_second=17, duration=5,
         raise ValueError(
             f"each note of the trill must span at least one sample; "
             f"{notes_per_second} notes a second at {sample_rate} Hz do not")
-    note_length = sample_rate / notes_per_second
     limit = render_length(duration, sample_rate, number_of_samples)
     pointer = 0
     i = 0
     s = []
-    # `<=`, not `<`: when the note length divides the duration exactly
-    # the last note lands on the boundary, and a strict comparison
-    # rejected it. A trill of half a second at 8 notes a second is four
-    # notes, and at 48,000 Hz -- where 48000/8 is a whole 6,000 samples --
-    # it rendered three, a quarter of the duration missing. At 44,100 the
-    # note length is 5512.5 and the accumulated pointer landed just under
-    # the bound, so the same call was right there and nothing noticed.
-    while pointer + note_length <= limit:
-        ns = int(note_length * (i + 1) - pointer)
+    # Each note ends where that many of them last, counted as every
+    # duration here is. `<=`, not `<`: a trill of half a second at 8
+    # notes a second is four notes, the last ending on the boundary, and
+    # a strict comparison rendered three. And counted once from the
+    # start, not by adding note lengths up: 19 notes a second for a
+    # second at 8,000 Hz added up to 7,999.999999999999 samples, and
+    # came out one short.
+    while (end := sample_count((i + 1) / notes_per_second,
+                               sample_rate)) <= limit:
+        ns = end - pointer
         note_ = note(freqs[i % len(freqs)], number_of_samples=ns,
                      waveform_table=WAVEFORM_TRIANGULAR,
                      sample_rate=sample_rate)
@@ -1857,7 +1871,7 @@ def trill(freqs=(440, 440 * 2 ** (2 / 12)), notes_per_second=17, duration=5,
         # every attack, decay and release lasted 5.5 times as long.
         s.append(adsr(sonic_vector=note_, release_ms=10,
                       sample_rate=sample_rate))
-        pointer += ns
+        pointer = end
         i += 1
     if not s:
         # A duration too short to hold one note of the trill leaves

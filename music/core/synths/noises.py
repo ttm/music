@@ -236,7 +236,7 @@ def gaussian_noise(mean: float = 1, std: float = 0.5, duration: float = 2,
                    sample_rate: int | None = None,
                    number_of_samples: int | None = None,
                    seed: int | None = None) -> NDArray[np.float64]:
-    """Noise in one band of frequencies, Gaussian in its samples.
+    r"""Noise in one band of frequencies, Gaussian in its samples.
 
     Parameters
     ----------
@@ -291,6 +291,21 @@ def gaussian_noise(mean: float = 1, std: float = 0.5, duration: float = 2,
 
     Notes
     -----
+    The noise is the inverse transform of a spectrum that is flat inside
+    the band and zero outside it, whose components, at
+    :math:`f_i = i f_s / \Lambda`, each have a random phase :math:`x_i`:
+
+    .. math::
+
+        c_i = \begin{cases}
+            e^{j x_i}, & 3000 \, (\mu - \sigma / 2) \le f_i \le
+            3000 \, (\mu + \sigma / 2), \\
+            0, & \text{elsewhere},
+        \end{cases}
+
+    with :math:`\mu` for `mean` and :math:`\sigma` for `std`, and it is
+    normalized to a peak of 1.
+
     The band includes both of its ends, as :func:`noise`'s does, and
     stops at the Nyquist frequency. It used to be zeroed after the
     spectrum was mirrored, so a band reaching past the Nyquist frequency

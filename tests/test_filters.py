@@ -43,7 +43,7 @@ def test_fade_and_cross_fade():
     s1 = np.ones(441)
     s2 = np.ones(441) * 2
     mixed = cross_fade(s1.copy(), s2.copy(), duration_ms=5, sample_rate=44100)
-    assert len(mixed) == 661
+    assert len(mixed) == 662     # 5 ms are 220.5 samples: 220 whole ones
     assert mixed[0] == 1.0
     assert np.isclose(mixed[-1], 2.0, atol=1e-6)
 

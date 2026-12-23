@@ -10,7 +10,7 @@ from ...utils import (resolve_stereo, mix_with_offset,
 
 def fade(duration=2, fade_out=True, method="exp", db=-80, alpha=1, perc=1,
          number_of_samples=None, sonic_vector=0, sample_rate=None):
-    """
+    r"""
     A fade in or out.
 
     Implements the loudness transition and asserts that it reaches zero
@@ -80,8 +80,20 @@ def fade(duration=2, fade_out=True, method="exp", db=-80, alpha=1, perc=1,
     between 0 dB and `db`, -80 dB by default, which never reaches silence:
     so the last `perc` percent of a fade out, or the first of a fade in,
     is a straight line between zero and wherever the exponential has got
-    to [1]. A linear fade is a straight line all the way, from 1 to 0 or
-    from 0 to 1 (``eq:seqAmpLin``).
+    to [1]. With :math:`\Lambda_0` samples in that part, :math:`\Lambda_1`
+    before it, and :math:`V_{dB}` for `db`, a fade out is
+
+    .. math::
+
+        a_i = 10^{\frac{V_{dB}}{20}
+        \left(\frac{i}{\Lambda_1 - 1}\right)^{\alpha}},
+        \quad i < \Lambda_1, \qquad
+        a_{\Lambda_1 + k} = a_{\Lambda_1 - 1}
+        \left(1 - \frac{k}{\Lambda_0 - 1}\right),
+        \quad k < \Lambda_0,
+
+    and a fade in is the same read backwards. A linear fade is a straight
+    line all the way, from 1 to 0 or from 0 to 1 (``eq:seqAmpLin``).
 
     Cite the following article whenever you use this function.
 
@@ -157,7 +169,7 @@ def fade(duration=2, fade_out=True, method="exp", db=-80, alpha=1, perc=1,
 
 def cross_fade(sonic_vector_1, sonic_vector_2, duration_ms=500,
                method='lin', sample_rate=None, **renamed):
-    """
+    r"""
     Cross fade two sounds over `duration_ms` milliseconds.
 
     The tail of the first sound is faded out, the head of the second is
@@ -210,6 +222,20 @@ def cross_fade(sonic_vector_1, sonic_vector_2, duration_ms=500,
 
     Notes
     -----
+    Over the :math:`\Lambda` samples they overlap, the whole ones in
+    `duration_ms`, the last of the first sound, :math:`t`, and the first
+    of the second, :math:`t'`, make
+
+    .. math::
+
+        a_i \, t_i + b_i \, t'_i, \qquad i = 0, 1, \ldots, \Lambda - 1,
+
+    with :math:`a` the fade out and :math:`b` the fade in that
+    :func:`fade` makes by `method`. The linear ones add up to 1, so what
+    the two sounds share keeps its level. The exponential ones are each
+    40 dB down halfway, so there one sound is gone before the other has
+    come: what they share dips by 34 dB.
+
     The inputs are left as they were. The fades used to be applied to the
     caller's arrays, the one routine here that did that, so crossfading
     the same two sounds twice faded each of them twice.
@@ -262,12 +288,12 @@ def cross_fade(sonic_vector_1, sonic_vector_2, duration_ms=500,
                                  sample_rate=sample_rate)
     sonic_vector_2[:ns] *= fade(number_of_samples=ns, method=method,
                                 sample_rate=sample_rate, fade_out=False)
-    # The overlap has to be measured at the same rate the fades were cut
-    # at. Without this, `mix_with_offset` placed the second sound using its
-    # own default of 44.1 kHz while the fades above used `sample_rate`, so
-    # at any other rate the two sounds overlapped at full level: a 3 and a
-    # 5 crossfaded at 8 kHz summed to 8 where they should have stayed
-    # between 3 and 5. Same defect as the export fades fixed in 1.8.1.
-    s = mix_with_offset(sonic_vector_1, sonic_vector_2,
-                        duration=-duration_ms / 1000, sample_rate=sample_rate)
-    return s
+    # The overlap is the fades' own count of samples, not the duration
+    # counted again. Counted again at another rate, it left the sounds
+    # overlapping at full level: a 3 and a 5 crossfaded at 8 kHz summed
+    # to 8. Counted again as a negative duration, which floors away from
+    # zero, it was a sample longer than the fades whenever they were not
+    # a whole number of samples: a sound crossfaded into itself over
+    # 5 ms at 44.1 kHz, 220.5 samples, came out up to 0.5 % too loud.
+    return mix_with_offset(sonic_vector_1, sonic_vector_2,
+                           number_of_samples=-ns, sample_rate=sample_rate)

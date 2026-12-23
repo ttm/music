@@ -151,7 +151,7 @@ def _ramp_shape(count, shape, rising):
 
 @dataclass
 class StimulationSession:
-    """A sequence of stimuli rendered as one sound.
+    r"""A sequence of stimuli rendered as one sound.
 
     Phases are added in order and rendered end to end. Each transition
     is a crossfade centred on the boundary between the phases it joins,
@@ -209,6 +209,20 @@ class StimulationSession:
     --------
     music.Sequencer : notes scheduled at arbitrary offsets, which is the
                       musical version of the same idea.
+
+    Notes
+    -----
+    Over the :math:`\Lambda` samples of a transition the phase coming in
+    is multiplied by :math:`u_i` and the one going out by :math:`v_i`:
+
+    .. math::
+
+        u_i = \sin\left(\frac{\pi}{2} \frac{i}{\Lambda}\right), \qquad
+        v_i = \cos\left(\frac{\pi}{2} \frac{i}{\Lambda}\right),
+
+    so that :math:`u_i^2 + v_i^2 = 1`, or, with `ramp_shape` at
+    ``'linear'``, by :math:`u_i = i / \Lambda` and
+    :math:`v_i = 1 - i / \Lambda`, which add up to 1.
 
     Examples
     --------

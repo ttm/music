@@ -45,6 +45,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+if __package__:
+    from .zenodo_sync import ssl_context
+else:
+    from zenodo_sync import ssl_context
+
 METADATA = Path(__file__).resolve().parent.parent / '.zenodo.json'
 TIMEOUT = 20
 
@@ -88,7 +93,8 @@ def _get_json(url: str, attempts: int = ATTEMPTS, pause: float = 2.0):
                       'User-Agent': 'music/verify_subjects'})
     for attempt in range(1, attempts + 1):
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            with urllib.request.urlopen(request, timeout=TIMEOUT,
+                                        context=ssl_context()) as response:
                 return json.load(response)
         except urllib.error.HTTPError as error:
             if error.code < 500 or attempt == attempts:

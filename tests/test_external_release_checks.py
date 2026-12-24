@@ -427,7 +427,10 @@ def _answers(*outcomes):
     import json as json_
     calls = []
 
-    def urlopen(request, timeout):
+    def urlopen(request, timeout, context):
+        # Python from python.org has no certificates of its own on a Mac, and
+        # every lookup failed there while the servers answered.
+        assert context.get_ca_certs()
         outcome = outcomes[len(calls)]
         calls.append(request.full_url)
         if isinstance(outcome, Exception):

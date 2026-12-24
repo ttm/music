@@ -1,7 +1,11 @@
 {#- The sidebar names the package and the version these pages describe.
     html_title, which tabs, search results and link previews show, says
-    what the package is instead; see conf.py. -#}
+    what the package is instead; see conf.py. The name under the mark says
+    what it is, so the image has no text of its own. -#}
 {%- extends "!sidebar/brand.html" %}
 {%- block brand_content %}
+<div class="sidebar-logo-container">
+  <img class="sidebar-logo" src="{{ logo_url }}" alt="" width="80" height="80" style="margin: 0"/>
+</div>
 <span class="sidebar-brand-text">{{ project }} {{ release }}</span>
 {%- endblock brand_content %}

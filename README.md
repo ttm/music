@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/ttm/music/master/docs/_static/logo.svg" alt="" width="96" height="96">
+
 # Music
 
 [![PyPI](https://img.shields.io/pypi/v/music.svg)](https://pypi.org/project/music/)

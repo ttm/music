@@ -1,3 +1,13 @@
+## [Unreleased]
+
+### Added
+
+- **A mark for the package.** Seven samples of a sound, plotted as stems,
+  read as notes and outline an "m": the package computes sound sample by
+  sample. It heads the README and the documentation's sidebar, and is the
+  site's icon in a browser's tab, which had none. The file is
+  `docs/_static/logo.svg`.
+
 ## [2.4.0] - 2026-12-24
 
 ### Note for anyone upgrading

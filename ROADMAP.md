@@ -20,7 +20,9 @@ so when it was written, and only the list below says what is still open.
    one, since these are new.
 2. **Support Python 3.15, and decide about 3.10.** 3.15 came out on
    2026-10-09. CI tries the suite on it, in a job that fails nothing, and
-   the classifiers stop at 3.14 until that passes. All it installs has
+   the classifiers stop at 3.14 until that passes. Its first run, on
+   2026-12-24, passed 10,025 tests and failed one, which quoted an error
+   that 3.15 words otherwise and is corrected. All it installs has
    wheels for 3.15; praat-parselmouth, which singing needs, had none on
    2026-12-23. 3.10 had its last release on 2026-10-01, and the newest
    NumPy, SciPy and MCP SDK need a later Python, so there CI tests older

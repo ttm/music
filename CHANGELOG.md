@@ -290,7 +290,9 @@
   a reason in `MUTATION_AUDIT.md`.
 
 - **CI tries Python 3.15.** Its job is on trial, and fails nothing if it
-  fails. The classifiers name 3.15 once the suite passes on it.
+  fails. The classifiers name 3.15 once the suite passes on it. The one test
+  that failed there quoted Python's words for a command that fails, which
+  3.15 changed, and now takes them from Python.
 
 - **What others serve is checked every week.** A scheduled workflow fetches
   the KEMAR measurements and runs the tests that read them, which skip in

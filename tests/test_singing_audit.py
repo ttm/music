@@ -467,9 +467,9 @@ def test_a_failed_make_says_what_it_printed(engine, monkeypatch):
                                             stderr="broke")
     monkeypatch.setattr(perform.subprocess, "run",
                         fake_run(engine / "cache", make_fails=failure))
+    # In Python's own words for the failure, which 3.15 changed.
     with pytest.raises(RuntimeError, match=re.escape(
-            "Failed to build singing cache: Command '['make']' returned "
-            "non-zero exit status 2.\nmade\nbroke")):
+            f"Failed to build singing cache: {failure}\nmade\nbroke")):
         perform.sing(backend="ecantorix")
 
 

@@ -44,19 +44,19 @@ does is not a figure. Everything collected that runs, passes.
 ## Figures
 
 <!-- BEGIN FIGURES: written by `python tools/assessment_figures.py --write`; change the script, not the table. -->
-Measured **2026-12-13**, at `music` 2.3.2.
+Measured **2026-12-24**, at `music` 2.4.0.
 
 | Figure | Value |
 |---|---|
-| Package | 65 modules, 20,435 lines |
-| Public API | 131 names |
-| Tests | 9,517 collected by `pytest`, in 33,682 lines |
-| Docstring examples | 142 docstrings, each run as a doctest |
-| Examples | 19 scripts, every one run by `tools/run_examples.py` |
-| Line and branch coverage | 100 % of 5,283 statements and 1,840 branches: 0 statements missed, 0 branches taken only one way |
-| Annotation coverage | 225 / 406 functions (55 %); 69 / 103 exported (67 %) |
-| Docstring coverage | 259 / 269 public definitions (96 %) |
-| Extended lint, `ruff check --select ALL music` | 3,560 findings, the largest kinds 808 quote-style, 452 missing argument annotations and 86 missing return annotations |
+| Package | 67 modules, 21,887 lines |
+| Public API | 133 names |
+| Tests | 10,372 collected by `pytest`, in 36,584 lines |
+| Docstring examples | 143 docstrings, each run as a doctest |
+| Examples | 20 scripts, every one run by `tools/run_examples.py` |
+| Line and branch coverage | 100 % of 5,491 statements and 1,880 branches: 0 statements missed, 0 branches taken only one way |
+| Annotation coverage | 233 / 444 functions (52 %); 70 / 104 exported (67 %) |
+| Docstring coverage | 262 / 284 public definitions (92 %) |
+| Extended lint, `ruff check --select ALL music` | 3,791 findings, the largest kinds 827 quote-style, 570 missing argument annotations and 87 missing return annotations |
 | `legacy/` | 1,255 lines |
 <!-- END FIGURES -->
 

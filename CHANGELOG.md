@@ -1,4 +1,4 @@
-## [Unreleased]
+## [2.4.0] - 2026-12-24
 
 ### Note for anyone upgrading
 

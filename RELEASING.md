@@ -4,7 +4,7 @@
 
 ```console
 python tools/release.py            # check and build; publish nothing
-python tools/release.py publish    # upload, tag, release
+python tools/release.py publish    # tag, upload, release
 python tools/release.py verify     # verify/build during development too
 ```
 
@@ -115,9 +115,10 @@ writes it.
 ### Prepare the release
 
 `publish` re-runs all of that and then does the three things that cannot be
-taken back: uploads to PyPI, which never releases a version number back; tags
-**the commit the artifacts were built from**; and creates the GitHub release,
-which is what triggers Zenodo.
+taken back. It tags the commit it checked. GitHub builds the package from
+that tag and uploads it to PyPI, which never releases a version number back.
+And, once that is done, it creates the GitHub release, which is what triggers
+Zenodo.
 
 Before `check` or `publish`, bump `version` in `pyproject.toml` and in
 `CITATION.cff`,
@@ -133,8 +134,21 @@ the gate runs that check too, so a release cannot ship documents naming the
 version before it. All three named 1.4.0 while the package was 1.7.0, which
 is what added the check.
 
-Uploading needs a PyPI token in `~/.pypirc`; the GitHub release needs `gh`
-logged in.
+The upload needs no key. [`publish.yml`](.github/workflows/publish.yml) runs
+on the tag, and PyPI trusts it by
+[name](https://docs.pypi.org/trusted-publishers/): the project's
+[Publishing page](https://pypi.org/manage/project/music/settings/publishing/)
+lists owner `ttm`, repository `music`, workflow `publish.yml` and environment
+`pypi`, which have to stay as they are in the file. Each file goes up with an
+attestation of the commit and the workflow it came from. The tag and the
+GitHub release need `gh` logged in.
+
+If the upload fails, no release has been made, and the script says which run
+to look at. When the cause is outside the code, `gh run rerun ID --failed`
+tries the upload again, and `python tools/release.py announce` waits for it
+and makes the release. When it is in the code, delete the tag, which nothing
+used yet, and start again from `check`:
+`git push --delete origin vX.Y.Z && git tag -d vX.Y.Z`.
 
 ### If the gate stops at `twine check`
 

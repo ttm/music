@@ -113,6 +113,11 @@
   caller's own returns, are still held whole; the documentation says how to
   split a long noise.
 
+- **GitHub builds each release and uploads it to PyPI.** `publish.yml` runs
+  on the version's tag, and PyPI trusts that workflow rather than a key that
+  someone holds. Each file has an attestation of the commit it was built
+  from, which PyPI shows beside it.
+
 ### Fixed
 
 - **A linear ADSR decays to its sustain level.** With

@@ -118,6 +118,80 @@ def test_a_failed_installed_wheel_check_prevents_publication(
         assert 'SKIPPED' in capsys.readouterr().out
 
 
+def publishing(monkeypatch, runs=('', '', '77'), fails=()):
+    """`release.run`, for a tag whose run GitHub lists at the third look."""
+    listed, commands = iter(runs), []
+
+    def run(*command):
+        commands.append(' '.join(command))
+        if any(commands[-1].startswith(failing) for failing in fails):
+            raise release.ReleaseError('failed')
+        if command[:3] == ('gh', 'run', 'list'):
+            return next(listed)
+        return 'a' * 40 if command[1] == 'rev-parse' else ''
+
+    monkeypatch.setattr(release, 'run', run)
+    monkeypatch.setattr(release.time, 'sleep', lambda seconds: None)
+    monkeypatch.setattr(release, 'release_notes', lambda version: 'notes')
+    return commands
+
+
+def test_a_release_is_made_after_its_upload_and_the_upload_after_its_tag(
+        checkout, monkeypatch):
+    commands = publishing(monkeypatch)
+    release.publish('1.8.1')
+    done = [command for command in commands
+            if not command.startswith('gh run list')]
+    assert [command.split(' ')[:3] for command in done] == [
+        ['git', 'rev-parse', 'HEAD'], ['git', 'tag', '-a'],
+        ['git', 'push', '--quiet'], ['gh', 'run', 'watch'],
+        ['gh', 'release', 'create']]
+    assert done[1].startswith(f"git tag -a v1.8.1 {'a' * 40}")
+    assert done[2].endswith('origin v1.8.1')
+    assert 'watch 77 --exit-status' in done[3]
+    assert (checkout / 'dist' / 'release-notes.md').read_text() == 'notes'
+
+
+@pytest.mark.parametrize('runs, fails, match', [
+    (('77',), ('gh run watch',), 'upload of 1.8.1 failed.*rerun 77'),
+    (('',) * 30, (), 'started no run'),
+    (('77',), ('git push',), 'failed')])
+def test_no_release_is_made_of_what_was_not_uploaded(
+        checkout, monkeypatch, runs, fails, match):
+    """Zenodo archives what is released on GitHub, and keeps it."""
+    commands = publishing(monkeypatch, runs, fails)
+    with pytest.raises(release.ReleaseError, match=match):
+        release.publish('1.8.1')
+    assert not any('release create' in command for command in commands)
+
+
+def test_an_upload_tried_again_is_announced_without_a_second_tag(
+        checkout, monkeypatch):
+    commands = publishing(monkeypatch, ('77',))
+    monkeypatch.setattr(release, 'run_gate', forbid)
+    monkeypatch.setattr(release, 'build', forbid)
+    assert release.main(['announce']) == 0
+    assert [command.split(' ')[:3] for command in commands] == [
+        ['gh', 'run', 'list'], ['gh', 'run', 'watch'],
+        ['gh', 'release', 'create']]
+
+
+def test_the_upload_is_the_one_pypi_was_told_to_trust():
+    """PyPI knows the workflow by its file's name and its environment, and
+    the documented procedure says both. Only the job that uploads can prove
+    who it is."""
+    path = release.ROOT / '.github' / 'workflows' / 'publish.yml'
+    if not path.is_file():
+        pytest.skip('the source distribution does not carry .github/')
+    workflow = path.read_text()
+    build, upload = workflow.split('\n  pypi:\n')
+    assert 'id-token' not in build and 'id-token: write' in upload
+    assert 'name: pypi\n' in upload
+    assert "tags: ['v*']" in build and 'branches' not in workflow
+    procedure = ' '.join((release.ROOT / 'RELEASING.md').read_text().split())
+    assert ('workflow `publish.yml` and environment `pypi`' in procedure)
+
+
 def test_failed_commands_preserve_the_report_alongside_warnings(monkeypatch):
     def failed(*args, **kwargs):
         return subprocess.CompletedProcess(

@@ -15,12 +15,13 @@ Usage
 ::
 
     python tools/release.py            # check and build; publish nothing
-    python tools/release.py publish    # upload, tag, release
+    python tools/release.py publish    # tag, upload, release
+    python tools/release.py announce   # the release alone, if it stopped there
     python tools/release.py verify     # checks/build, even after a release
 
-``publish`` is not reversible. It uploads to PyPI, which never releases a
-version number back, pushes a tag, and creates a GitHub release, which is
-what triggers Zenodo.
+``publish`` is not reversible. It pushes a tag, from which GitHub builds the
+package and uploads it to PyPI, which never releases a version number back,
+and creates a GitHub release, which is what triggers Zenodo.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -267,21 +269,58 @@ def release_notes(version):
     )
 
 
-def publish(version):
-    """Upload, tag, release. None of this can be taken back."""
-    commit = run("git", "rev-parse", "HEAD")
+def upload_run(version, attempts=30, pause=4):
+    """The run of publish.yml that the version's tag started, by its id."""
+    for _ in range(attempts):
+        found = run("gh", "run", "list", "--workflow", "publish.yml",
+                    "--branch", f"v{version}", "--limit", "1",
+                    "--json", "databaseId", "--jq", ".[].databaseId")
+        if found:
+            return found
+        time.sleep(pause)
+    raise ReleaseError(
+        f"GitHub started no run of publish.yml for v{version}. Nothing was "
+        f"uploaded: see https://github.com/ttm/music/actions, and once PyPI "
+        f"has {version}, run `python tools/release.py announce`")
 
-    step(f"uploading dist/* to PyPI as {version}")
-    run(sys.executable, "-m", "twine", "upload",
-        *[str(path) for path in sorted((ROOT / "dist").iterdir())])
+
+def wait_for_upload(version):
+    """Wait until GitHub has built the tag and uploaded it to PyPI."""
+    started = upload_run(version)
+    step(f"GitHub builds and uploads it: "
+         f"https://github.com/ttm/music/actions/runs/{started}")
+    try:
+        run("gh", "run", "watch", started, "--exit-status",
+            "--interval", "10")
+    except ReleaseError:
+        # Its output is every state the run went through; the run's own
+        # page says what failed.
+        raise ReleaseError(
+            f"the upload of {version} failed, and no release was made. See "
+            f"https://github.com/ttm/music/actions/runs/{started}. If the "
+            f"cause is outside the code, `gh run rerun {started} --failed` "
+            f"tries again, and `python tools/release.py announce` then makes "
+            f"the release") from None
+    step(f"uploaded to PyPI as {version}")
+
+
+def publish(version):
+    """Tag, upload, release. None of this can be taken back."""
+    commit = run("git", "rev-parse", "HEAD")
 
     step(f"tagging {commit[:7]} as v{version}")
     run("git", "tag", "-a", f"v{version}", commit,
         "-m", f"music {version}\n\n"
               f"Built from {commit[:7]}. See CHANGELOG.md.")
     run("git", "push", "--quiet", "origin", f"v{version}")
+    wait_for_upload(version)
+    announce(version)
 
+
+def announce(version):
+    """The GitHub release of a version that is tagged and uploaded."""
     notes = ROOT / "dist" / "release-notes.md"
+    notes.parent.mkdir(exist_ok=True)
     notes.write_text(release_notes(version))
     step("creating the GitHub release, which is what triggers Zenodo")
     run("gh", "release", "create", f"v{version}", "--verify-tag",
@@ -298,7 +337,7 @@ def publish(version):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("action", nargs="?", default="check",
-                        choices=["check", "publish", "verify"])
+                        choices=["check", "publish", "announce", "verify"])
     parser.add_argument("--mass", help="path to a MASS checkout or its "
                         "src/aux/functions.py (otherwise use MASS_SRC "
                         "or the usual checkout locations)")
@@ -312,6 +351,12 @@ def main(argv=None):
 
     check_versions_agree(version)
     check_release_notes(version)
+    if args.action == "announce":
+        # What `publish` does last, for when the upload before it had to be
+        # tried again.
+        wait_for_upload(version)
+        announce(version)
+        return 0
     if args.action != "verify":
         check_repository_state(version)
         check_not_on_pypi(version)

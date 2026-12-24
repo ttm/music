@@ -1,0 +1,61 @@
+name: Publish
+
+# A release's upload to PyPI, which needs no key. PyPI trusts this file, in
+# this repository, in the environment named below: the project's Publishing
+# page there says so. `python tools/release.py publish` pushes the tag that
+# starts it, after its checks, and makes the GitHub release once it is done.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build what is uploaded
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Check that the tag names the version
+        # PyPI never gives a version number back, so a tag that names
+        # another one stops here.
+        run: grep -Fx "version = '${GITHUB_REF_NAME#v}'" pyproject.toml
+      - name: Build, and check the description
+        run: |
+          python -m pip install --upgrade pip
+          pip install build twine
+          python -m build
+          twine check --strict dist/*
+      - name: Check the installed wheel outside the checkout
+        run: |
+          pip install dist/*.whl
+          python tools/check_wheel.py --wheel dist/*.whl
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  pypi:
+    name: Upload to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/music/
+    permissions:
+      # For this job alone, which runs nothing of the package: it is what
+      # proves to PyPI which repository, workflow and environment ask.
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      # v1.14.3, by its commit: a tag can be moved, and this step uploads.
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086

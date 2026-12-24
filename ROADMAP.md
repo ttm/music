@@ -9,20 +9,10 @@ so when it was written, and only the list below says what is still open.
 
 ### First
 
-1. **Release what `master` has.** In 2.3.2 a linear `adsr` falls to an
-   amplitude of -5 before its sustain, and `trill`, `cross_fade`,
-   `isochronic_tones`, `localize2` and the oscillators at a negative phase
-   each have a case where they do not render their equation, all of which
-   `master` corrects. And the site describes `master`, while its sidebar
-   says 2.3.2, which has neither `bell_tuning` nor `music-sonify`, nor the
-   symmetric scales, the measured responses at the rate in use or the
-   bands of the MCP server's `render_noise`. The next release is a minor
-   one, since these are new.
-2. **Support Python 3.15, and decide about 3.10.** 3.15 came out on
+1. **Support Python 3.15, and decide about 3.10.** 3.15 came out on
    2026-10-09. CI tries the suite on it, in a job that fails nothing, and
-   the classifiers stop at 3.14 until that passes. Its first run, on
-   2026-12-24, passed 10,025 tests and failed one, which quoted an error
-   that 3.15 words otherwise and is corrected. All it installs has
+   it has passed since 2026-12-24. The classifiers stop at 3.14: naming
+   3.15, and letting its job fail a push, is what is left. All it installs has
    wheels for 3.15; praat-parselmouth, which singing needs, had none on
    2026-12-23. 3.10 had its last release on 2026-10-01, and the newest
    NumPy, SciPy and MCP SDK need a later Python, so there CI tests older
@@ -31,7 +21,7 @@ so when it was written, and only the list below says what is still open.
 
 ### For the ear
 
-3. **Run the listening tests**
+2. **Run the listening tests**
    ([#125](https://github.com/ttm/music/issues/125)). The tools prepare
    blinded pairs and a blank form. No claim about what a listener hears
    rests on them yet, and no default changes until one does. Nobody has
@@ -40,22 +30,22 @@ so when it was written, and only the list below says what is still open.
 
 ### Features, by the next real use
 
-4. **Waveform tables from recordings,** from WAV before any SoundFont
+3. **Waveform tables from recordings,** from WAV before any SoundFont
    parsing ([#3](https://github.com/ttm/music/issues/3)).
-5. **A tuning sounded as an ambience**
+4. **A tuning sounded as an ambience**
    ([#1](https://github.com/ttm/music/issues/1)), now that `bell_tuning`
    gives the tuning.
-6. **Singing that asks espeak-ng only for the phonemes**
+5. **Singing that asks espeak-ng only for the phonemes**
    ([#5](https://github.com/ttm/music/issues/5)): vowels from their
    spectra, beside the speech engine rather than instead of it, since
    consonants are where it would be weak. Smaller, on the way: a
    pitch-synchronous overlap-add in NumPy, which would remove
    praat-parselmouth, a compiled dependency. Worth it only if it sounds
    as good.
-7. **Counterpoint, harmonic expansion and modulation,** which the
+6. **Counterpoint, harmonic expansion and modulation,** which the
    companion paper describes and `music.theory` does not have. No issue
    asks for them yet.
-8. **A head-related transfer function the package computes,** for the
+7. **A head-related transfer function the package computes,** for the
    directions nobody measured.
 
 ### Waiting on others
@@ -1533,6 +1523,19 @@ before 2.3 cuts it elsewhere, and there the last digit can differ: with
 - The mutation audits of the areas it changed, `export`, `stimuli`, `utils`
   and the localization filters, are to be run again: the numbers of their
   accepted mutants in `MUTATION_AUDIT.md` are those of the code before.
+
+## Released: 2.4.0, 2026-12-24
+
+What the reviews of 2026-12-22 and 23 corrected, the eight contributions of
+the 20th and a session written in parts went out as 2.4.0. It is the first
+version that GitHub built and uploaded, from its tag, as PyPI's trusted
+publisher: PyPI has the wheel and the source distribution, each with the
+attestation of commit `f36b0e0`. The release gate passed whole on that
+commit, as did every CI job. Its first run had stopped at the subjects,
+because python.org's Python 3.14 has no certificates on a Mac until they are
+installed, and `verify_subjects.py` alone did not use certifi's; it does
+now. GEMET gave no answer, and its subject was confirmed in Zenodo's copy.
+Zenodo archived the release as 10.5281/zenodo.25614157.
 
 ## Open after the September 2026 audits
 

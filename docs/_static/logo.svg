@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- |sin| over two of its periods, on three stems, and five of its samples:
+       read as notes, they make an "m". tests/test_logo.py compares the curve
+       and the samples with the equation. The teal is the documentation's
+       own, #0e6b76. -->
+  <circle cx="256" cy="256" r="256" fill="#0E6B76"/>
+  <path d="M100 384V272C125.4 196.2 149.8 124 178 124C206.2 124 230.6 196.2 256 272C281.4 196.2 305.8 124 334 124C362.2 124 386.6 196.2 412 272V384M256 272V384" fill="none" stroke="#8FE0E6" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#FFFFFF"><circle cx="100" cy="272" r="30"/><circle cx="178" cy="124" r="30"/><circle cx="256" cy="272" r="30"/><circle cx="334" cy="124" r="30"/><circle cx="412" cy="272" r="30"/></g>
+</svg>

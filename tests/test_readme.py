@@ -40,6 +40,19 @@ def test_the_readme_has_the_blocks_this_test_thinks_it_has():
     assert any("localize_hrtf" in block for block in BLOCKS)
 
 
+def test_the_images_the_readme_shows_from_the_docs_are_there():
+    """The README gives them by their full address, so that PyPI shows them
+    too, and one moved or renamed would leave a hole."""
+    static = README.parent / "docs" / "_static"
+    if not static.exists():
+        pytest.skip("the source distribution does not carry the images")
+    raw = "https://raw.githubusercontent.com/ttm/music/master/docs/_static/"
+    names = re.findall(re.escape(raw) + r"([\w.-]+)", README.read_text())
+    assert "logo.svg" in names
+    for name in names:
+        assert (static / name).exists(), f"docs/_static has no {name}"
+
+
 def _runnable(block):
     if "music.sing(" in block:
         return False

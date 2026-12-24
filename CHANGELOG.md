@@ -1,3 +1,13 @@
+## [Unreleased]
+
+### Added
+
+- **A mark for the package.** The equation |sin| and five of its samples,
+  which read as notes and make an "m": a routine's samples are the equation
+  it documents. It heads the README and the documentation's sidebar, and is
+  the site's icon in a browser's tab, which had none. The file is
+  `docs/_static/logo.svg`, and a test compares it with the equation.
+
 ## [2.4.0] - 2026-12-24
 
 ### Note for anyone upgrading

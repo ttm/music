@@ -217,7 +217,7 @@ package's warnings, and fails if any other module calls `warnings.warn`.
 `tests/test_credits.py` lists every place the package credits it, so a change
 to the credit changes them all together. BioSynCare's logo and mark in
 `docs/_static/` are BioSynCare's, and the package's license does not cover
-them.
+them. `logo.svg` there is the package's own mark, under its license.
 
 ## Releasing
 

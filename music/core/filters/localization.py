@@ -156,7 +156,7 @@ def localize(sonic_vector=None, theta=None, distance=0, x=.1, y=.01,
     return s
 
 
-def _delayed(signal, delay):
+def _delayed(signal, delay, start=0, held=0, count=None):
     """Read `signal` `delay` samples ago, for a delay that need not be whole.
 
     Cubic Hermite (Catmull-Rom) interpolation between the four samples
@@ -172,13 +172,22 @@ def _delayed(signal, delay):
     delay : ndarray
         How far back to read at each output sample, in samples. Before
         its first sample and after its last the signal is silent.
+    start : int
+        Which output sample the first of `delay` is.
+    held : int
+        Which sample of the whole signal the first of `signal` is, when
+        only what a run of the output reads is given.
+    count : int or None
+        How many samples the whole signal has: as many as `signal`, unless
+        given.
 
     Returns
     -------
     ndarray
-        The delayed signal, the same length as `signal`.
+        The delayed signal, the same length as `delay`.
     """
-    position = np.arange(len(signal)) - delay
+    count = len(signal) if count is None else count
+    position = np.arange(start, start + len(delay)) - delay
     index = np.floor(position).astype(np.int64)
     fraction = position - index
 
@@ -188,8 +197,9 @@ def _delayed(signal, delay):
         # first one for the whole delay, so a click at the start reached
         # the far ear as a plateau some 27 samples long.
         at = index + offset
-        inside = (at >= 0) & (at < len(signal))
-        return np.where(inside, signal[np.clip(at, 0, len(signal) - 1)], 0.)
+        inside = (at >= 0) & (at < count)
+        return np.where(
+            inside, signal[np.clip(at - held, 0, len(signal) - 1)], 0.)
 
     before, at, after, beyond = tap(-1), tap(0), tap(1), tap(2)
     return at + .5 * fraction * (
@@ -198,8 +208,23 @@ def _delayed(signal, delay):
                 3 * (at - after) + beyond - before)))
 
 
+def _heard(start, stop, count, zeta, air_temp, sample_rate):
+    """The samples of a sound that `start` to `stop` of it, placed, read.
+
+    The far ear hears the sound late by the distance between the ears at
+    most, and :func:`_delayed` reads a sample before that one and two
+    after it; the rest of the margin is for rounding. An air temperature
+    that gives no speed of sound gives no such bound, and then the whole
+    sound is read: NaN is never the smaller nor the larger of two numbers
+    to ``min`` and ``max``, which keep the one they had.
+    """
+    late = (np.float64(zeta) * sample_rate
+            / abs(331.3 + .606 * air_temp))
+    return (int(max(0, start - late - 4)), int(min(count, stop + late + 4)))
+
+
 def _localize_positions(sonic_vector, xpos, ypos, zeta, air_temp,
-                        sample_rate):
+                        sample_rate, start=0, held=0, count=None):
     """Apply the binaural cues of an arbitrary per-sample trajectory.
 
     :func:`localize_linear` walks a straight line and
@@ -213,7 +238,7 @@ def _localize_positions(sonic_vector, xpos, ypos, zeta, air_temp,
         A one-dimensional array with the PCM samples of the sound.
     xpos, ypos : ndarray
         The source's coordinates at each sample, in meters, the same
-        length as `sonic_vector`.
+        length as `sonic_vector`, or as the run of it to place.
     zeta : scalar
         The distance between the ears in meters.
     air_temp : scalar
@@ -221,6 +246,9 @@ def _localize_positions(sonic_vector, xpos, ypos, zeta, air_temp,
         sound.
     sample_rate : integer
         The sample rate.
+    start, held, count : int
+        As :func:`_delayed` takes them, to place a run of the sound given
+        the samples :func:`_heard` says that it reads.
 
     Returns
     -------
@@ -257,8 +285,9 @@ def _localize_positions(sonic_vector, xpos, ypos, zeta, air_temp,
     delay_l = (dist_l - nearest) * sample_rate / speed
     delay_r = (dist_r - nearest) * sample_rate / speed
 
-    return np.vstack((_delayed(sonic_vector, delay_l) * iid_l,
-                      _delayed(sonic_vector, delay_r) * iid_r))
+    return np.vstack(tuple(
+        _delayed(sonic_vector, delay, start, held, count) * iid
+        for delay, iid in ((delay_l, iid_l), (delay_r, iid_r))))
 
 
 def localize_linear(sonic_vector=None, theta1=90, theta2=0, dist=.1,

@@ -1,6 +1,6 @@
 # Repository findings and roadmap
 
-What is open comes first, in order of priority, as of 2026-12-23. The
+What is open comes first, in order of priority, as of 2026-12-24. The
 rest is the record, in the order it happened, of what each review and
 release since 1.8.1 found and did. A section of the record says what was
 so when it was written, and only the list below says what is still open.
@@ -26,19 +26,10 @@ so when it was written, and only the list below says what is still open.
    NumPy, SciPy and MCP SDK need a later Python, so there CI tests older
    ones. Nothing says how long the package supports a Python: whatever is
    decided is worth writing in the README, beside the version it requires.
-3. **Render a long session in parts.** A session is one array. Measured on
-   ten minutes, rendering it takes five times its size in memory, and
-   rendering and writing it eight, so an hour of stereo at 44.1 kHz takes
-   13 and 21 GB. SSTIM's plans run to two hours. The documentation's
-   [Common problems](docs/troubleshooting.rst) writes a steady beat a
-   second at a time, which works only where each part holds whole cycles;
-   `StimulationSession.write` could do it for any session, keeping each
-   stimulus's phase from one part to the next, as the band-limited
-   oscillators keep theirs between calls.
 
 ### For the ear
 
-4. **Run the listening tests**
+3. **Run the listening tests**
    ([#125](https://github.com/ttm/music/issues/125)). The tools prepare
    blinded pairs and a blank form. No claim about what a listener hears
    rests on them yet, and no default changes until one does. Nobody has
@@ -47,22 +38,22 @@ so when it was written, and only the list below says what is still open.
 
 ### Features, by the next real use
 
-5. **Waveform tables from recordings,** from WAV before any SoundFont
+4. **Waveform tables from recordings,** from WAV before any SoundFont
    parsing ([#3](https://github.com/ttm/music/issues/3)).
-6. **A tuning sounded as an ambience**
+5. **A tuning sounded as an ambience**
    ([#1](https://github.com/ttm/music/issues/1)), now that `bell_tuning`
    gives the tuning.
-7. **Singing that asks espeak-ng only for the phonemes**
+6. **Singing that asks espeak-ng only for the phonemes**
    ([#5](https://github.com/ttm/music/issues/5)): vowels from their
    spectra, beside the speech engine rather than instead of it, since
    consonants are where it would be weak. Smaller, on the way: a
    pitch-synchronous overlap-add in NumPy, which would remove
    praat-parselmouth, a compiled dependency. Worth it only if it sounds
    as good.
-8. **Counterpoint, harmonic expansion and modulation,** which the
+7. **Counterpoint, harmonic expansion and modulation,** which the
    companion paper describes and `music.theory` does not have. No issue
    asks for them yet.
-9. **A head-related transfer function the package computes,** for the
+8. **A head-related transfer function the package computes,** for the
    directions nobody measured.
 
 ### Waiting on others
@@ -1512,6 +1503,34 @@ five, and the comparison is now `tests/test_documented_equations.py`.
   programs.
 
 What it found and did not do is in [Open tasks](#open-tasks).
+
+## Completed: a session written in parts, 2026-12-24
+
+`StimulationSession.write` held the whole session several times over. Each
+stimulus is now written once, as a function of the index of a sample, so
+any run of its samples can be had alone; the frequency modulation, whose
+phase accumulates, keeps the total it folded last, and the moving source
+reads as far behind a part as the far ear hears it late. The session mixes
+and writes parts of at most 2^20 samples, cut where NumPy's sum halves an
+array, so that the mean it takes out is the whole's to the last bit. NumPy
+before 2.3 cuts it elsewhere, and there the last digit can differ: with
+1.26.4, none of the 53 million samples of a ten-minute file did, at 32 bits.
+
+- 662 renders and files of before and after are the same byte for byte:
+  every stimulus at three rates, sessions of all of them with both ramp
+  shapes, WAV at its four depths and FLAC at two, normalized and not, with
+  parts of three sizes.
+- Ten minutes at 44.1 kHz, rendered and written, peaked at 2.7 GB for
+  binaural beats and 3.0 for four stimuli in turn, and peak at 0.16 and
+  0.31. An hour of each peaks at 0.13 and 0.25.
+- A noise is drawn whole, since every sample of it depends on its length,
+  and takes what it took: 2.8 GB for ten minutes in one phase. Splitting it
+  into phases is documented.
+- `render`, which returns the whole, is built from the same parts, and
+  peaks at 0.6 GB for the ten minutes of beats, where it took 2.4.
+- The mutation audits of the areas it changed, `export`, `stimuli`, `utils`
+  and the localization filters, are to be run again: the numbers of their
+  accepted mutants in `MUTATION_AUDIT.md` are those of the code before.
 
 ## Open after the September 2026 audits
 

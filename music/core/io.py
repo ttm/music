@@ -1,7 +1,7 @@
 """Utilities for reading and writing WAV files."""
 
 import pathlib
-from typing import Any, Callable, Literal, Sequence, overload
+from typing import Any, Callable, Iterator, Literal, Sequence, overload
 
 import numpy as np
 import soundfile as sf
@@ -10,7 +10,7 @@ from .._deprecation import alias, renamed_arguments
 from .._warn import warn
 from .._rate import get_sample_rate, resolve_rate
 from ..utils import _two_channels
-from .functions import normalize_mono, normalize_stereo
+from .functions import _scaled, normalize_mono, normalize_stereo
 from .filters.adsr import adsr, adsr_stereo
 
 #: The encoding written for each container and bit depth. The two do not
@@ -38,6 +38,11 @@ READABLE_SUBTYPES = frozenset(
     for depths in FORMAT_SUBTYPES.values()
     for subtype in depths.values()
 ) | {"FLOAT", "DOUBLE"}
+
+
+#: The most samples a sound rendered in parts has in one of them: 24
+#: seconds at 44.1 kHz, and 16 MB in stereo.
+_PART_SAMPLES = 2 ** 20
 
 
 def _audio_format(filename: str) -> str:
@@ -91,15 +96,20 @@ def _fade_pair(fades: Sequence[int] | int) -> tuple[int, int]:
     return int(pair[0]), int(pair[1])
 
 
-def _quantize(samples: NDArray[np.float64], bit_depth: int) -> NDArray[Any]:
-    """Quantize samples in [-1, 1] to the integer encoding of a WAV file."""
-    _wav_subtype(bit_depth)
-    samples = np.asarray(samples, dtype=np.float64)
+def _refuse_no_number(samples: ArrayLike) -> None:
+    """Refuse NaN and infinity, which no integer encoding holds."""
     if not np.isfinite(samples).all():
         raise ValueError(
             "sonic_vector contains NaN or infinity, which cannot be written "
             "as PCM samples"
         )
+
+
+def _quantize(samples: NDArray[np.float64], bit_depth: int) -> NDArray[Any]:
+    """Quantize samples in [-1, 1] to the integer encoding of a WAV file."""
+    _wav_subtype(bit_depth)
+    samples = np.asarray(samples, dtype=np.float64)
+    _refuse_no_number(samples)
     # Scale by 2 ** (bit_depth - 1), matching the divisor read_audio uses,
     # so that writing and reading back is unity gain. Only a sample at
     # exactly +1.0 needs the clip, the positive range being one value
@@ -137,7 +147,12 @@ def _as_given(samples: ArrayLike) -> NDArray[np.float64]:
             "zero duration renders zero samples throughout this package, "
             "so an empty array reaching a file means a duration computed "
             "as zero somewhere upstream.")
-    peak = float(np.max(np.abs(result)))
+    _refuse_past_full_scale(float(np.max(np.abs(result))))
+    return result
+
+
+def _refuse_past_full_scale(peak: float) -> None:
+    """Refuse a sound to be written as it is whose peak no file holds."""
     # An infinite peak is no level to scale down; it is refused with NaN,
     # as no sample at all, when the samples are quantized. It was told to
     # scale itself into [-1, 1].
@@ -146,7 +161,78 @@ def _as_given(samples: ArrayLike) -> NDArray[np.float64]:
             f"the sound reaches {peak:g}, past the full scale of 1 a file "
             f"can hold, and normalize=False writes it as it is: scale it "
             f"into [-1, 1] first, or let the writer normalize it")
-    return result
+
+
+def _middle(start: int, stop: int) -> int:
+    """Where a sound too long for one part is cut in two.
+
+    It is where numpy cuts one to sum it, in halves, at a multiple of
+    eight samples from the start. So the sums of the parts, added up as
+    they were cut, are the sum of the whole to the last bit, and with it
+    the mean that normalizing takes out of every sample. NumPy before 2.3
+    sets the first sample apart and halves the rest, and there the two
+    means can differ in their last digit.
+    """
+    half = (stop - start) // 2
+    return start + half - half % 8
+
+
+def _parts(start: int, stop: int) -> Iterator[tuple[int, int]]:
+    """The parts from `start` up to `stop`, in order."""
+    if stop - start <= _PART_SAMPLES:
+        yield start, stop
+    else:
+        middle = _middle(start, stop)
+        yield from _parts(start, middle)
+        yield from _parts(middle, stop)
+
+
+def _measured(render: Callable[[int, int], NDArray[np.float64]],
+              start: int, stop: int) -> tuple[NDArray[np.float64], ...]:
+    """The sum, the lowest and the highest sample of each channel."""
+    if stop - start <= _PART_SAMPLES:
+        part = np.atleast_2d(render(start, stop))
+        return part.sum(axis=1), part.min(axis=1), part.max(axis=1)
+    middle = _middle(start, stop)
+    before = _measured(render, start, middle)
+    after = _measured(render, middle, stop)
+    return (before[0] + after[0], np.minimum(before[1], after[1]),
+            np.maximum(before[2], after[2]))
+
+
+def _write_in_parts(render: Callable[[int, int], NDArray[np.float64]],
+                    count: int, filename: str, sample_rate: int,
+                    bit_depth: int, normalize: bool) -> None:
+    """Write `count` samples as :func:`write_audio` does, never held whole.
+
+    ``render(start, stop)`` gives any run of them, ``(nsamples,)`` or
+    ``(2, nsamples)``, and gives the same again when asked again: the sound
+    is rendered once to measure it and once to write it, since what
+    normalizes a sample, or refuses the sound, is the whole of it. Nothing
+    is written until it has been measured, so a sound that is refused
+    leaves alone whatever the file held.
+    """
+    audio_format = _audio_format(filename)
+    subtype = _subtype(bit_depth, audio_format)
+    total, low, high = _measured(render, 0, count)
+    offset, peak = np.zeros_like(total), 1.0
+    if not normalize:
+        _refuse_past_full_scale(float(max(high.max(), -low.min())))
+    else:
+        # As normalize_mono and normalize_stereo do it: each channel's own
+        # mean, one scale for both, and silence for a constant.
+        offset = total / count
+        peak = (0.0 if high.max() == low.min() else
+                float(max((high - offset).max(), -(low - offset).min())))
+    _refuse_no_number([low, high, offset])
+    with sf.SoundFile(str(filename), "w", samplerate=sample_rate,
+                      channels=len(total), format=audio_format,
+                      subtype=subtype) as file:
+        for start, stop in _parts(0, count):
+            part = np.atleast_2d(render(start, stop))
+            if normalize:
+                part = _scaled(part - offset[:, np.newaxis], peak)
+            file.write(_quantize(part, bit_depth).T)
 
 
 def _one_channel(sonic_vector: ArrayLike) -> NDArray[Any]:

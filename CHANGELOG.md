@@ -101,6 +101,18 @@
   partial's fall over 1.5 s within 2 dB of the fall its decay time
   implies.
 
+### Changed
+
+- **A long session is written without being held in memory.**
+  `StimulationSession.write` renders and writes it in parts of at most 24 s
+  at 44.1 kHz, each stimulus going on across a seam from where it was, and
+  the file is the one it wrote before, byte for byte. Ten minutes of
+  binaural beats peaked at 2.7 GB of memory and peak at 0.16, and an hour
+  takes no more. `render` returns the same array, for a quarter of the
+  memory. The noise of `modulated_noise`, and what a function of the
+  caller's own returns, are still held whole; the documentation says how to
+  split a long noise.
+
 ### Fixed
 
 - **A linear ADSR decays to its sustain level.** With

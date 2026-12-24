@@ -33,8 +33,8 @@ from typing import Any, Callable, Dict, List, Union
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from ..core.io import write_audio
-from ..utils import convert_to_stereo
+from ..core.io import _parts, _write_in_parts, write_audio
+from .stimuli import Run, _run_of
 from .._rate import get_sample_rate
 
 __all__ = ['StimulationSession', 'StimulusPhase']
@@ -128,7 +128,7 @@ class StimulusPhase:
                 "rendered array to use its own length instead")
 
 
-def _ramp_shape(count, shape, rising):
+def _ramp_shape(count, shape, rising, start=0, stop=None):
     """A gain curve `count` samples long, rising or falling.
 
     Two stimuli of a protocol are different sounds rather than the same
@@ -138,15 +138,41 @@ def _ramp_shape(count, shape, rising):
     and the sine/cosine pair does not, which is why it is the default.
     ``'linear'`` is offered for the correlated case, where it is the
     pair that holds amplitude constant instead.
+
+    `start` and `stop` ask for a run of the curve rather than all of it.
     """
     if count <= 0:
         return np.ones(0)
-    progress = np.arange(count) / count
+    progress = np.arange(start, count if stop is None else stop) / count
     if not rising:
         progress = 1 - progress
     if shape == 'linear':
         return progress
     return np.sin(progress * np.pi / 2)
+
+
+def _envelope(length, rise, fall, shape, start, stop):
+    """The gain of a phase of `length` samples, from `start` to `stop`.
+
+    It rises over the first `rise` samples, falls over the last `fall`,
+    and is one between them.
+    """
+    envelope = np.ones(stop - start)
+    if start < rise:
+        envelope[:rise - start] = _ramp_shape(rise, shape, True, start,
+                                              min(rise, stop))
+    falling = length - fall
+    if stop > falling:
+        envelope[max(falling - start, 0):] = _ramp_shape(
+            fall, shape, False, max(start - falling, 0), stop - falling)
+    return envelope
+
+
+def _held(sound):
+    """A sound that is all there already, as a `Run`."""
+    sound = np.atleast_1d(np.asarray(sound))
+    return Run(np.atleast_2d(sound).shape[1], sound.ndim,
+               lambda start, stop: sound[..., start:stop])
 
 
 @dataclass
@@ -168,6 +194,17 @@ class StimulationSession:
     This prevents overlapping crossfades around a short middle phase and
     preserves both outer fades. Arrays keep their original samples and
     give up only their share of the effective overlaps.
+
+    :meth:`write` renders and writes a session a part at a time, so a
+    long one is never held whole, and each stimulus goes on across a seam
+    from where it was: the file is the one that writing :meth:`render`'s
+    array gives, sample for sample. The stimuli of
+    :mod:`music.stimulation` are cut at any sample, but for the noise of
+    :func:`modulated_noise`, each of whose samples is a sum over the
+    spectrum of its whole length. That noise is drawn whole and held, and
+    so is what a callable from elsewhere returns: eight bytes a sample,
+    and many times that for as long as a noise is being drawn. A long
+    noise takes less as several phases, crossfaded.
 
     A callable phase whose duration rounds to zero samples contributes
     nothing and is not called. At sample resolution, a one-sample closing
@@ -366,26 +403,76 @@ class StimulationSession:
             boundary += span
         return layout
 
-    def _render_phase(self, phase, length):
-        """One phase as an array of exactly `length` samples.
+    def _phase_run(self, phase, length):
+        """One phase, before its gain, as a `Run` of `length` samples.
 
-        A callable is asked for that length directly. An array is
-        already the right length by construction -- :meth:`_layout`
-        derived the phase's span from it -- so it is only converted.
+        The package's stimuli are rendered as their samples are asked for.
+        A callable from elsewhere is called once, here, for the whole
+        phase, and an array is already the right length by construction --
+        :meth:`_layout` derived the phase's span from it.
         """
-        if callable(phase.stimulus):
-            if length == 0:
-                # The package's routines render no samples for a count of
-                # zero, but a callable from elsewhere may still read zero
-                # as "use the default duration", as they once did, so a
-                # phase of no samples is not asked for at all.
-                return np.zeros(0)
-            rendered = phase.stimulus(number_of_samples=length,
-                                      sample_rate=self.sample_rate,
-                                      **phase.parameters)
-        else:
-            rendered = phase.stimulus
-        return np.asarray(rendered, dtype=np.float64) * phase.gain
+        if not callable(phase.stimulus):
+            return _held(phase.stimulus)
+        if length == 0:
+            # The package's routines render no samples for a count of
+            # zero, but a callable from elsewhere may still read zero
+            # as "use the default duration", as they once did, so a
+            # phase of no samples is not asked for at all.
+            return _held(np.zeros(0))
+        run = _run_of(phase.stimulus, phase.parameters, length,
+                      self.sample_rate)
+        if run is None:
+            # A copy: what it returns may be a buffer that it fills again
+            # for the next phase.
+            run = _held(np.array(phase.stimulus(
+                number_of_samples=length, sample_rate=self.sample_rate,
+                **phase.parameters), dtype=np.float64))
+        if run.length != length:
+            raise ValueError(
+                f"a stimulus rendered {run.length} samples where "
+                f"{length} were asked for")
+        return run
+
+    def _run(self):
+        """The whole session as a `Run`: its phases, ramped and mixed."""
+        layout = self._layout()
+        if not layout:
+            return _held(np.zeros(0))
+        runs = [self._phase_run(phase, length)
+                for phase, (_, length, _, _) in zip(self.phases, layout)]
+        channels = 2 if any(run.channels == 2 for run in runs) else 1
+        total = layout[-1][0] + layout[-1][1]
+        # A one-sample span cannot budget both requested edges. Keep
+        # its outer boundary quiet even when its ramp rounds away.
+        opens_silent = (round(self.phases[0].ramp * self.sample_rate) > 0
+                        and layout[0][2] == 0)
+        # Half-open falling ramps of length one contain only their
+        # full-level start. At the outer endpoint there is no next
+        # phase, so that final sample must be silence instead.
+        closes_silent = (round(self.end_ramp * self.sample_rate) > 0
+                         and layout[-1][3] <= 1)
+
+        def between(start, stop):
+            mix = np.zeros((2, stop - start) if channels == 2
+                           else stop - start)
+            for phase, run, (first, length, rise, fall) in zip(
+                    self.phases, runs, layout):
+                begin = max(start - first, 0)
+                end = min(stop - first, length)
+                if begin >= end:
+                    continue
+                sound = np.asarray(run.between(begin, end), dtype=np.float64)
+                at = first - start
+                # A mono phase of a stereo session is heard in both ears.
+                mix[..., at + begin:at + end] += (
+                    sound * phase.gain * _envelope(
+                        length, rise, fall, self.ramp_shape, begin, end))
+            if opens_silent and start == 0:
+                mix[..., :1] = 0
+            if closes_silent and stop == total:
+                mix[..., -1:] = 0
+            return mix
+        return Run(total, channels, between)
 
     @property
     def duration(self) -> float:
@@ -420,49 +507,20 @@ class StimulationSession:
             ``number_of_samples``; one that does not would silently
             shift every phase after it.
         """
-        layout = self._layout()
-        if not layout:
-            return np.zeros(0)
-
-        rendered = [self._render_phase(phase, length)
-                    for phase, (_, length, _, _) in zip(self.phases, layout)]
-        for sound, (_, length, _, _) in zip(rendered, layout):
-            if np.atleast_2d(sound).shape[1] != length:
-                raise ValueError(
-                    f"a stimulus rendered "
-                    f"{np.atleast_2d(sound).shape[1]} samples where "
-                    f"{length} were asked for")
-
-        stereo = any(sound.ndim == 2 for sound in rendered)
-        start, length, _, _ = layout[-1]
-        total = start + length
-        mix = np.zeros((2, total)) if stereo else np.zeros(total)
-
-        for sound, (start, length, rise, fall) in zip(rendered, layout):
-            envelope = np.ones(length)
-            envelope[:rise] = _ramp_shape(rise, self.ramp_shape, True)
-            if fall:
-                envelope[length - fall:] = _ramp_shape(
-                    fall, self.ramp_shape, False)
-            if stereo and sound.ndim == 1:
-                sound = convert_to_stereo(sound)
-            mix[..., start:start + length] += sound * envelope
-        if (total and round(self.phases[0].ramp * self.sample_rate) > 0
-                and layout[0][2] == 0):
-            # A one-sample span cannot budget both requested edges. Keep
-            # its outer boundary quiet even when its ramp rounds away.
-            mix[..., 0] = 0
-        if (total and round(self.end_ramp * self.sample_rate) > 0
-                and layout[-1][3] <= 1):
-            # Half-open falling ramps of length one contain only their
-            # full-level start. At the outer endpoint there is no next
-            # phase, so that final sample must be silence instead.
-            mix[..., -1] = 0
+        run = self._run()
+        mix = np.empty((2, run.length) if run.channels == 2 else run.length)
+        for start, stop in _parts(0, run.length):
+            mix[..., start:stop] = run.between(start, stop)
         return mix
 
     def write(self, filename: str, bit_depth: int = 16,
               normalize: bool = True) -> None:
         """Render the session and write it, as :func:`write_audio` does.
+
+        It is rendered in parts, twice: once to find the level it is
+        normalized by, or refused for, and once to write it. A callable
+        that is not the package's is called once, for its whole phase.
+        Nothing is written of a session that is refused.
 
         Parameters
         ----------
@@ -480,9 +538,15 @@ class StimulationSession:
         ValueError
             As :func:`write_audio` raises it.
         """
-        write_audio(self.render(), filename=filename,
-                    sample_rate=self.sample_rate, bit_depth=bit_depth,
-                    normalize=normalize)
+        run = self._run()
+        if run.length:
+            _write_in_parts(run.between, run.length, str(filename),
+                            self.sample_rate, bit_depth, normalize)
+        else:
+            # The writers refuse a sound of no samples, in their own words.
+            write_audio(np.zeros(0), filename=filename,
+                        sample_rate=self.sample_rate, bit_depth=bit_depth,
+                        normalize=normalize)
 
     def __repr__(self) -> str:
         if not self.phases:

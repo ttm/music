@@ -1055,16 +1055,37 @@ def _integrate_phase(increments, length, block=16384):
 
     """
     increments = np.asarray(increments, dtype=np.float64)
-    if increments.size <= block:
-        return np.cumsum(increments) % length
+    return _phase_of(lambda start, stop: increments[start:stop], length,
+                     block)(0, increments.size)
 
-    phase = np.empty(increments.shape, dtype=np.float64)
-    carry = 0.0
-    for start in range(0, increments.size, block):
-        chunk = increments[start:start + block]
-        phase[start:start + block] = (carry + np.cumsum(chunk)) % length
-        carry = (carry + chunk.sum()) % length
-    return phase
+
+def _phase_of(increments, length, block=16384):
+    """What :func:`_integrate_phase` returns, a run of samples at a time.
+
+    ``increments(start, stop)`` gives the shifts from `start` up to `stop`,
+    and the function returned gives the phase there. It keeps the total at
+    the last whole block it went past, so runs asked for in order cost no
+    more than the sound whole, and starts again from the first sample for a
+    run before that. The blocks are counted from the first sample wherever
+    the runs are cut, so they are folded, and rounded, at the same places.
+    """
+    folded, carry = 0, 0.0
+
+    def between(start, stop):
+        nonlocal folded, carry
+        if start < folded:
+            folded, carry = 0, 0.0
+        first = folded
+        shifts = increments(first, stop)
+        phase = np.empty(stop - first, dtype=np.float64)
+        for at in range(0, stop - first, block):
+            chunk = shifts[at:at + block]
+            phase[at:at + block] = (carry + np.cumsum(chunk)) % length
+            if len(chunk) == block:
+                carry = (carry + chunk.sum()) % length
+                folded += block
+        return phase[start - first:]
+    return between
 
 
 def _entries(phase):

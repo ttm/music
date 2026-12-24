@@ -491,11 +491,12 @@ either documented in the code or tracked in the issue list.
 
 ### Scope and dependencies
 
-- **A sound is held whole in memory.** Only the band-limited oscillators
-  keep their phase from one call to the next, so only they render in
-  parts. Measured on ten minutes of stereo at 44.1 kHz, on 2026-12-22, a
-  session takes five times its own size to render, and eight to render
-  and write: 13 and 21 GB for an hour, where SSTIM's plans run to two.
+- **A sound is held whole in memory,** but for two: what the band-limited
+  oscillators render, which keep their phase from one call to the next,
+  and what `StimulationSession.write` writes. A session's noise is still
+  drawn whole, since it is the inverse transform of a spectrum as long as
+  itself: ten minutes at 44.1 kHz peak at 2.8 GB, and as ten phases of a
+  minute at 0.8, measured on 2026-12-24.
 - **Singing needs external programs.** `music.sing` has two backends.
   The default, `psola`, needs espeak-ng and praat-parselmouth; without
   them `singing_demo.py` cannot run, so the CI job that runs the examples
@@ -588,6 +589,13 @@ Items the previous version of this file listed as open, since closed. The
 CHANGELOG carries the detail; this is only so the record does not read as
 worse than the code.
 
+- **A session was held whole to be written,** and several times over: ten
+  minutes of binaural beats at 44.1 kHz peaked at 2.7 GB, and an hour
+  would have taken six times that. `StimulationSession.write` renders in
+  parts of at most 24 s, each stimulus going on from the sample it had
+  reached, and the file is the same byte for byte. The ten minutes peak at
+  0.16 GB, and so, within a tenth of a gigabyte, does an hour, measured
+  on 2026-12-24.
 - **Every routine defaulted its sample rate to 44,100 on its own.** A
   caller at any other rate had to pass it to every call, and a call that
   did not ran at 44.1 kHz without a word: the package did it to itself in

@@ -161,9 +161,25 @@ A long sound that runs out of memory
 
 A sound is an array, held whole: eight bytes a sample, so an hour of stereo
 at 44,100 Hz takes 2.5 GB, and rendering or writing it takes several times
-that while it works. Render a long sound in parts, and write each as it is
-made. Tones join without a seam where each part holds whole cycles of them,
-as every second of this beat does:
+that while it works. A :class:`music.StimulationSession` does not hold what
+it writes: :meth:`~music.StimulationSession.write` renders it a part at a
+time, and an hour takes a few hundred megabytes:
+
+.. code-block:: python
+
+   session = music.StimulationSession(end_ramp=1)
+   session.add(music.binaural_beats, duration=5, ramp=1)     # 3600 for an hour
+   session.write("long.wav")
+
+Two phases are held whole all the same. The noise of
+:func:`music.modulated_noise` cannot be drawn in parts, and drawing ten
+minutes of it takes about 3 GB: add a long noise as several phases of a
+minute or two, each with a ``ramp``. And what a function of your own renders
+is held, eight bytes a sample.
+
+Anything else is rendered in parts by hand, each written as it is made.
+Tones join without a seam where each part holds whole cycles of them, as
+every second of this beat does:
 
 .. code-block:: python
 

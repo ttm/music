@@ -2,23 +2,24 @@
 
 import numpy as np
 from music.utils import horizontal_stack
+from ..._deprecation import under_old_names
 from ..._rate import resolve_rate, sample_count
 
 
-def stretches(x, durations=(1, 4, 8, 12), sample_rate=None):
+def stretches(sonic_vector, durations=(1, 4, 8, 12), sample_rate=None):
     r"""
-    Makes a sequence of squeezes of the fragment in x.
+    Makes a sequence of squeezes of a fragment of sound.
 
     Parameters
     ----------
-    x : array_like
+    sonic_vector : array_like
         The mono samples to repeat, or two-channel stereo samples in the
-        form ``(2, samples)``; for stereo, ``x[1][120]`` is the 120th sample
-        of the second channel.
+        form ``(2, samples)``. It was called ``x``, which still works, and
+        warns.
     durations : iterable of numbers
-        Durations in seconds for each repeat of x.
+        Durations in seconds for each repeat of the fragment.
     sample_rate : integer or None
-        The sample rate in Hertz, used to read the length of ``x`` as a
+        The sample rate in Hertz, used to read the fragment's length as a
         duration and so to work out how much each repeat is squeezed.
         None, the default, is the rate :func:`music.get_sample_rate` returns.
 
@@ -26,8 +27,8 @@ def stretches(x, durations=(1, 4, 8, 12), sample_rate=None):
     -------
     ndarray
         The repeats concatenated, mono or ``(2, nsamples)`` stereo
-        according to ``x``, each as many samples as its duration lasts
-        at ``sample_rate``. An empty ``x`` gives an empty result.
+        according to the fragment, each as many samples as its duration
+        lasts at ``sample_rate``. An empty fragment gives an empty result.
 
     Raises
     ------
@@ -35,8 +36,8 @@ def stretches(x, durations=(1, 4, 8, 12), sample_rate=None):
         If any entry of ``durations`` is zero or negative. A duration of
         zero squeezes the fragment into no samples and a negative one
         reverses the step, so neither produces the repeat the caller
-        asked for. Also if ``sample_rate`` is not positive, or ``x`` is not
-        mono or two-channel stereo.
+        asked for. Also if ``sample_rate`` is not positive, or the fragment
+        is not mono or two-channel stereo.
 
     See Also
     --------
@@ -51,7 +52,7 @@ def stretches(x, durations=(1, 4, 8, 12), sample_rate=None):
     position of the fragment, with neither interpolation nor filtering:
     a squeeze can fold partials past the Nyquist frequency back into the
     band, and a stretch holds each sample for several. It makes a rhythm,
-    or a melody of speeds, out of any material. Of a fragment of
+    or a melody of speeds, out of any material. Of a fragment :math:`x` of
     :math:`\Lambda_x` samples, a repeat of :math:`\Lambda` is
 
     .. math::
@@ -75,28 +76,24 @@ def stretches(x, durations=(1, 4, 8, 12), sample_rate=None):
 
     """
     sample_rate = resolve_rate(sample_rate)
-    x = np.array(x)
-    if x.ndim not in (1, 2) or (x.ndim == 2 and x.shape[0] != 2):
+    fragment = np.array(sonic_vector)
+    if fragment.ndim not in (1, 2) or (fragment.ndim == 2
+                                       and fragment.shape[0] != 2):
         raise ValueError(
             "stretches accepts mono or stereo audio; expected a one-"
-            f"dimensional array or shape (2, samples), got {x.shape}")
+            f"dimensional array or shape (2, samples), got {fragment.shape}")
     if sample_rate <= 0:
         raise ValueError(f"sample_rate must be positive; got {sample_rate}")
     durations = tuple(durations)
     if any(duration <= 0 for duration in durations):
         raise ValueError("every duration in durations must be positive")
 
-    if x.ndim == 1:
-        length = x.shape[0]
-        stereo = False
-    else:
-        length = x.shape[1]
-        stereo = True
+    length = fragment.shape[-1]
     if not durations:
-        return x[:, :0] if stereo else x[:0]
+        return fragment[..., :0]
     if length == 0:
         # Nothing to repeat; the step through it divided by its length.
-        return x
+        return fragment
     sound = []
     for ss in durations:
         # Whole samples, as every duration here is counted, each read from
@@ -107,10 +104,8 @@ def stretches(x, durations=(1, 4, 8, 12), sample_rate=None):
         count = sample_count(ss, sample_rate)
         indexes = np.minimum(np.round(np.arange(count) * length / count),
                              length - 1).astype(np.int64)
-        if stereo:
-            segment = x[:, indexes]
-        else:
-            segment = x[indexes]
-        sound.append(segment)
-    sound_ = horizontal_stack(*sound)
-    return sound_
+        sound.append(fragment[..., indexes])
+    return horizontal_stack(*sound)
+
+
+stretches = under_old_names(stretches, x='sonic_vector')

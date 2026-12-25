@@ -442,6 +442,26 @@ def test_each_bell_has_its_colour_and_a_hunt_its_background(monkeypatch,
     assert capsys.readouterr().out == expected + "\n"
 
 
+def test_bells_of_two_digits_are_told_apart(monkeypatch, capsys):
+    """Row 1 0 10 11 printed as 101011, which six bells print as well. Ten
+    bells take a digit each, and print as they did."""
+    monkeypatch.setattr(termcolor, "colored",
+                        functools.partial(termcolor.colored, no_color=True))
+    music.print_peal([[1, 0, 10, 11], [0, 1, 11, 10]])
+    assert capsys.readouterr().out == " 1  0 10 11\n 0  1 11 10\n\n"
+    music.print_peal([range(9, -1, -1)])
+    assert capsys.readouterr().out == "9876543210\n\n"
+    # The numbers have the colours, and the spaces between them none.
+    forced = functools.partial(termcolor.colored, force_color=True)
+    monkeypatch.setattr(termcolor, "colored", forced)
+    music.print_peal([[2, 10]], hunts=(10,))
+    assert capsys.readouterr().out == (
+        forced(" 2", "green", "on_white", ["bold"]) + " "
+        + forced("10", "green", "on_red") + "\n\n")
+    music.print_peal([])
+    assert capsys.readouterr().out == "\n"
+
+
 def test_the_structures_default_to_four_elements():
     assert InterestingPermutations().nelements == 4
     assert len(InterestingPermutations().permutations) == 24

@@ -16,7 +16,10 @@ test runs, and hides it from the users of an application built on this.
 Nothing here is a decorator. The mutation audit cannot reach a decorated
 function, and the routines whose parameters are renamed are audited ones,
 so they take their old names through ``**renamed`` and ask
-:func:`renamed_arguments` what was given.
+:func:`renamed_arguments` what was given. A parameter without a default
+cannot be taken so, since Python asks for it by its new name before the
+routine runs: :func:`under_old_names` wraps such a routine, in a line of
+its own after it.
 """
 
 from __future__ import annotations
@@ -90,3 +93,28 @@ def renamed_arguments(routine: str, given: dict[str, Any],
              f"works but is deprecated", DeprecationWarning)
         values[new] = value
     return values
+
+
+def under_old_names(function: F, **renames: str) -> F:
+    """`function`, taking its parameters by the names they had as well.
+
+    Parameters
+    ----------
+    function : callable
+        The routine, whose signature has the new names only.
+    **renames : str
+        Each old parameter name, mapped to the name that replaced it.
+
+    Returns
+    -------
+    callable
+        One that calls `function`, with its name, its signature and its
+        docstring. Each old name given warns, once a call.
+    """
+    @functools.wraps(function)
+    def taking(*args: Any, **kwargs: Any) -> Any:
+        old = {name: kwargs.pop(name) for name in renames if name in kwargs}
+        return function(*args, **kwargs, **renamed_arguments(
+            function.__name__, old, **renames))
+
+    return taking  # type: ignore[return-value]

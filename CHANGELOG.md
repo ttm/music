@@ -38,6 +38,19 @@
   that previews a link to the package. The file is `docs/_static/logo.svg`,
   and tests compare it with the equation, and that picture with it.
 
+### Changed
+
+- **`print_peal` tells bells of two digits apart.** From eleven bells on,
+  the row 1, 0, 10, 11 printed as `101011`, which is also a row of six. A
+  space now parts the bells of such a peal, and its numbers line up from
+  row to row. A peal on ten bells or fewer prints as it did.
+
+### Deprecated
+
+- **`convert_to_stereo`'s `sound_vector` and `stretches`' `x`,** which are
+  `sonic_vector` now, as in every other routine. The old names still work,
+  and warn.
+
 ## [2.4.0] - 2026-12-24
 
 ### Note for anyone upgrading

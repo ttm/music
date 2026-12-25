@@ -175,15 +175,20 @@ than the record being wrong.
 A public name -- a routine, an alias, a parameter -- is retired in two
 steps, never one. First it keeps working under its old spelling and warns
 with a `DeprecationWarning` naming what replaced it, through
-`music._deprecation`: `alias` for a second name of a routine, and
-`renamed_arguments` for a parameter. It stays that way for at least one
-minor release. Then it is removed, and only in a major release, with the
-changelog saying so under **Note for anyone upgrading**.
+`music._deprecation`: `alias` for a second name of a routine,
+`renamed_arguments` for a parameter, and `under_old_names` for one without
+a default. It stays that way for at least one minor release. Then it is
+removed, and only in a major release, with the changelog saying so under
+**Note for anyone upgrading**.
 
-Neither helper is a decorator, deliberately. The mutation audit cannot
-reach a decorated function, so a routine whose parameter is renamed takes
-its old names through `**renamed` and asks `renamed_arguments` what was
-given; the docstring documents `**renamed` and what it accepts.
+None of them is used as a decorator, deliberately. The mutation audit
+cannot reach a decorated function, so a routine whose parameter is renamed
+takes its old names through `**renamed` and asks `renamed_arguments` what
+was given; the docstring documents `**renamed` and what it accepts. A
+parameter without a default cannot be taken so, since Python asks for it by
+its new name before the routine runs: a line after the routine wraps it,
+`stretches = under_old_names(stretches, x='sonic_vector')`, and the
+parameter's own entry in the docstring says what it was called.
 `tests/test_deprecation.py` checks that each old name still works and
 warns, and that no export uses one itself.
 

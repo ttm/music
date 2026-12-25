@@ -93,6 +93,7 @@ def same(produced, expected, tolerance=1e-12):
 WITHOUT = {
     "Sequencer": "adds notes where they start",
     "adsr_stereo": "adsr, on each channel",
+    "convert_to_stereo": "two of the channels there are",
     "fraction_of": "a division",
     "localize_hrtf": "fir, once for each ear",
     "louds": "loud, one after another",

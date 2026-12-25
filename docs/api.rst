@@ -465,8 +465,9 @@ writers' ``fades_ms`` -- and those renamed to the names their siblings
 give them -- ``adsr``'s ``duration``, ``note_with_two_vibratos``'
 ``max_pitch_dev``, ``secondary_max_pitch_dev`` and
 ``secondary_vibrato_waveform_table``, ``note_with_two_vibratos_glissando``'s
-two vibrato tables, and ``note_with_vibrato_seq_localization``'s
-``vibratos_max_pitch_devs``.
+two vibrato tables, ``note_with_vibrato_seq_localization``'s
+``vibratos_max_pitch_devs``, and the ``sonic_vector`` that
+``convert_to_stereo`` and ``stretches`` take.
 
 .. autosummary::
    :toctree: generated

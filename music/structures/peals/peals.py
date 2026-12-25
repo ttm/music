@@ -31,16 +31,14 @@ def print_peal(peal, hunts=(0, 1)):
 
     Notes
     -----
-    There are eight colours, so from the ninth bell on they repeat. A
-    ninth bell used to raise an ``IndexError`` instead.
+    There are eight colours, so from the ninth bell on they repeat. The
+    bells are numbered from 0, as the peals number them, so ten take a digit
+    each. Where a peal has more, a space parts them and the numbers line up
+    down its rows.
 
-    The colours need termcolor, and on an older Windows console colorama,
-    which are imported here rather than with the module. colorama's
-    ``init()`` used to run on import, replacing ``sys.stdout`` for the
-    whole process with a wrapper that strips colour from any output not
-    sent to a terminal; ``just_fix_windows_console()`` turns colour on
-    where Windows needs it and changes nothing anywhere else.
-
+    The colours need termcolor, and on an older Windows console colorama.
+    Colour is turned on where Windows needs it, and nothing else is changed
+    in how the process prints.
 
     Examples
     --------
@@ -48,6 +46,9 @@ def print_peal(peal, hunts=(0, 1)):
     >>> print_peal(peal.peal_direct[:2], hunts=(0, 1))
     0123
     1023
+    <BLANKLINE>
+    >>> print_peal([range(12)])
+     0  1  2  3  4  5  6  7  8  9 10 11
     <BLANKLINE>
     """
     try:
@@ -62,13 +63,16 @@ def print_peal(peal, hunts=(0, 1)):
         'cyan'
     hcolors = 'on_white', 'on_blue', 'on_red', 'on_grey', 'on_yellow', \
         'on_magenta', 'on_green', 'on_cyan'
+    rows = [list(sequence) for sequence in peal]
+    width = max((len(str(i)) for row in rows for i in row), default=1)
     final_string = ''
-    for sequence in peal:
-        final_string += ''.join(
-            colored(i, colors[i % len(colors)],
+    for row in rows:
+        final_string += ('' if width == 1 else ' ').join(
+            colored(f"{i:>{width}}", colors[i % len(colors)],
                     hcolors[-(i % len(hcolors) + 1)]) if i in hunts else
-            colored(i, colors[i % len(colors)], "on_white", ["bold"])
-            for i in sequence) + '\n'
+            colored(f"{i:>{width}}", colors[i % len(colors)], "on_white",
+                    ["bold"])
+            for i in row) + '\n'
     print(final_string)
 
 

@@ -8,7 +8,7 @@ from typing import Any, cast
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from ._deprecation import alias
+from ._deprecation import alias, under_old_names
 from ._rate import render_length, resolve_rate, sample_count
 from ._reading import get_table_reading
 from ._warn import warn
@@ -796,26 +796,25 @@ def resolve_stereo(afunction, argdict, stereo_vars=('sonic_vector',)):
     return s
 
 
-def convert_to_stereo(sound_vector: ArrayLike) -> NDArray[np.float64]:
-    """Converts a sound vector to stereo format.
+def convert_to_stereo(sonic_vector: ArrayLike) -> NDArray[np.float64]:
+    """Converts a sound to stereo format.
 
-    Converts a mono or multi-channel sound vector into stereo format. If the
-    input vector is mono, it duplicates the signal to both left and right
-    channels. If the input vector has more than two channels, it keeps only
-    the first two channels (left and right) and sums the rest to both left and
-    right channels.
+    Converts a mono or multi-channel sound into stereo format. If the sound
+    is mono, it duplicates the signal to both left and right channels. If it
+    has more than two channels, it keeps only the first two channels (left
+    and right) and sums the rest to both left and right channels.
 
     Parameters
     ----------
-    sound_vector : array_like
-        The input sound vector to be converted to stereo format. Can be a
-        one-dimensional array (mono) or a two-dimensional array (stereo or
-        multi-channel).
+    sonic_vector : array_like
+        The sound to be converted to stereo format. Can be a one-dimensional
+        array (mono) or a two-dimensional array (stereo or multi-channel).
+        It was called ``sound_vector``, which still works, and warns.
 
     Returns
     -------
     stereo_sound : ndarray
-        A two-dimensional numpy array representing the sound vector in stereo
+        A two-dimensional numpy array representing the sound in stereo
         format. The first row corresponds to the left channel, and the second
         row corresponds to the right channel.
 
@@ -840,7 +839,7 @@ def convert_to_stereo(sound_vector: ArrayLike) -> NDArray[np.float64]:
     """
     # Keep channel sums in floating-point PCM even when the input is integer
     # data; adding extra channels in an integer dtype can overflow.
-    sound_array = np.array(sound_vector, dtype=np.float64)
+    sound_array = np.array(sonic_vector, dtype=np.float64)
     if sound_array.ndim not in (1, 2):
         raise ValueError(
             f"convert_to_stereo takes a mono sound, or one sound's "
@@ -873,6 +872,10 @@ def convert_to_stereo(sound_vector: ArrayLike) -> NDArray[np.float64]:
         stereo_sound = sound_array
 
     return stereo_sound
+
+
+convert_to_stereo = under_old_names(convert_to_stereo,
+                                    sound_vector='sonic_vector')
 
 
 def _frames_in_rows(shape):

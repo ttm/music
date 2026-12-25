@@ -19,7 +19,8 @@ import numpy as np
 import pytest
 
 import music
-from music._deprecation import alias, renamed_arguments
+from music._deprecation import (alias, renamed_arguments,
+                                under_old_names)
 from test_public_api import ZERO_ARG_EXPORTS, _callable_with_defaults
 
 #: Each routine whose parameters were renamed, with the arguments it is
@@ -42,6 +43,9 @@ RENAMED = {
         {"tabv1": music.WAVEFORM_SQUARE, "tabv2": music.WAVEFORM_SQUARE}),
     "note_with_vibrato_seq_localization": (
         {}, {"max_pitch_devs": ((1, 2, 3), (2, 1, 0, 3, 2))}),
+    # Their first parameters, which have no default.
+    "convert_to_stereo": ({}, {"sound_vector": np.arange(9.)}),
+    "stretches": ({"durations": (0.1, 0.02)}, {"x": np.arange(900.)}),
 }
 
 NEW_NAMES = {"attack_duration": "attack_ms", "decay_duration": "decay_ms",
@@ -52,7 +56,8 @@ NEW_NAMES = {"attack_duration": "attack_ms", "decay_duration": "decay_ms",
              "sec_vibrato_waveform_table": "secondary_vibrato_waveform_table",
              "tabv1": "vibrato_waveform_table",
              "tabv2": "secondary_vibrato_waveform_table",
-             "max_pitch_devs": "vibratos_max_pitch_devs"}
+             "max_pitch_devs": "vibratos_max_pitch_devs",
+             "sound_vector": "sonic_vector", "x": "sonic_vector"}
 
 
 def _own(arguments):
@@ -99,7 +104,8 @@ def test_a_millisecond_name_is_what_the_old_one_meant():
                                      "write_wav_mono", "write_wav_stereo",
                                      "write_audio", "note_with_two_vibratos",
                                      "note_with_two_vibratos_glissando",
-                                     "note_with_vibrato_seq_localization"])
+                                     "note_with_vibrato_seq_localization",
+                                     "convert_to_stereo", "stretches"])
 def test_a_keyword_that_is_neither_name_is_still_a_type_error(routine):
     """Accepting the old names must not mean accepting any name."""
     required = RENAMED.get(routine, ({},))[0]
@@ -107,6 +113,43 @@ def test_a_keyword_that_is_neither_name_is_still_a_type_error(routine):
                        match=rf"{routine}\(\) got an unexpected keyword "
                              r"argument 'atack_ms'"):
         getattr(music, routine)(**required, atack_ms=5)
+
+
+def test_a_parameter_without_a_default_keeps_its_old_name_to_itself():
+    """The signature has the new one only, and both at once are refused as
+    Python refuses any argument given twice."""
+    for routine in (music.convert_to_stereo, music.stretches):
+        first = next(iter(inspect.signature(routine).parameters.values()))
+        assert first.name == "sonic_vector"
+        assert first.default is inspect.Parameter.empty
+        assert "renamed" not in inspect.signature(routine).parameters
+        with pytest.raises(TypeError, match="missing 1 required positional "
+                                            "argument: 'sonic_vector'"):
+            routine()
+    with pytest.warns(DeprecationWarning), pytest.raises(
+            TypeError, match="multiple values for argument 'sonic_vector'"):
+        music.stretches(np.ones(9), (0.1,), x=np.ones(9))
+
+
+def test_a_routine_under_old_names_is_otherwise_itself():
+    def routine(sound, times=1):
+        """What it does."""
+        return sound * times
+
+    taking = under_old_names(routine, noise="sound", count="times")
+    assert (taking.__name__, taking.__doc__) == ("routine", "What it does.")
+    assert inspect.signature(taking) == inspect.signature(routine)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert taking(3) == 3 and taking(3, times=4) == 12
+        assert taking(sound=2, times=5) == 10
+    with pytest.warns(DeprecationWarning) as said:
+        assert taking(noise=3, count=2) == 6
+    assert [str(warning.message) for warning in said] == [
+        "routine()'s 'noise' is now 'sound'; 'noise' still works but is "
+        "deprecated",
+        "routine()'s 'count' is now 'times'; 'count' still works but is "
+        "deprecated"]
 
 
 def test_renamed_arguments_maps_only_what_was_given():

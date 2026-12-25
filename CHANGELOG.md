@@ -51,6 +51,12 @@
   `sonic_vector` now, as in every other routine. The old names still work,
   and warn.
 
+### Documentation
+
+- **The reference says what each routine does, and no longer what it used
+  to do wrong.** Some sixty docstrings told both. What they told of the
+  past was already here.
+
 ## [2.4.0] - 2026-12-24
 
 ### Note for anyone upgrading

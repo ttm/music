@@ -153,10 +153,8 @@ def stepped(thresholds: Sequence[tuple[float, float]],
 
     Notes
     -----
-    The thresholds are read once, when the bond is made. A generator of
-    them used to be read by each call where the last one stopped, so the
-    same frequency could fall in a different step from one note to the
-    next.
+    The thresholds are read once, when the bond is made, so a generator
+    of them will do, and a frequency falls in the same step every time.
 
     Examples
     --------
@@ -335,7 +333,7 @@ class Bonds:
             click its tests measure. A note ends wherever its phase lands
             and the next opens at the bottom of its table, so notes joined
             bare step from one to the next, which is a click; zero joins
-            them bare, as this did before 2.0.0.
+            them bare.
 
         Returns
         -------

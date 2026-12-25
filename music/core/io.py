@@ -300,8 +300,8 @@ def read_audio(filename, return_sample_rate=False):
         If the file's rate is not :func:`music.get_sample_rate`'s and was
         not asked for. Every routine that is not told otherwise works at
         that rate, so a 48 kHz file read without its rate and written back
-        came out at 44.1 kHz, a semitone and a half flat and 9 % long, and
-        nothing said so. Ask for the rate, or set it, and the warning goes.
+        comes out at 44.1 kHz, a semitone and a half flat and 9 % long. Ask
+        for the rate, or set it, and the warning goes.
 
     See Also
     --------
@@ -496,9 +496,7 @@ def write_wav_stereo(
         If the extension or bit depth is not one this package writes, the
         sound is empty or has more than two channels, or, with
         ``normalize=False``, it reaches past [-1, 1]; or if ``fades_ms``
-        is neither one value nor two, or is negative. A mono sound was
-        written in two channels when it was normalized and in one when it
-        was not, and more channels were all written.
+        is neither one value nor two, or is negative.
 
     See Also
     --------
@@ -666,14 +664,6 @@ def play_audio(
     See Also
     --------
     write_audio : writes the sound to a file instead.
-
-    Notes
-    -----
-    This used to log a warning and return when sounddevice was missing,
-    which no extra declared and no install instruction named, so on a
-    fresh install the routine the README offers for listening played
-    nothing and went on. It now says what to install, as
-    :func:`render_oversampled` does for SciPy.
 
     Examples
     --------

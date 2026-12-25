@@ -56,7 +56,7 @@ def noise(noise_type: str | float = "brown", duration: float = 2,
     seed : integer or None
         A seed for the random phases: the same seed draws the same noise
         again, and leaves NumPy's global random state alone. None, the
-        default, draws from that state, as this always did.
+        default, draws from that state.
 
     Returns
     -------
@@ -104,11 +104,8 @@ def noise(noise_type: str | float = "brown", duration: float = 2,
 
     The components are the multiples of :math:`f_s / \Lambda`, which is
     :math:`1 / \Delta` Hz for a noise of :math:`\Delta` seconds, from
-    ``min_freq`` to ``max_freq``, both included. The band used to be
-    rounded down at both ends, which let in a component below
-    ``min_freq`` whenever it fell between two, and always left out one at
-    ``max_freq``. A noise too short to hold any component in the band is
-    silence.
+    ``min_freq`` to ``max_freq``, both included. A noise too short to hold
+    any component in the band is silence.
 
     Cite the following article whenever you use this function.
 
@@ -277,11 +274,9 @@ def gaussian_noise(mean: float = 1, std: float = 0.5, duration: float = 2,
     ValueError
         If ``std`` is not positive, or ``mean`` and ``std`` name a band
         that holds no frequency at the resolution the length gives,
-        between 0 Hz and the Nyquist frequency. A band of no width zeroed
-        every coefficient, and normalizing an all-zero spectrum divides
-        by its own zero range: the caller got an array of NaN behind a
-        warning. A duration too short to hold a sample is not refused --
-        it renders nothing, as everything here does. Also if
+        between 0 Hz and the Nyquist frequency: that is silence, and has
+        no range to normalize. A duration too short to hold a sample is
+        not refused -- it renders nothing, as everything here does. Also if
         ``sample_rate`` is not positive, or ``seed`` is not a whole number
         in [0, 2**64).
 
@@ -307,10 +302,7 @@ def gaussian_noise(mean: float = 1, std: float = 0.5, duration: float = 2,
     normalized to a peak of 1.
 
     The band includes both of its ends, as :func:`noise`'s does, and
-    stops at the Nyquist frequency. It used to be zeroed after the
-    spectrum was mirrored, so a band reaching past the Nyquist frequency
-    kept some mirrored components: those frequencies came out at twice
-    the level of the rest.
+    stops at the Nyquist frequency.
 
     Examples
     --------
@@ -402,8 +394,7 @@ def silence(duration: float = 1.0, sample_rate: int | None = None,
     array
         An array with no sound. A duration too short to hold a sample,
         negative ones included, gives an empty one, as :func:`noise` and
-        :func:`note` do; a negative one used to raise numpy's "negative
-        dimensions are not allowed".
+        :func:`note` do.
 
     See Also
     --------

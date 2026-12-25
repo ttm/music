@@ -47,13 +47,10 @@ def localize(sonic_vector=None, theta=None, distance=0, x=.1, y=.01,
     Raises
     ------
     ValueError
-        If `sonic_vector` is not one-dimensional. A stereo sound reached
-        numpy as a message about array dimensions; the routine places one
-        source, so mix the channels down first.
+        If `sonic_vector` is not one-dimensional. The routine places one
+        source, so mix the channels of a stereo sound down first.
 
-        If `zeta` is negative: it is the distance between the ears, and
-        below zero the interaural delay reached numpy as an array of
-        negative length.
+        If `zeta` is negative: it is the distance between the ears.
 
     See Also
     --------
@@ -328,13 +325,10 @@ def localize_linear(sonic_vector=None, theta1=90, theta2=0, dist=.1,
     Raises
     ------
     ValueError
-        If `sonic_vector` is not one-dimensional. A stereo sound reached
-        numpy as a broadcast error; the routine moves one source, so mix
-        the channels down first.
+        If `sonic_vector` is not one-dimensional. The routine moves one
+        source, so mix the channels of a stereo sound down first.
 
-        If `zeta` is negative: it is the distance between the ears, and
-        below zero the interaural delay reached numpy as an array of
-        negative length.
+        If `zeta` is negative: it is the distance between the ears.
 
     See Also
     --------
@@ -492,13 +486,10 @@ def localize2(sonic_vector=None, theta=-70, x=.1, y=.01, zeta=0.215,
         two implemented, and a misspelling would otherwise fall through
         to whichever branch happened to be last.
 
-        If `sonic_vector` is not one-dimensional. A stereo sound came back
-        as four channels of nothing in particular, with no error at all;
-        the routine places one source, so mix the channels down first.
+        If `sonic_vector` is not one-dimensional. The routine places one
+        source, so mix the channels of a stereo sound down first.
 
-        If `zeta` is negative: it is the distance between the ears, and
-        below zero the interaural delay reached numpy as an array of
-        negative length.
+        If `zeta` is negative: it is the distance between the ears.
 
     See Also
     --------
@@ -535,11 +526,8 @@ def localize2(sonic_vector=None, theta=-70, x=.1, y=.01, zeta=0.215,
     ``eq:dii``), and then says in one sentence that low frequencies
     diffract and reach the far ear with a greater ITD; the crossover
     frequency, the two delay coefficients and the shadow exponent appear in
-    none of its sources. This docstring used to say the calculations were
-    "as described in [1]", which they are not. What [1] does fix is the
-    frequency a coefficient stands for, ``f_i = i * f_s / Lambda`` in
-    ``eq:branco``, and this routine had read it as twice that -- see
-    ``tests/test_article.py``.
+    none of its sources. What [1] does fix is the frequency a coefficient
+    stands for, ``f_i = i * f_s / Lambda`` in ``eq:branco``.
 
     Treat the refinement as a rule of thumb, not as a result the article
     supports. A full treatment needs an HRTF: :func:`localize_hrtf`

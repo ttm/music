@@ -63,9 +63,8 @@ def fir(samples, sonic_vector, freq=True, max_freq=True):
     its phase but for one delay they all share, half the kernel.
 
     A magnitude response is applied by convolving with its inverse
-    transform, not with the magnitudes themselves. Convolving with them
-    directly -- which this did -- makes a flat response a boxcar average
-    rather than the identity it should be.
+    transform, not with the magnitudes themselves, which would make a flat
+    response a boxcar average rather than the identity it is.
 
     Cite the following article whenever you use this function.
 
@@ -129,16 +128,12 @@ def iir(sonic_vector, a, b):
     Raises
     ------
     ValueError
-        If ``sonic_vector`` is not one-dimensional, or if ``b`` is empty
-        or begins with zero. A stereo array used to come back as a
-        two-element result -- ``len()`` of it counts channels, not
-        samples -- and a zero divisor produced an array of infinities
-        behind a warning. Filter one channel at a time.
+        If ``sonic_vector`` is not one-dimensional: filter one channel at
+        a time. Or if ``b`` is empty or begins with zero, since its first
+        coefficient divides every sample.
 
         If ``a`` or ``b`` is not a sequence of coefficients, or ``a`` is
-        empty. The path short filters take reads ``a[0]`` first, so an
-        empty ``a`` failed as numpy's ``IndexError``, and a number in
-        place of either array failed in Python's words, or in numpy's.
+        empty.
 
     See Also
     --------
@@ -159,15 +154,12 @@ def iir(sonic_vector, a, b):
     ``scipy.signal.lfilter`` uses, which subtracts it, and the names of
     the two coefficient arrays are also the other way round there.
 
-    Cost is linear in the length of the signal. It reads only the last
-    ``len(a)`` inputs and ``len(b) - 1`` outputs at each step, which is
-    all the recurrence refers to; taking a longer slice and discarding
-    the remainder -- as this did -- made a second of audio at 44.1 kHz
-    take about three seconds, and ten seconds of audio take five
-    minutes. A filter of fewer than eight coefficients a side, which is
-    every filter the designs here compute, takes a shorter path, about
-    nine times faster than a numpy call at each sample, and comes out
-    the same to the last bit.
+    Cost is linear in the length of the signal: each step reads the last
+    ``len(a)`` inputs and ``len(b) - 1`` outputs, which is all the
+    recurrence refers to. A filter of fewer than eight coefficients a
+    side, which is every filter the designs here compute, takes a shorter
+    path, about nine times faster than a numpy call at each sample, and
+    comes out the same to the last bit.
 
     Check [1] to know more about this function.
 

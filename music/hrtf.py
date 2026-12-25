@@ -164,16 +164,14 @@ def setup_hrtf(directory: str | Path | None = None,
         format, which Python's standard library does not read and ``gzip``
         does; there is no pure-Python fallback here.
 
-        If `directory` exists and holds anything but the measurements. They
-        were moved into place over whatever stood there, so a directory of
-        one's own given as `directory`, or as ``$MUSIC_HRTF_DIR``, was
-        deleted, its files with it.
+        If `directory`, or what ``$MUSIC_HRTF_DIR`` names without one,
+        exists and holds anything but the measurements, which replace
+        whatever stands there.
 
         If Python's ``tarfile`` cannot filter what it unpacks, which it can
         from Python 3.10.12, 3.11.4 and 3.12. The archive comes from the
         network, and is unpacked with the ``'data'`` filter, which refuses
-        a member that would land outside; without it, the call failed as a
-        ``TypeError`` once the download was done.
+        a member that would land outside.
     OSError
         If the download or the extraction fails. Nothing is left behind:
         the archive is unpacked beside the target and moved into place only
@@ -350,10 +348,8 @@ def hrir(elevation: float = 0, azimuth: float = 90,
         If the measurements are not there. Run :func:`setup_hrtf`.
     ValueError
         If the elevation is outside the measured range, or either angle
-        is not a finite number. A NaN elevation compared false with every
-        measurement and read the lowest, -40 degrees; a NaN azimuth failed
-        in ``round()``. Or if `sample_rate` is not a positive whole number
-        of samples per second.
+        is not a finite number, or `sample_rate` is not a positive whole
+        number of samples per second.
 
     See Also
     --------

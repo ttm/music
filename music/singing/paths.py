@@ -1,9 +1,9 @@
 """Where the eCantorix engine lives, and what it needs to run.
 
-The engine used to be cloned into the installed package directory. That fails
-on a read-only install, in a container, and for any second user of a shared
-site-packages, and a ``pip`` upgrade discards it. It is now kept in the
-user's cache directory instead.
+The engine is kept in the user's cache directory, not in the installed
+package's: a clone there fails on a read-only install, in a container, and
+for any second user of a shared site-packages, and a ``pip`` upgrade
+discards it.
 """
 
 import os

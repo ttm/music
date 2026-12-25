@@ -53,9 +53,9 @@ class PlainChanges:
             The number of hunts. Defaults to
             :meth:`saturating_hunts`, which rings every row once.
         hunts : dict, optional
-            Not read. It was meant for hunts that start somewhere other
-            than the lead, which was never implemented, and was always
-            replaced by the layout `nhunts` gives. Passing it warns.
+            Not read, and passing it warns. It is meant for hunts that
+            start somewhere other than the lead, and the layout is always
+            the one `nhunts` gives.
 
         Raises
         ------
@@ -85,10 +85,10 @@ class PlainChanges:
         Number of hunts that yields a peal over the whole symmetric group.
 
         For ``nelements`` bells this is ``nelements - 3``, floored at one.
-        Below it the peal is a proper subset of the permutations: with the
-        old default of two hunts, ``PlainChanges(6)`` produced 120 of the 720
-        rows and ``PlainChanges(8)`` produced 224 of 40320. Above it nothing
-        is gained, which is what the warning in initialize_hunts reports.
+        Below it the peal is a proper subset of the permutations: with two
+        hunts, ``PlainChanges(6, 2)`` rings 120 of the 720 rows and
+        ``PlainChanges(8, 2)`` 224 of 40320. Above it nothing is gained,
+        which is what the warning in initialize_hunts reports.
 
         Parameters
         ----------
@@ -127,11 +127,8 @@ class PlainChanges:
         ValueError
             If there are fewer than two elements, or the number of hunts
             is negative or not fewer than the elements. A change swaps two
-            bells, so one bell has none: it failed with an ``IndexError``
-            looking for its swap, and a negative number of hunts with a
-            ``KeyError`` looking for the first. As many hunts as bells
-            leave the last hunt no bell to pass, and failed with an
-            ``IndexError`` too, though only more than that was refused.
+            bells, so one bell has none, and as many hunts as bells leave
+            the last hunt no bell to pass.
 
         """
         if nelements < 2:
@@ -228,8 +225,7 @@ class PlainChanges:
         ------
         ValueError
             If `nelements` is more than this object was built for, whose
-            swaps it changes with, or `hunts` holds no `hunt`. They failed
-            as an ``IndexError`` and a ``KeyError`` from inside the change.
+            swaps it changes with, or `hunts` holds no `hunt`.
 
         """
         if nelements > self.nelements:

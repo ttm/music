@@ -48,9 +48,7 @@ def normalize_mono(sonic_vector: ArrayLike,
         carry one through as the identity it is, so an empty array
         arriving here means a duration computed as zero upstream. This
         is where an empty sound stops being something anyone can act on,
-        so this is where it is said; numpy used to report it as a
-        zero-size reduction, which names the line rather than the
-        mistake.
+        so this is where it is said.
 
     See Also
     --------
@@ -131,9 +129,8 @@ def normalize_stereo(sonic_vector: ArrayLike, remove_bias: bool = True,
     ------
     ValueError
         If the sonic vector is empty; see :func:`normalize_mono` for what
-        an empty render means. Or if it has more than two channels: this
-        normalized the first two and returned the rest as they were.
-        :func:`music.convert_to_stereo` folds them into two.
+        an empty render means. Or if it has more than two channels, which
+        :func:`music.convert_to_stereo` folds into two.
 
     See Also
     --------

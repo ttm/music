@@ -85,9 +85,8 @@ class PrimaryTables:
         Parameters
         ----------
         size : int
-            The number of samples for each waveform table. It becomes
-            ``size``, which used to keep the size the object was made
-            with, so the axes :meth:`draw_tables` drew fitted neither.
+            The number of samples for each waveform table. It becomes the
+            object's ``size``, which :meth:`draw_tables` fits its axes to.
         """
         self.size = size
         self.sine = waveform_table("sine", size)
@@ -106,12 +105,8 @@ class PrimaryTables:
 
         Notes
         -----
-        matplotlib is imported here rather than at the top of the module.
-        It is the only thing in the package that needs it, and importing
-        it eagerly cost about 40% of ``import music``'s total time --
-        1237 ms against 743 ms -- and pulled eight further packages into
-        every installation, for a function that only exists to look at
-        the tables.
+        matplotlib is imported when this is called, not with the package:
+        nothing else here needs it.
 
         The examples are marked ``+SKIP``: ``show()`` blocks on a window,
         so a doctest run would hang rather than fail.

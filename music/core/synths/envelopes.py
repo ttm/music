@@ -154,8 +154,7 @@ def tremolo(duration=2, tremolo_freq=2, max_db_dev=10, alpha=1,
     ------
     ValueError
         If `alpha` is negative: it bends a tremolo through zero,
-        where a negative power has no finite value, and the render
-        came back holding infinity behind a warning.
+        where a negative power has no finite value.
 
     See Also
     --------
@@ -321,12 +320,10 @@ def tremolos(durations=((3, 4, 5), (2, 3, 7, 4)),
         has no entry for a segment that `durations`, or
         `number_of_samples`, has. Each default is laid out for two lines
         of three and four segments, so a layout with more needs them all
-        given: the first default it outgrew failed as an ``IndexError``
-        that named no argument.
+        given.
 
         If `durations`, or `number_of_samples`, is not laid out in lines
-        of segments: one number, or one line of them, failed as a
-        ``TypeError`` that named nothing.
+        of segments, but is one number or one line of them.
 
     See Also
     --------

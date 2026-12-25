@@ -116,12 +116,7 @@ class Sequencer:
         ValueError
             If ``start`` or ``duration`` is negative or not finite, or
             ``adsr_params`` or ``spatial`` names ``sonic_vector`` or
-            ``sample_rate``, which the sequencer supplies itself. A
-            negative start was placed at a negative sample offset and
-            failed with a broadcasting error, NaN and infinity failed in
-            ``round()`` when rendering, and a second ``sample_rate`` as a
-            ``TypeError`` there. A negative duration rendered no note,
-            silently, and one that was not finite failed when rendering.
+            ``sample_rate``, which the sequencer supplies itself.
 
             If ``freq``, ``vibrato_freq`` or ``max_pitch_dev`` is NaN or
             infinite, which the note's oscillator refuses only when the
@@ -213,10 +208,7 @@ class Sequencer:
         Each note starts at the sample nearest its start. The mix is
         made once, as long as the note that ends last, and each note is
         added where it starts, so a render costs the length of the piece
-        and of its notes. It used to grow the mix by a copy for every
-        note, which cost each one the length of everything before it:
-        2,000 notes in a row, 200 s of audio, took half a minute to
-        render, a tenth of a second of it synthesis.
+        and of its notes.
         """
         events = sorted(self.events, key=lambda e: e.start)
         with set_table_reading(self.table_reading):
@@ -251,9 +243,8 @@ class Sequencer:
         Raises
         ------
         ValueError
-            If there are no notes to write: the empty render reached the
-            normalization, which blamed a duration computed as zero. Or
-            as :func:`write_audio` raises it.
+            If there are no notes to write, or as :func:`write_audio`
+            raises it.
         """
         if not self.events:
             raise ValueError(

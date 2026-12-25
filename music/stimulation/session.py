@@ -79,14 +79,9 @@ class StimulusPhase:
         If ``ramp`` or ``duration`` is negative, or if a callable
         stimulus is given no duration -- it would render nothing, and
         silently dropping a phase from a protocol is worse than refusing
-        it. Only :meth:`StimulationSession.add` checked, so a phase made
-        by hand was refused nowhere.
+        it.
 
-        If ``duration``, ``ramp`` or ``gain`` is NaN or infinite. They
-        passed the check for a negative value, as NaN compares false to
-        everything, and the session failed only when rendered, in
-        Python's words, "cannot convert float NaN to integer", or, for a
-        gain, rendered a sound of NaN.
+        If ``duration``, ``ramp`` or ``gain`` is NaN or infinite.
 
     See Also
     --------

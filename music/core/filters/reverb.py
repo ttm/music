@@ -35,7 +35,7 @@ def reverb(duration: float = 1.9, first_phase_duration: float = 0.15,
         A seed for the incidences and the noise, as :func:`noise` takes
         one: the same seed draws the same room again, and leaves NumPy's
         global random state alone. None, the default, draws from that
-        state, as this always did.
+        state.
 
     Returns
     -------

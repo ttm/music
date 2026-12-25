@@ -210,6 +210,8 @@ package's warnings, and fails if any other module calls `warnings.warn`.
   reference that leads nowhere: a role such as `` :func:`name` `` must name
   something the API reference documents, so a helper the reference does
   not list is described in words rather than linked to.
+- A docstring says what the routine does now. What it used to do, and why
+  that changed, is the changelog's to tell.
 - Code follows [PEP 8](https://peps.python.org/pep-0008/), 79 columns.
 - Comments explain *why*, not *what*. A comment that restates the line above it
   is noise; a comment recording why an obvious approach was rejected is the

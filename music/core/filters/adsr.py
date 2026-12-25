@@ -108,18 +108,13 @@ def adsr(duration=2, attack_ms=20,
         :func:`loud`, so an envelope of no stages accepted any name.
 
         If `alpha` holds other than one or three values, or `db_dev` or
-        `to_zero_ms` other than one or two. The per-stage forms were
-        documented since MASS and implemented in neither it nor here, so
-        a sequence reached numpy as a broadcast error.
+        `to_zero_ms` other than one or two.
 
         If `alpha` is negative and the transition exponential: it bends
         a transition from zero, where a negative power has no finite
-        value, and the envelope came back holding infinity.
+        value.
 
-        If a duration in milliseconds is negative. A negative attack,
-        release or `to_zero_ms` was refused by :func:`fade` in words
-        about a percentage, and a negative decay made the envelope
-        longer than it was asked to be.
+        If a duration in milliseconds is negative.
     TypeError
         If a keyword is neither a parameter nor one of the old names.
 
@@ -388,9 +383,7 @@ def adsr_stereo(duration=2, attack_ms=20, decay_ms=20,
         As :func:`adsr` raises it: a `transition` it does not know, a
         per-stage value with the wrong number of stages, a negative
         `alpha` for an exponential transition, or a negative duration.
-        Or if `sonic_vector` has more than two channels. A mono sound
-        came back as two bare envelopes of `duration`, rather than as the
-        sound shaped, and a third channel was dropped.
+        Or if `sonic_vector` has more than two channels.
     TypeError
         If a keyword is neither a parameter nor one of the old names.
 

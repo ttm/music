@@ -63,7 +63,7 @@ def loud(duration=2, trans_dev=10, alpha=1, to=True, method="exp",
 
         If `alpha` is negative and the transition exponential: it bends
         a transition from zero, where a negative power has no finite
-        value, and the envelope came back holding infinity.
+        value.
 
     See Also
     --------
@@ -223,12 +223,10 @@ def louds(durations=(2, 4, 2), trans_devs=(5, -10, 20), alpha=(1, .5, 20),
         If `trans_devs`, `alpha` or `method` has fewer entries than there
         are transitions. Each default has one for each of the three
         default transitions, so a fourth transition needs each of the
-        three given, as one value or as four: the missing entry was an
-        ``IndexError``, and a method given as one string was read a
-        letter for each transition, so "linear" was refused as ``'l'``.
+        three given, as one value or as four.
 
         If `durations`, or `number_of_samples`, is one number rather
-        than a sequence of them, which Python refused in its own words.
+        than a sequence of them.
 
     See Also
     --------

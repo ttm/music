@@ -178,9 +178,7 @@ def note_with_doppler(freq=220, duration=2, waveform_table=WAVEFORM_TRIANGULAR,
     Raises
     ------
     ValueError
-        If `zeta` is negative: it is the distance between the ears, and
-        below zero the interaural delay reached numpy as an array of
-        negative length.
+        If `zeta` is negative: it is the distance between the ears.
 
     See Also
     --------
@@ -512,17 +510,13 @@ def note_with_glissando(start_freq: float = 220, end_freq: float = 440,
     ValueError
         If an exponential glissando is asked to start or end at a
         frequency that is not positive. It sweeps by a constant ratio,
-        and there is no ratio from zero: a start of zero divided, and a
-        negative frequency raised to a fractional power gave NaN, which
-        was then cast to an integer table index and read as a sound. A
-        linear glissando has no such restriction.
+        and there is none from zero, or across it. A linear glissando has
+        no such restriction.
 
-        Also if `method` is not one of the four names above. Anything but
-        ``"exp"`` used to sweep linearly, ``"exponential"`` included.
+        Also if `method` is not one of the four names above.
 
         If `alpha` is negative: it bends a transition through zero,
-        where a negative power has no finite value, and the render
-        came back holding infinity behind a warning.
+        where a negative power has no finite value.
 
     See Also
     --------
@@ -645,12 +639,10 @@ def note_with_glissando_vibrato(
     ------
     ValueError
         If `alpha` is negative: it bends a transition through zero,
-        where a negative power has no finite value, and the render
-        came back holding infinity behind a warning.
+        where a negative power has no finite value.
 
         If `alpha_vibrato` is negative: it bends a vibrato through zero,
-        where a negative power has no finite value, and the render
-        came back holding infinity behind a warning.
+        where a negative power has no finite value.
 
     See Also
     --------
@@ -876,16 +868,12 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
         If a pitch endpoint is not positive, a position transition
         spans fewer than one sample, an exponential position transition
         has no ratio to move a coordinate by, or an entry of `method` is
-        none of the four names above. Anything but 'exp' used to move
-        linearly, 'exponential' included.
+        none of the four names above.
 
         If `alpha` is negative: it bends a transition or vibrato through zero,
-        where a negative power has no finite value, and the render
-        came back holding infinity behind a warning.
+        where a negative power has no finite value.
 
-        If `zeta` is negative: it is the distance between the ears, and
-        below zero the interaural delay reached numpy as an array of
-        negative length.
+        If `zeta` is negative: it is the distance between the ears.
 
     See Also
     --------
@@ -1193,16 +1181,13 @@ def note_with_two_vibratos_glissando(
     ------
     ValueError
         If `alpha` is negative: it bends a transition through zero,
-        where a negative power has no finite value, and the render
-        came back holding infinity behind a warning.
+        where a negative power has no finite value.
 
         If `alphav1` is negative: it bends a vibrato through zero,
-        where a negative power has no finite value, and the render
-        came back holding infinity behind a warning.
+        where a negative power has no finite value.
 
         If `alphav2` is negative: it bends a vibrato through zero,
-        where a negative power has no finite value, and the render
-        came back holding infinity behind a warning.
+        where a negative power has no finite value.
 
     See Also
     --------
@@ -1353,8 +1338,7 @@ def note_with_vibratos_glissandos(freqs=(220, 440, 330),
         If a pitch endpoint is not positive.
 
         If `alpha` is negative: it bends a transition or vibrato through zero,
-        where a negative power has no finite value, and the render
-        came back holding infinity behind a warning.
+        where a negative power has no finite value.
 
     See Also
     --------
@@ -1501,8 +1485,7 @@ def note_with_vibrato(
     ------
     ValueError
         If `alpha` is negative: it bends a vibrato through zero,
-        where a negative power has no finite value, and the render
-        came back holding infinity behind a warning.
+        where a negative power has no finite value.
 
     See Also
     --------
@@ -1643,12 +1626,10 @@ def note_with_two_vibratos(
     ------
     ValueError
         If `alphav1` is negative: it bends a vibrato through zero,
-        where a negative power has no finite value, and the render
-        came back holding infinity behind a warning.
+        where a negative power has no finite value.
 
         If `alphav2` is negative: it bends a vibrato through zero,
-        where a negative power has no finite value, and the render
-        came back holding infinity behind a warning.
+        where a negative power has no finite value.
 
     See Also
     --------
@@ -1767,9 +1748,7 @@ def trill(freqs=(440, 440 * 2 ** (2 / 12)), notes_per_second=17, duration=5,
     ValueError
         If ``notes_per_second`` is not positive, or is above
         ``sample_rate``. Each note of the trill lasts
-        ``sample_rate / notes_per_second`` samples, so a rate of zero
-        divided, and one above the sample rate left notes shorter than a
-        sample.
+        ``sample_rate / notes_per_second`` samples, and has to last one.
 
     See Also
     --------

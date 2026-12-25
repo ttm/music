@@ -63,8 +63,7 @@ class InterestingPermutations:
     ValueError
         If `nelements` is less than two, or `method` is neither of the
         two sympy generates by. One element has no swaps, mirrors or
-        second rotation, and failed inside sympy; an unknown method
-        failed there as ``NotImplementedError``.
+        second rotation.
 
     See Also
     --------
@@ -227,9 +226,7 @@ class InterestingPermutations:
         Raises
         ------
         ValueError
-            If `sequence` is not a permutation of ``0`` to ``n - 1``. A
-            repeated entry used to be read as a cycle, so ``[1, 1]`` was
-            'odd'.
+            If `sequence` is not a permutation of ``0`` to ``n - 1``.
 
         """
         n = len(sequence)
@@ -365,14 +362,9 @@ def transpose_permutation(permutation, step=1):
 
     Notes
     -----
-    If `step` is 0, the function returns the original permutation.
-
-    It used to return one cycle through the moved points in ascending
-    order, which is right only for a single swap: ``(0 2 1)``
-    came back as ``(1 2 3)``, running the other way, and two swaps
-    ``(0 1)(2 3)`` as the four-cycle ``(1 2 3 4)``. It was also sized to
-    the highest point, so a shifted swap of four bells could not act on a
-    row of four.
+    If `step` is 0, the function returns the original permutation. Shifted
+    by one, the cycle ``(0 2 1)`` is ``(1 3 2)``, and the two swaps
+    ``(0 1)(2 3)`` are ``(1 2)(3 4)``.
 
     Examples
     --------

@@ -180,7 +180,7 @@ def binaural_beats(carrier_freq: float = 200.0, beat_freq: float = 10.0,
         ``carrier_freq + beat_freq / 2``, is not between 0 and the
         Nyquist frequency. One above it folds back below, and one below
         zero folds to its positive twin, and the two beat at another
-        rate; SSTIM's descriptions were held to this, the routine not.
+        rate.
 
     See Also
     --------
@@ -290,7 +290,7 @@ def monaural_beats(carrier_freq: float = 200.0, beat_freq: float = 10.0,
         ``carrier_freq + beat_freq / 2``, is not between 0 and the
         Nyquist frequency. One above it folds back below, and one below
         zero folds to its positive twin, and the two beat at another
-        rate; SSTIM's descriptions were held to this, the routine not.
+        rate.
 
     See Also
     --------
@@ -410,8 +410,8 @@ def isochronic_tones(carrier_freq: float = 200.0, pulse_rate: float = 10.0,
     ------
     ValueError
         If ``pulse_rate`` is not positive. At zero there is no pulse to
-        gate, and a ramp divided by the period; a negative rate ran the
-        gate backwards, starting each period silent.
+        gate, and a negative rate would run the gate backwards, starting
+        each period silent.
     ValueError
         If ``duty_cycle`` is outside ``(0, 1]``. A duty cycle of zero is
         silence and one above one is not a gate, and both are more
@@ -421,8 +421,7 @@ def isochronic_tones(carrier_freq: float = 200.0, pulse_rate: float = 10.0,
         every pulse by a clipped negative and return silence.
     ValueError
         If ``carrier_freq`` is at or above the Nyquist frequency, where
-        it would fold back and sound at another frequency; SSTIM's
-        descriptions were held to this, the routine not.
+        it would fold back and sound at another frequency.
 
     See Also
     --------
@@ -581,8 +580,7 @@ def amplitude_modulation(
         :func:`modulated_noise` gives.
     ValueError
         If ``carrier_freq`` is at or above the Nyquist frequency, where
-        it would fold back and sound at another frequency; SSTIM's
-        descriptions were held to this, the routine not.
+        it would fold back and sound at another frequency.
 
     See Also
     --------
@@ -712,8 +710,7 @@ def frequency_modulation(
         :func:`modulated_noise` gives.
     ValueError
         If ``carrier_freq`` is at or above the Nyquist frequency, where
-        it would fold back and sound at another frequency; SSTIM's
-        descriptions were held to this, the routine not.
+        it would fold back and sound at another frequency.
 
     See Also
     --------
@@ -869,8 +866,7 @@ def modulated_noise(noise_type: str | float = 'pink',
     ValueError
         If :func:`noise` refuses the band: ``min_freq`` above
         ``max_freq``, or above the Nyquist frequency, as the default 15 Hz
-        is at a sample rate of 30 Hz or less. The band used to render as
-        silence.
+        is at a sample rate of 30 Hz or less.
 
     See Also
     --------
@@ -1030,12 +1026,9 @@ def spatial_motion(carrier_freq: float = 200.0, motion_rate: float = 0.2,
         would fold back and sound at another frequency.
     ValueError
         If ``sonic_vector`` is not one-dimensional. A stereo sound has
-        its position already, and moving one failed inside the
-        localization with a message about broadcasting.
+        its position already.
 
-        If `zeta` is negative: it is the distance between the ears, and
-        below zero the interaural delay reached numpy as an array of
-        negative length.
+        If `zeta` is negative: it is the distance between the ears.
 
     See Also
     --------

@@ -57,15 +57,11 @@ def fade(duration=2, fade_out=True, method="exp", db=-80, alpha=1, perc=1,
     ------
     ValueError
         If ``perc`` is outside [0, 100], or if ``method`` is not one of
-        the four names above. A percentage over 100 used to reach an
-        ``IndexError`` from inside the routine, and an unknown method an
-        ``UnboundLocalError``, neither of which says what the caller did.
-        Names were once matched by substring, so ``"explicit"`` was
-        exponential; they are now the ones :func:`loud` takes.
+        the four names above, which are the ones :func:`loud` takes.
 
         If `alpha` is negative and the transition exponential: it bends
         a transition from zero, where a negative power has no finite
-        value, and the envelope came back holding infinity.
+        value.
 
     See Also
     --------
@@ -210,8 +206,6 @@ def cross_fade(sonic_vector_1, sonic_vector_2, duration_ms=500,
 
         If ``duration_ms`` is not a positive number of samples at
         ``sample_rate``, or is longer than the shorter of the two sounds.
-        Both used to reach a NumPy broadcast failure naming two sample
-        counts, which does not say which duration caused it.
     TypeError
         If a keyword is neither a parameter nor the old name.
 
@@ -236,9 +230,7 @@ def cross_fade(sonic_vector_1, sonic_vector_2, duration_ms=500,
     40 dB down halfway, so there one sound is gone before the other has
     come: what they share dips by 34 dB.
 
-    The inputs are left as they were. The fades used to be applied to the
-    caller's arrays, the one routine here that did that, so crossfading
-    the same two sounds twice faded each of them twice.
+    The inputs are left as they were: the fades are applied to copies.
 
     The overlap makes the result shorter, which is why
     :class:`music.StimulationSession` does not use this function: a

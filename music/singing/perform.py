@@ -49,8 +49,7 @@ def sing(text="Joy-ful, joy-ful, we a-dore thee, God of glo-ry, Lord of love;",
     Called with nothing, it sings the first line of Beethoven's Ode to
     Joy, to Henry van Dyke's English words of 1907, "Joyful, joyful, we
     adore thee", in 4/4 at 120 quarters a minute, the meter and tempo
-    every call is sung at unless it says otherwise. It sang Mary had a
-    little lamb.
+    every call is sung at unless it says otherwise.
 
     By default espeak-ng says each syllable, and Praat's PSOLA holds it at
     its note's pitch and length: see :mod:`music.singing.psola`. It needs
@@ -71,30 +70,27 @@ def sing(text="Joy-ful, joy-ful, we a-dore thee, God of glo-ry, Lord of love;",
         ``"A-ma-zing_ grace"`` sings "zing" over two notes, gliding from
         the first to the second, and ``"Si-_lent"`` (or ``"Si_-lent"``)
         holds "Si". A syllable of punctuation alone, such as ``","``, is
-        a rest. A syllable espeak says
-        without a vowel is sung with a schwa after it, as a singer sings
-        the e that spoken French leaves silent: alone, the "ques" of
-        "Jac-ques" is a bare /k/, and its note had nothing to sing.
+        a rest. A syllable espeak says without a vowel is sung with a
+        schwa after it, as a singer sings the e that spoken French leaves
+        silent: alone, the "ques" of "Jac-ques" is a bare /k/, which gives
+        its note nothing to sing.
     notes : sequence of int
         Each note's pitch, in semitones above ``reference``.
     durs : sequence
         Each note's duration, in units of ``L``: a number such as 2 or
         0.5, a string of ABC such as ``"3/2"``, or a negative number
-        ``-n`` for ``1/n``, which this has always accepted.
+        ``-n`` for ``1/n``.
     M, L, Q, K : str or int
         The ABC meter, unit note length, tempo and key. A number for ``Q``
         is units of ``L`` a minute, as ABC reads a bare ``Q:``, and
         ``"1/4=120"`` is 120 quarters a minute whatever ``L`` is.
         abc2midi reads a bare ``Q:`` as quarters a minute whatever ``L``
-        is, so eCantorix sang a score in eighths, ``L="1/8"``, twice as
-        fast as the psola backend; its score now gives the tempo with its
-        beat, ``Q:1/8=160``. Every
-        note is written with its accidental, so the key changes none of
-        them; E and B were written bare, and a key with flats sang them a
-        semitone low. abc2midi accents the beats, and eCantorix sings the
-        accented notes louder, by up to 2.3 dB; the psola backend accents
-        the same notes as much, by abc2midi's rule, and reads ``M`` for
-        nothing else. It has no use for the key.
+        is, so the score eCantorix sings gives the tempo with its beat,
+        ``Q:1/8=160``. Every note is written with its accidental, so the
+        key changes none of them. abc2midi accents the beats, and eCantorix
+        sings the accented notes louder, by up to 2.3 dB; the psola backend
+        accents the same notes as much, by abc2midi's rule, and reads ``M``
+        for nothing else. It has no use for the key.
     reference : int
         The MIDI note that pitch zero refers to, which is the note the
         score is written at.
@@ -103,7 +99,7 @@ def sing(text="Joy-ful, joy-ful, we a-dore thee, God of glo-ry, Lord of love;",
     transpose : int
         Semitones added to every note as it is sung: the engine sings
         MIDI ``reference + note + transpose``. The default, -12, sings an
-        octave below the score, where every note used to be sung.
+        octave below the score.
     effect : str or None
         One of the eCantorix engine's extra voices, which both backends
         sing: ``"tremolo"``, a tremolo of 9 Hz and a reverberation, in
@@ -121,10 +117,10 @@ def sing(text="Joy-ful, joy-ful, we a-dore thee, God of glo-ry, Lord of love;",
     backend : {'psola', 'ecantorix'}
         Which singer. ``"psola"``, the default, needs espeak-ng and
         ``pip install 'music[singing]'``. ``"ecantorix"`` is the engine
-        this package sang with by default until PSOLA, kept as the
-        reference it is compared with. It renders into fixed files in
-        one folder, the engine's cache, which one render holds at a
-        time: a second process singing with it waits for the first.
+        :func:`music.setup_engine` fetches, kept as the reference the
+        default is compared with. It renders into fixed files in one
+        folder, the engine's cache, which one render holds at a time: a
+        second process singing with it waits for the first.
 
     Returns
     -------
@@ -132,13 +128,9 @@ def sing(text="Joy-ful, joy-ful, we a-dore thee, God of glo-ry, Lord of love;",
         The sung line, normalized, at :func:`music.get_sample_rate`'s rate:
         mono, or ``(2, nsamples)`` for the ``tremolo`` and ``melt``
         effects, which render in stereo and ring a second past the line.
-        eCantorix's used to come back as ``(nsamples, 2)``, as the file
-        holds them, and be normalized as one channel.
 
-        Both singers render at 44,100 Hz, and this was returned as they
-        rendered it whatever rate the caller worked at, so a line mixed
-        into a piece at 48 kHz came out 9 % fast and a semitone and a half
-        sharp. At any other rate it is now resampled, by FFT.
+        Both singers render at 44,100 Hz. At any other rate the line is
+        resampled, by FFT.
 
     Raises
     ------
@@ -170,16 +162,6 @@ def sing(text="Joy-ful, joy-ful, we a-dore thee, God of glo-ry, Lord of love;",
     Measured, a note of 0 at the defaults sings at 130.8 Hz, MIDI 48, and
     at ``transpose=0`` at 261.6 Hz, middle C; eCantorix sings them at
     130.3 Hz and 262.5 Hz.
-
-    Three things kept these parameters from reaching the engine. It loads
-    the configuration with Perl's ``do "achant.conf"``, which since Perl
-    5.26 no longer looks in the current directory, so ``lang``,
-    ``transpose`` and ``effect`` were never read and it sang at its own
-    -24. The score was written an octave above ``reference``, MIDI 60 as
-    ABC's ``c``. And the effects load files from the engine's examples,
-    which were not in the cache. Together, every note was sung at
-    ``reference + note - 12`` in the default voice, whatever was asked;
-    the default transposition, -12, keeps that.
 
     Examples
     --------
@@ -472,14 +454,14 @@ def abc_lyric(text):
     abc2midi drops what a syllable begins with up to its first letter
     after a hyphen, and after a held syllable unless a space came before
     that one, so a rest after a held syllable, such as the comma in
-    ``"A-ma-zing_ , grace"``, was dropped whole, and every syllable after it
-    sung a note early. A tilde, which ABC reads as a space within a
-    syllable, now goes before each rest. And ABC reads a hyphen right
-    after an underscore as a syllable of its own, with nothing in it,
-    which eCantorix holds the syllable before over too: ``"Si_-lent"`` held
-    "Si" over two notes more, not one. The hyphen is moved before the
-    underscores, ``"Si-_lent"``, which ABC reads as the psola backend reads
-    either.
+    ``"A-ma-zing_ , grace"``, would be dropped whole, and every syllable
+    after it sung a note early. A tilde, which ABC reads as a space within
+    a syllable, goes before each rest. And ABC reads a hyphen right after
+    an underscore as a syllable of its own, with nothing in it, which
+    eCantorix would hold the syllable before over too: the "Si" of
+    ``"Si_-lent"`` over two notes more, not one. The hyphen is moved before
+    the underscores, ``"Si-_lent"``, which ABC reads as the psola backend
+    reads either.
 
     Parameters
     ----------
@@ -523,11 +505,7 @@ def translate_to_abc(notes, durs, reference):
     ValueError
         If there is not exactly one duration per note, a duration is zero
         or a string ABC cannot read as a length, or a note falls outside
-        MIDI 12 to 96. Zipping them silently discarded the tail of
-        whichever was longer, so five notes with three durations produced
-        a three-note score -- and ``write_abc`` appends the lyric line
-        separately, which then pointed at notes that were no longer
-        there. A string was written into the score as it was given.
+        MIDI 12 to 96.
 
     Examples
     --------
@@ -824,8 +802,6 @@ class Notes:
 
     ABC writes middle C, MIDI 60, as ``C``, the octave above in lower
     case and further octaves with apostrophes above and commas below.
-    This used to name MIDI 60 ``c``, which is 72, so every score was
-    written an octave above the ``reference`` it was given.
     """
 
     #: Filled by make_dict, which __init__ calls.
@@ -865,7 +841,7 @@ class Notes:
         ------
         ValueError
             If a note falls outside MIDI 12 to 96, which the table
-            covers. It raised a bare KeyError naming only the number.
+            covers.
         """
         if self.notes_dict is None:
             self.make_dict()

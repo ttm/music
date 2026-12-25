@@ -41,8 +41,8 @@ def waveform_table(kind: str,
 
     Each table is written directly as a function of the phase, so it is
     exact at any size and holds exactly `size` samples. Building them by
-    halves instead — the way this package used to — costs a sample at odd
-    sizes and puts the sawtooth and triangle slightly out of true.
+    halves instead would cost a sample at odd sizes and put the sawtooth
+    and triangle slightly out of true.
 
     Parameters
     ----------
@@ -145,11 +145,8 @@ def as_sonic_vector(sonic_vector: Any) -> NDArray[np.float64] | None:
     """Normalize a ``sonic_vector`` argument to an array, or None.
 
     Many routines in this package take an optional ``sonic_vector`` and fall
-    back to synthesizing a bare envelope when none is given.  They used to
-    detect that with ``type(sonic_vector) in (np.ndarray, list)``, which
-    silently ignored tuples and ndarray subclasses: the input was discarded
-    and the caller got an envelope of the default duration instead of an
-    error.
+    back to synthesizing a bare envelope when none is given. A list, a
+    tuple, an array or an instance of one of its subclasses is one given.
 
     Parameters
     ----------
@@ -333,9 +330,7 @@ def amp_to_db(amplitude_difference: float) -> float:
     Raises
     ------
     ValueError
-        If the ratio is negative, which no number of decibels is. It came
-        back as NaN behind numpy's warning, and zero as minus infinity
-        behind another.
+        If the ratio is negative, which no number of decibels is.
 
     See Also
     --------
@@ -597,12 +592,8 @@ def mix(first_sonic_vector: np.ndarray,
     Raises
     ------
     ValueError
-        If either sound is not one-dimensional. This pads to the longer of
-        the two, and ``len()`` of a stereo array counts its channels
-        rather than its samples, so a stereo argument reached numpy as a
-        two-element length and failed there with a message about
-        broadcasting. Mix the channels separately, or use
-        :func:`mix_stereo`.
+        If either sound is not one-dimensional. Mix the channels of a
+        stereo one separately, or use :func:`mix_stereo`.
 
     See Also
     --------
@@ -690,9 +681,7 @@ def mix_stereo(
     ------
     ValueError
         If either sound has more than two channels, which
-        :func:`convert_to_stereo` folds into two: numpy refused three in
-        its own words, a broadcast between a pair and a triple, even with
-        no second sound to mix.
+        :func:`convert_to_stereo` folds into two.
 
     See Also
     --------
@@ -705,11 +694,6 @@ def mix_stereo(
     Each channel of the mix is the sum :func:`mix` makes of the two sounds'
     own (``eq:mixagem``). If `second_sonic_vector` is not provided, the `end`
     parameter is ignored.
-
-    Given one sound, this returned it mixed with itself, at twice its
-    amplitude: the default was the empty list, padded to the first
-    sound's length, until a cleanup in 2024 made it None and put the first
-    sound in its place.
 
     Examples
     --------
@@ -821,8 +805,7 @@ def convert_to_stereo(sonic_vector: ArrayLike) -> NDArray[np.float64]:
     Raises
     ------
     ValueError
-        If the sound has no dimensions or more than two: a number failed
-        as an ``IndexError``, and a third axis was taken for channels.
+        If the sound has no dimensions, or more than two.
 
     See Also
     --------
@@ -1170,9 +1153,7 @@ def mix_with_offset(
     ------
     ValueError
         If a negative offset reaches back past the start of the first
-        sound: the second cannot begin before the first one does. Such an
-        offset was read from the end of the mix, as a negative index is,
-        and failed in numpy with a message about broadcasting.
+        sound: the second cannot begin before the first one does.
 
     See Also
     --------
@@ -1341,8 +1322,7 @@ def pan_transitions(p=((1, 1), (1, 0), (0, 1), (1, 1)), d=(2, 2, 2),
     ------
     ValueError
         If there are fewer durations or methods than transitions, or a
-        method is not one of the three. A short list used to reach an
-        ``IndexError`` from inside the routine.
+        method is not one of the three.
 
         If a transition by 'circ' or 'exp' starts or ends at a negative
         amplitude: they are laws of a channel's power and loudness, which
@@ -1373,8 +1353,7 @@ def pan_transitions(p=((1, 1), (1, 0), (0, 1), (1, 1)), d=(2, 2, 2),
     Across (1, 0) to (0, 1), 'lin' keeps the sum of the channels'
     amplitudes and lets their power dip 3 dB halfway; 'circ' keeps their
     power, since cos(x)**2 + sin(x)**2 = 1; 'exp' changes each channel's
-    loudness at a steady rate and keeps neither. Until 2.0.0 ``method``
-    was not read, and every transition was 'lin'.
+    loudness at a steady rate and keeps neither.
 
     Each channel is scaled on its own: a transition moves the level of
     the left and the right, and never mixes one into the other.
@@ -1478,7 +1457,7 @@ def mix_many(sonic_vectors, end=False, offset=0, sample_rate=None):
     end : boolean
         If True, sync the final samples.
         If False (default) sync the initial samples.
-    offset : list of scalars
+    offset : list or array of scalars
         The offset of each sound in seconds: the silence put before it,
         so that with `end` false it begins that long after the start of
         the mix. A sound past the end of the list has none, as no sound
@@ -1497,9 +1476,7 @@ def mix_many(sonic_vectors, end=False, offset=0, sample_rate=None):
     ------
     ValueError
         If `offset` is a number rather than a list, holds more offsets
-        than there are sounds, or holds a negative one. Each failed in
-        Python's words or numpy's, and an array of offsets, which is
-        taken now as a list is, failed as numpy's ambiguous truth value.
+        than there are sounds, or holds a negative one.
 
     See Also
     --------
@@ -1513,10 +1490,7 @@ def mix_many(sonic_vectors, end=False, offset=0, sample_rate=None):
     Notes
     -----
     The mix is made once, and each sound added where it lies, so it costs
-    the length of the mix and of the sounds. Each sound used to be padded
-    to the length of the whole mix and the copies summed: 600 notes of a
-    tenth of a second, at their offsets across a minute, held 600 minutes
-    of samples, some 12 GB, and took 25 seconds.
+    the length of the mix and of the sounds.
 
     Cite the following article whenever you use this function.
 
@@ -1726,11 +1700,6 @@ def profile(adict, sample_rate=None):
       intervals when they are integers or move in steps under 10, and as
       decibels when they move in steps of tens.
 
-    This function used to raise ``NotImplementedError``: its body had been
-    a commented-out sketch since it was written, and the docstring above
-    was a specification rather than a description. It is now the second of
-    these.
-
     Examples
     --------
     >>> sound = np.sin(2 * np.pi * 440 * np.arange(88200) / 44100)
@@ -1794,13 +1763,11 @@ def rhythm_to_durations(durations=(4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 4),
     ValueError
         If nothing given fixes a duration. A ``duration`` of zero reads as
         "not supplied" here, the same as ``bpm`` and ``total_duration``
-        being absent, and the routine then divided ``None`` by a sum.
+        being absent.
 
         If an entry of ``durations`` is negative, or of ``freqs`` is not
         positive, or a cell for a tuplet has no parts or parts that come
-        to nothing. A frequency of zero, and parts summing to zero, failed
-        dividing by zero; a negative duration came back negative; and a
-        cell of its span alone was dropped, its time with it.
+        to nothing.
 
     See Also
     --------

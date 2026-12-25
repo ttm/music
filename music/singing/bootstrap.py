@@ -2,6 +2,9 @@
 
 import subprocess
 
+import numpy as np
+from numpy.typing import NDArray
+
 from .paths import engine_dir, is_engine, require_system_dependencies
 from .perform import sing
 
@@ -19,7 +22,7 @@ REPO_URLS = {
 ENGINE_REVISION = "music-2"
 
 
-def get_engine():
+def get_engine() -> str:
     """Return the path to the local eCantorix engine.
 
     Returns
@@ -50,7 +53,7 @@ def get_engine():
     return str(directory)
 
 
-def setup_engine(method="http"):
+def setup_engine(method: str = "http") -> str:
     """Clone the eCantorix repository into the user's cache directory.
 
     The engine is a Perl program driving espeak through a Makefile, so it is
@@ -122,7 +125,7 @@ def setup_engine(method="http"):
     return str(directory)
 
 
-def make_test_song():
+def make_test_song() -> NDArray[np.float64]:
     """Sing a short phrase with eCantorix, to check the engine works.
 
     Returns

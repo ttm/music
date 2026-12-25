@@ -265,7 +265,8 @@ def read_audio(filename: str,
 @overload
 def read_audio(filename: str, return_sample_rate: Literal[True]
                ) -> tuple[NDArray[np.float64], int]: ...
-def read_audio(filename, return_sample_rate=False):
+def read_audio(filename: str, return_sample_rate: bool = False
+               ) -> NDArray[np.float64] | tuple[NDArray[np.float64], int]:
     """Read an audio file and return an array of its values.
 
     Parameters

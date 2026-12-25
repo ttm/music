@@ -1,6 +1,9 @@
 """Amplitude envelope filters including ADSR-related helpers."""
+from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 from .fade import fade
 from .loud import loud
 from ..._deprecation import renamed_arguments
@@ -34,11 +37,14 @@ def _per_stage(value, stages, name):
     return tuple(float(v) for v in values)
 
 
-def adsr(duration=2, attack_ms=20,
-         decay_ms=20, sustain_level=-5,
-         release_ms=50, transition="exp", alpha=1,
-         db_dev=-80, to_zero_ms=1, number_of_samples=None, sonic_vector=0,
-         sample_rate=None, **renamed):
+def adsr(duration: float = 2, attack_ms: float = 20, decay_ms: float = 20,
+         sustain_level: float = -5, release_ms: float = 50,
+         transition: str = "exp", alpha: ArrayLike = 1,
+         db_dev: ArrayLike = -80, to_zero_ms: ArrayLike = 1,
+         number_of_samples: int | None = None,
+         sonic_vector: ArrayLike | None = 0,
+         sample_rate: int | None = None,
+         **renamed: Any) -> NDArray[np.float64]:
     r"""
     Synthesize an ADSR envelope.
 
@@ -243,8 +249,8 @@ def adsr(duration=2, attack_ms=20,
     # end. This is why `AD` and `ADS` are no longer sample-exact rows in
     # RECONCILIATION.md.
     if lambda_a:
-        attack = fade(fade_out=0, method=transition, alpha=alpha_a, db=db_a,
-                      perc=min(100, 100 * to_zero_a / attack_ms),
+        attack = fade(fade_out=False, method=transition, alpha=alpha_a,
+                      db=db_a, perc=min(100, 100 * to_zero_a / attack_ms),
                       number_of_samples=lambda_a)
     else:
         attack = np.array([])
@@ -272,7 +278,8 @@ def adsr(duration=2, attack_ms=20,
     return ad
 
 
-def adsr_vibrato(note_dict={}, adsr_dict={}):
+def adsr_vibrato(note_dict: Mapping[str, Any] = {},
+                 adsr_dict: Mapping[str, Any] = {}) -> NDArray[np.float64]:
     """
     Creates a note with a vibrato and an ADSR envelope.
 
@@ -316,10 +323,15 @@ def adsr_vibrato(note_dict={}, adsr_dict={}):
     return adsr(sonic_vector=note_with_vibrato(**note_dict), **adsr_dict)
 
 
-def adsr_stereo(duration=2, attack_ms=20, decay_ms=20,
-                sustain_level=-5, release_ms=50, transition="exp",
-                alpha=1, db_dev=-80, to_zero_ms=1, number_of_samples=None,
-                sonic_vector=0, sample_rate=None, **renamed):
+def adsr_stereo(duration: float = 2, attack_ms: float = 20,
+                decay_ms: float = 20, sustain_level: float = -5,
+                release_ms: float = 50, transition: str = "exp",
+                alpha: ArrayLike = 1, db_dev: ArrayLike = -80,
+                to_zero_ms: ArrayLike = 1,
+                number_of_samples: int | None = None,
+                sonic_vector: ArrayLike | None = 0,
+                sample_rate: int | None = None,
+                **renamed: Any) -> NDArray[np.float64]:
     """
     A shorthand to make an ADSR envelope for a stereo sound.
 

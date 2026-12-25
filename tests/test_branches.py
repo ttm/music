@@ -223,6 +223,18 @@ def test_a_tuplet_may_have_one_part_or_a_part_of_nothing():
     assert rhythm_to_durations([[2, 1, 0]], duration=.25) == [.5, 0.]
 
 
+def test_a_rhythm_that_can_be_read_once_is_read_whole():
+    """The check of its entries used up a generator of `freqs`, and the
+    rhythm came back with no durations."""
+    assert rhythm_to_durations(freqs=iter([4, 8, 8]), duration=4) == [
+        1., .5, .5]
+    assert rhythm_to_durations(freqs=iter([1, 2]), total_duration=3) == [
+        2., 1.]
+    assert rhythm_to_durations(iter([4, [2, 1, 1]]), duration=.25) == [
+        1., .25, .25]
+    assert rhythm_to_durations(iter([1, 2]), total_duration=3) == [1., 2.]
+
+
 @pytest.mark.parametrize("durations,refusal", [
     ([1, -1], "an entry of durations must be zero or more"),
     ([4, [2, 0, 0]], "the parts of a tuplet in durations come to nothing"),

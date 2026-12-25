@@ -37,6 +37,9 @@
   browser's tab, which had none, and stands over the name in the picture
   that previews a link to the package. The file is `docs/_static/logo.svg`,
   and tests compare it with the equation, and that picture with it.
+- **Every exported function names its types.** Thirty-five did not, `adsr`,
+  `fade`, `localize` and `mix_many` among them, so a type checker let any
+  argument through and knew nothing of the result.
 
 ### Changed
 
@@ -44,6 +47,16 @@
   the row 1, 0, 10, 11 printed as `101011`, which is also a row of six. A
   space now parts the bells of such a peal, and its numbers line up from
   row to row. A peal on ten bells or fewer prints as it did.
+
+- **The MCP server's `sing` asks an agent for whole semitones.** Its
+  schema said numbers, and half a semitone was refused by the singer
+  after the call, as outside the notes it knows.
+
+### Fixed
+
+- **A rhythm given as a generator of `freqs` had no durations.**
+  `rhythm_to_durations` read it to check its entries, and found nothing
+  left to convert.
 
 ### Deprecated
 

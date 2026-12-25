@@ -2,8 +2,9 @@
 
 import os
 import sys
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, TypeVar, cast
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -14,6 +15,12 @@ from ._reading import get_table_reading
 from ._warn import warn
 
 LAMBDA_TILDE = 1024 * 16
+
+T = TypeVar("T")
+
+#: Lines of segments: what a routine of several tremolos or vibratos takes
+#: for each segment of each of them.
+_Lines = Sequence[Sequence[T]]
 
 
 def cache_root() -> Path:
@@ -737,7 +744,10 @@ def mix_stereo(
     return l1_ + l2_
 
 
-def resolve_stereo(afunction, argdict, stereo_vars=('sonic_vector',)):
+def resolve_stereo(afunction: Callable[..., ArrayLike],
+                   argdict: dict[str, Any],
+                   stereo_vars: Iterable[str] = ('sonic_vector',)
+                   ) -> NDArray[np.float64]:
     """Resolve stereo arguments for a function.
 
     Parameters
@@ -1287,8 +1297,13 @@ def mix_many_with_offsets(*args: ArrayLike) -> NDArray[np.float64]:
 mix_with_offset_ = alias(mix_many_with_offsets, 'mix_with_offset_')
 
 
-def pan_transitions(p=((1, 1), (1, 0), (0, 1), (1, 1)), d=(2, 2, 2),
-                    method='lin', sample_rate=None, sonic_vector=None):
+def pan_transitions(p: Sequence[Sequence[float]] = ((1, 1), (1, 0),
+                                                    (0, 1), (1, 1)),
+                    d: Sequence[float] = (2, 2, 2),
+                    method: str | Sequence[str] = 'lin',
+                    sample_rate: int | None = None,
+                    sonic_vector: ArrayLike | None = None
+                    ) -> NDArray[np.float64]:
     """Applies pan transitions to a sonic vector.
 
     Parameters
@@ -1441,7 +1456,9 @@ def _pan_leg(start, end, progress, law):
     return (start or end) * ramp
 
 
-def mix_many(sonic_vectors, end=False, offset=0, sample_rate=None):
+def mix_many(sonic_vectors: Iterable[ArrayLike], end: bool = False,
+             offset: ArrayLike = 0,
+             sample_rate: int | None = None) -> NDArray[np.float64]:
     """Mix sonic vectors of arbitrary lengths.
 
     The operation consists in summing sample by sample, as
@@ -1525,7 +1542,7 @@ def mix_many(sonic_vectors, end=False, offset=0, sample_rate=None):
                 f"sound; got the number {offset!r}")
         offsets = []
     else:
-        offsets = list(offset)
+        offsets = np.asarray(offset).tolist()
     if len(offsets) > len(sonic_vectors):
         raise ValueError(
             f"{len(offsets)} offsets for {len(sonic_vectors)} sounds; give "
@@ -1646,7 +1663,8 @@ def _guess_role(description, pcm_samples=1000):
     return guesses
 
 
-def profile(adict, sample_rate=None):
+def profile(adict: Mapping[str, Any],
+            sample_rate: int | None = None) -> dict[str, Any]:
     """Summarize a namespace of variables.
 
     Sorts the names by what they hold, measures every array in it, and
@@ -1733,9 +1751,12 @@ def profile(adict, sample_rate=None):
     return {'type': types, 'analyses': analyses, 'guesses': guesses}
 
 
-def rhythm_to_durations(durations=(4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 4),
-                        freqs=None, duration=.25, bpm=None,
-                        total_duration=None):
+def rhythm_to_durations(
+        durations: Iterable[float | Sequence[float]] = (
+            4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 4),
+        freqs: Iterable[float | Sequence[float]] | None = None,
+        duration: float = .25, bpm: float | None = None,
+        total_duration: float | None = None) -> list[float]:
     r"""Returns durations from rhythmic patterns.
 
     Parameters
@@ -1835,9 +1856,10 @@ def rhythm_to_durations(durations=(4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 4),
     [0.6, 0.4, 0.4, 0.4, 0.6]
 
     """
-    durations = tuple(durations)
-    name, entries = (("freqs", tuple(freqs)) if freqs is not None
-                     else ("durations", durations))
+    # Laid out once, since what is iterable may be read only once.
+    name, given = (("durations", durations) if freqs is None
+                   else ("freqs", freqs))
+    entries: tuple[Any, ...] = tuple(given)
     for entry in entries:
         cell = (list(entry) if isinstance(entry, (list, tuple, np.ndarray))
                 else None)
@@ -1853,59 +1875,41 @@ def rhythm_to_durations(durations=(4, 2, 2, 4, 1, 1, 1, 1, 2, 2, 4),
         if cell is not None and sum(cell[1:]) == 0:
             raise ValueError(
                 f"the parts of a tuplet in {name} come to nothing: {cell}")
+    # What one of an entry lasts, or what its reciprocal is counted in.
     if total_duration is not None:
         if total_duration < 0:
             raise ValueError("total_duration must not be negative")
-        dur = None
+        if not entries:
+            return []
+        spans = [entry[0] if isinstance(entry, (list, tuple, np.ndarray))
+                 else entry for entry in entries]
+        if name == "freqs":
+            spans = [1 / span for span in spans]
+        if sum(spans) == 0:
+            raise ValueError(
+                "durations cannot distribute total_duration evenly")
+        dur = total_duration / sum(spans)
     elif bpm is not None:
         if bpm <= 0:
             raise ValueError("bpm must be positive")
         dur = 60 / bpm
     else:
         dur = duration
-    if (dur is None or dur <= 0) and total_duration is None:
+    if total_duration is None and dur <= 0:
         raise ValueError(
             "nothing here gives a duration: pass a positive duration, a "
             f"bpm, or a total_duration; got duration={duration}, bpm={bpm}, "
             "total_duration=None")
     durs: list[float] = []
-    if freqs is not None:
-        freqs = tuple(freqs)
-        if dur is None:  # obtain from total_dur
-            durs_ = [1 / i if not isinstance(i, (list, tuple, np.ndarray))
-                     else 1 / i[0] for i in freqs]
-            if not durs_:
-                return durs
-            # Positive, each of them, so their sum is too.
-            dur = total_duration / sum(durs_)
-        for d in freqs:
-            if isinstance(d, (list, tuple, np.ndarray)):
-                t_ = dur / d[0]  # total timespan
-                # relative durations from the frequency
-                d_ = [1 / i for i in d[1:]]
-                # normalize d_ to sum to t_
-                d__ = [t_ * i / sum(d_) for i in d_]
-                durs.extend(d__)
-            else:
-                durs.append(dur / d)
-    else:
-        if dur is None:  # obtain from total_dur
-            durs_ = [i if not isinstance(i, (list, tuple, np.ndarray))
-                     else i[0] for i in durations]
-            if not durs_:
-                return durs
-            if sum(durs_) == 0:
-                raise ValueError(
-                    "durations cannot distribute total_duration evenly")
-            dur = total_duration / sum(durs_)
-        for d in durations:
-            if isinstance(d, (list, tuple, np.ndarray)):
-                t_ = d[0] * dur  # total timespan
-                # relative durations for the potential tuplet
-                d_ = [i / sum(d[1:]) for i in d[1:]]
-                # normalize d_ to fit t_
-                d__ = [i * t_ for i in d_]
-                durs.extend(d__)
-            else:
-                durs.append(d * dur)
+    for entry in entries:
+        if not isinstance(entry, (list, tuple, np.ndarray)):
+            durs.append(dur / entry if name == "freqs" else entry * dur)
+        elif name == "freqs":
+            span = dur / entry[0]
+            shares = [1 / part for part in entry[1:]]
+            durs.extend(span * share / sum(shares) for share in shares)
+        else:
+            span = entry[0] * dur
+            shares = [part / sum(entry[1:]) for part in entry[1:]]
+            durs.extend(share * span for share in shares)
     return durs

@@ -1,13 +1,17 @@
 """Synthesis envelopes such as AM and tremolo."""
 
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 from music.utils import (WAVEFORM_SINE, WAVEFORM_TRIANGULAR,
-                         as_sonic_vector, _read, _signed_power)
+                         as_sonic_vector, _Lines, _read, _signed_power)
 from ..._rate import render_length, resolve_rate
 
 
-def am(duration=2, fm=50, max_amplitude=.4, waveform_table=WAVEFORM_SINE,
-       number_of_samples=None, sonic_vector=0, sample_rate=None):
+def am(duration: float = 2, fm: float = 50, max_amplitude: float = .4,
+       waveform_table: ArrayLike = WAVEFORM_SINE,
+       number_of_samples: int | None = None,
+       sonic_vector: ArrayLike | None = 0,
+       sample_rate: int | None = None) -> NDArray[np.float64]:
     r"""
     Synthesize an AM envelope or apply it to a sound.
 
@@ -110,9 +114,12 @@ def am(duration=2, fm=50, max_amplitude=.4, waveform_table=WAVEFORM_SINE,
     return t
 
 
-def tremolo(duration=2, tremolo_freq=2, max_db_dev=10, alpha=1,
-            waveform_table=WAVEFORM_SINE, number_of_samples=None,
-            sonic_vector=0, sample_rate=None):
+def tremolo(duration: float = 2, tremolo_freq: float = 2,
+            max_db_dev: float = 10, alpha: float = 1,
+            waveform_table: ArrayLike = WAVEFORM_SINE,
+            number_of_samples: int | None = None,
+            sonic_vector: ArrayLike | None = 0,
+            sample_rate: int | None = None) -> NDArray[np.float64]:
     r"""
     Synthesize a tremolo envelope or apply it to a sound.
 
@@ -266,14 +273,17 @@ def _segment(values, name, line, segment):
             f"{segment} of line {line}") from None
 
 
-def tremolos(durations=((3, 4, 5), (2, 3, 7, 4)),
-             tremolo_freqs=((2, 6, 20), (5, 6.2, 21, 5)),
-             max_db_devs=((10, 20, 1), (5, 7, 9, 2)),
-             alpha=((1, 1, 1), (1, 1, 1, 9)),
-             waveform_tables=((WAVEFORM_SINE, WAVEFORM_SINE, WAVEFORM_SINE),
-                              (WAVEFORM_TRIANGULAR, WAVEFORM_TRIANGULAR,
-                               WAVEFORM_TRIANGULAR, WAVEFORM_SINE)),
-             number_of_samples=None, sonic_vector=0, sample_rate=None):
+def tremolos(durations: _Lines[float] = ((3, 4, 5), (2, 3, 7, 4)),
+             tremolo_freqs: _Lines[float] = ((2, 6, 20), (5, 6.2, 21, 5)),
+             max_db_devs: _Lines[float] = ((10, 20, 1), (5, 7, 9, 2)),
+             alpha: _Lines[float] = ((1, 1, 1), (1, 1, 1, 9)),
+             waveform_tables: _Lines[ArrayLike] = (
+                 (WAVEFORM_SINE, WAVEFORM_SINE, WAVEFORM_SINE),
+                 (WAVEFORM_TRIANGULAR, WAVEFORM_TRIANGULAR,
+                  WAVEFORM_TRIANGULAR, WAVEFORM_SINE)),
+             number_of_samples: _Lines[int] | None = None,
+             sonic_vector: ArrayLike | None = 0,
+             sample_rate: int | None = None) -> NDArray[np.float64]:
     """
     An envelope with multiple tremolos.
 

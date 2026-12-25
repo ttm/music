@@ -1,14 +1,19 @@
 """Loudness envelope filters and helpers."""
+from collections.abc import Sequence
 
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 from ..._rate import (render_length, resolve_rate, sample_count,
                       whole_count)
 from ...utils import _bent, _transition_is_linear, as_sonic_vector
 
 
-def loud(duration=2, trans_dev=10, alpha=1, to=True, method="exp",
-         number_of_samples=None, sonic_vector=0, sample_rate=None):
+def loud(duration: float = 2, trans_dev: float = 10, alpha: float = 1,
+         to: bool = True, method: str = "exp",
+         number_of_samples: int | None = None,
+         sonic_vector: ArrayLike | None = 0,
+         sample_rate: int | None = None) -> NDArray[np.float64]:
     r"""
     An envelope for a linear or exponential transition of amplitude.
 
@@ -127,12 +132,7 @@ def loud(duration=2, trans_dev=10, alpha=1, to=True, method="exp",
     # the divisor at 1 yields its start value instead of 0/0 -> NaN.
     n_ = max(n - 1, 1)
     if linear:
-        if to:
-            a0 = 1
-            al = trans_dev
-        else:
-            a0 = trans_dev
-            al = 1
+        a0, al = (1, trans_dev) if to else (trans_dev, 1)
         e = a0 + (al - a0) * samples / n_
     else:
         if to:
@@ -168,9 +168,13 @@ def _per_transition(given, name, transitions):
     return given
 
 
-def louds(durations=(2, 4, 2), trans_devs=(5, -10, 20), alpha=(1, .5, 20),
-          method=("exp", "exp", "exp"), number_of_samples=None,
-          sonic_vector=0, sample_rate=None):
+def louds(durations: Sequence[float] = (2, 4, 2),
+          trans_devs: float | Sequence[float] = (5, -10, 20),
+          alpha: float | Sequence[float] = (1, .5, 20),
+          method: str | Sequence[str] = ("exp", "exp", "exp"),
+          number_of_samples: Sequence[int] | None = None,
+          sonic_vector: ArrayLike | None = 0,
+          sample_rate: int | None = None) -> NDArray[np.float64]:
     """
     An envelope with linear or exponential transitions of amplitude.
 
@@ -272,12 +276,12 @@ def louds(durations=(2, 4, 2), trans_devs=(5, -10, 20), alpha=(1, .5, 20),
               [sample_count(dur, sample_rate) for dur in durations])
     if not len(counts):
         raise ValueError("an envelope of transitions needs at least one")
-    trans_devs, alpha, method = (
+    devs, alphas, methods = (
         _per_transition(given, name, len(counts))
         for name, given in (("trans_devs", trans_devs), ("alpha", alpha),
                             ("method", method)))
     s = []
-    fact = 1
+    fact = 1.
     for i, count in enumerate(counts):
         if count < 1:
             # An empty transition has no last value to carry into the
@@ -285,8 +289,8 @@ def louds(durations=(2, 4, 2), trans_devs=(5, -10, 20), alpha=(1, .5, 20),
             raise ValueError(
                 f"each transition must span at least one sample; "
                 f"transition {i} has {count}")
-        s_ = loud(trans_dev=trans_devs[i], alpha=alpha[i],
-                  method=method[i], number_of_samples=count) * fact
+        s_ = loud(trans_dev=devs[i], alpha=alphas[i],
+                  method=methods[i], number_of_samples=count) * fact
         s.append(s_)
         fact = s_[-1]
     e = np.hstack(s)

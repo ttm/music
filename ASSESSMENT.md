@@ -116,8 +116,8 @@ produced.
 | **Exceptional** | Docstrings and scientific grounding: every equation of the article that the package computes is named by the routine that computes it, which a test holds, and `RECONCILIATION.md` now measures the correspondence routine by routine rather than asserting it |
 | **Excellent** | Conceptual architecture; breadth of synthesis primitives; the release and archival process, which is reproducible and produces a citable DOI per version |
 | **Very good** | Test suite and its coverage gate; Linux CI across Python 3.10–3.14 including a job pinned to the declared lower bounds; installed-wheel checks on Linux, macOS and Windows with Python 3.12 |
-| **Good** | Curated flat public API; examples; published API reference; the sensory-stimulation toolkit, whose stimuli are each tested against the property that defines them rather than against their shape |
-| **Needs work** | Annotation coverage, which **Figures** gives; the `legacy/` subpackage |
+| **Good** | Curated flat public API, typed throughout; examples; published API reference; the sensory-stimulation toolkit, whose stimuli are each tested against the property that defines them rather than against their shape |
+| **Needs work** | Annotations inside the package, which **Figures** counts; the `legacy/` subpackage |
 
 ## Known limitations
 
@@ -568,16 +568,10 @@ either documented in the code or tracked in the issue list.
 
 ### Debt that is not breakage
 
-- **Annotation coverage is incomplete**, in the package and across the
-  exported API; **Figures** gives both. The
-  package type-checks cleanly with bodies inspected, so this is missing
-  documentation of intent rather than missing safety. What remains is not
-  a matter of typing time: the functions still unannotated are the ones
-  whose array parameters are genuinely permissive -- `array_like` really
-  does mean lists as well as arrays here, which was checked -- and
-  annotating them honestly needs `np.asarray` coercion through the
-  bodies rather than a signature edit. Doing it by signature alone
-  produced 583 mypy errors and was reverted.
+- **Many of the package's own helpers have no annotations**; **Figures**
+  counts them. Every exported function has. The package type-checks
+  cleanly with bodies inspected, so what is missing is documentation of
+  intent rather than safety.
 - **The extended lint set reports thousands of findings** on `music/`,
   almost all stylistic; **Figures** counts them and their three largest
   kinds, quote style and missing argument and return annotations. The
@@ -594,6 +588,11 @@ Items the previous version of this file listed as open, since closed. The
 CHANGELOG carries the detail; this is only so the record does not read as
 worse than the code.
 
+- **A third of the exported functions named no types.** The package says
+  that it is typed, so to a caller's type checker what they took and
+  returned was `Any`. Each names its types now, and
+  `tests/test_public_api.py` fails on one that does not. Doing it found a
+  defect: a rhythm given as a generator of `freqs` had no durations.
 - **A session was held whole to be written,** and several times over: ten
   minutes of binaural beats at 44.1 kHz peaked at 2.7 GB, and an hour
   would have taken six times that. `StimulationSession.write` renders in

@@ -8,8 +8,11 @@ from ..._rate import resolve_rate
 from ..._warn import warn
 
 
-def localize(sonic_vector=None, theta=None, distance=0, x=.1, y=.01,
-             zeta=0.215, air_temp=20, sample_rate=None):
+def localize(sonic_vector: ArrayLike | None = None,
+             theta: float | None = None, distance: float = 0,
+             x: float = .1, y: float = .01, zeta: float = 0.215,
+             air_temp: float = 20,
+             sample_rate: int | None = None) -> NDArray[np.float64]:
     r"""
     Make a mono sound stereo and localize it by a very naive method.
 
@@ -287,8 +290,10 @@ def _localize_positions(sonic_vector, xpos, ypos, zeta, air_temp,
         for delay, iid in ((delay_l, iid_l), (delay_r, iid_r))))
 
 
-def localize_linear(sonic_vector=None, theta1=90, theta2=0, dist=.1,
-                    zeta=0.215, air_temp=20, sample_rate=None):
+def localize_linear(sonic_vector: ArrayLike | None = None,
+                    theta1: float = 90, theta2: float = 0, dist: float = .1,
+                    zeta: float = 0.215, air_temp: float = 20,
+                    sample_rate: int | None = None) -> NDArray[np.float64]:
     r"""
     Localize a sound along a straight path between two angles.
 
@@ -433,8 +438,11 @@ def localize_linear(sonic_vector=None, theta1=90, theta2=0, dist=.1,
                                sample_rate)
 
 
-def localize2(sonic_vector=None, theta=-70, x=.1, y=.01, zeta=0.215,
-              air_temp=20, method="ifft", sample_rate=None):
+def localize2(sonic_vector: ArrayLike | None = None,
+              theta: float | None = -70, x: float = .1, y: float = .01,
+              zeta: float = 0.215, air_temp: float = 20,
+              method: str = "ifft",
+              sample_rate: int | None = None) -> NDArray[np.float64]:
     r"""
     Make a mono sound stereo and localize it by experimental methods.
 

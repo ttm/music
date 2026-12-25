@@ -1414,6 +1414,10 @@ def test_the_server_offers_every_tool_with_its_docstring(tmp_path):
         assert tool.annotations.idempotent_hint is True
         assert tool.annotations.open_world_hint is False
         assert "self" not in tool.input_schema["properties"]
+    sing, = (tool for tool in listed if tool.name == "sing")
+    # ABC writes whole semitones, so an agent is asked for them.
+    assert sing.input_schema["properties"]["notes"]["items"] == {
+        "type": "integer"}
 
 
 def test_the_server_names_itself_its_version_and_its_page(tmp_path):

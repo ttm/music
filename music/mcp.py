@@ -758,7 +758,7 @@ class Tools:
         request = [description, controls, duration, rate]
         return self._written("sstim", request, sound, rate)
 
-    def sing(self, text: str, notes: list[float], durations: list[float],
+    def sing(self, text: str, notes: list[int], durations: list[float],
              meter: str = "4/4", unit: str = "1/4", tempo: float = 120,
              language: str = "en",
              effect: str | None = None) -> dict[str, Any]:
@@ -774,8 +774,8 @@ class Tools:
         ----------
         text : str
             The lyric, a syllable a note, as above.
-        notes : list of float
-            Semitones above middle C, a note a syllable.
+        notes : list of int
+            Whole semitones above middle C, a note a syllable.
         durations : list of float
             Each note's length in units.
         meter : str

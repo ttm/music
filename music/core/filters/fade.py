@@ -1,6 +1,8 @@
 """Amplitude fade filters for smooth transitions."""
+from typing import Any
 
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 from .loud import loud
 from ..._deprecation import renamed_arguments
 from ..._rate import render_length, resolve_rate, sample_count
@@ -8,8 +10,11 @@ from ...utils import (resolve_stereo, mix_with_offset,
                       as_sonic_vector, _transition_is_linear)
 
 
-def fade(duration=2, fade_out=True, method="exp", db=-80, alpha=1, perc=1,
-         number_of_samples=None, sonic_vector=0, sample_rate=None):
+def fade(duration: float = 2, fade_out: bool = True, method: str = "exp",
+         db: float = -80, alpha: float = 1, perc: float = 1,
+         number_of_samples: int | None = None,
+         sonic_vector: ArrayLike | None = 0,
+         sample_rate: int | None = None) -> NDArray[np.float64]:
     r"""
     A fade in or out.
 
@@ -134,7 +139,8 @@ def fade(duration=2, fade_out=True, method="exp", db=-80, alpha=1, perc=1,
         if fade_out:
             ai = loud(method="linear", trans_dev=0, number_of_samples=n)
         else:
-            ai = loud(method="linear", to=0, trans_dev=0, number_of_samples=n)
+            ai = loud(method="linear", to=False, trans_dev=0,
+                      number_of_samples=n)
     else:
         n0 = int(n*perc/100)
         n1 = n - n0
@@ -152,10 +158,10 @@ def fade(duration=2, fade_out=True, method="exp", db=-80, alpha=1, perc=1,
                        number_of_samples=n0) * joins_at
             ai = np.hstack((ai1, ai0))
         else:
-            ai1 = loud(trans_dev=db, to=0, alpha=alpha,
+            ai1 = loud(trans_dev=db, to=False, alpha=alpha,
                        number_of_samples=n1)
             joins_at = ai1[0] if n1 else 1.0
-            ai0 = loud(method="linear", to=0, trans_dev=0,
+            ai0 = loud(method="linear", to=False, trans_dev=0,
                        number_of_samples=n0) * joins_at
             ai = np.hstack((ai0, ai1))
     if sonic_vector is not None:
@@ -163,8 +169,10 @@ def fade(duration=2, fade_out=True, method="exp", db=-80, alpha=1, perc=1,
     return ai
 
 
-def cross_fade(sonic_vector_1, sonic_vector_2, duration_ms=500,
-               method='lin', sample_rate=None, **renamed):
+def cross_fade(sonic_vector_1: ArrayLike, sonic_vector_2: ArrayLike,
+               duration_ms: float = 500, method: str = 'lin',
+               sample_rate: int | None = None,
+               **renamed: Any) -> NDArray[np.float64]:
     r"""
     Cross fade two sounds over `duration_ms` milliseconds.
 

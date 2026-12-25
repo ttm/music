@@ -24,7 +24,12 @@ To work with interesting permutations:
 12
 
 """
+from typing import TYPE_CHECKING
+
 from ._sympy import combinatorics
+
+if TYPE_CHECKING:
+    from sympy.combinatorics import Permutation
 
 
 class InterestingPermutations:
@@ -274,7 +279,7 @@ class InterestingPermutations:
             length += 1
 
 
-def dist(swap):
+def dist(swap: "Permutation") -> int:
     """
     Computes the cyclic distance between the two elements of a permutation.
 
@@ -326,7 +331,8 @@ def dist(swap):
     return min(diff, swap.size - diff)
 
 
-def transpose_permutation(permutation, step=1):
+def transpose_permutation(permutation: "Permutation",
+                          step: int = 1) -> "Permutation":
     """
     Shifts a permutation up or down by `step` positions.
 

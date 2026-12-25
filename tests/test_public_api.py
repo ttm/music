@@ -94,6 +94,24 @@ def test_export_runs_with_its_documented_defaults(name):
             assert np.isfinite(array).all(), f"{name} returned NaN or infinity"
 
 
+def test_every_exported_function_names_its_types():
+    """The package says that it is typed, so to a caller's type checker a
+    parameter or a result without a type is `Any`, which checks nothing."""
+    untyped = {}
+    for name in music.__all__:
+        function = getattr(music, name)
+        if inspect.isfunction(function):
+            signature = inspect.signature(function)
+            bare = [parameter.name
+                    for parameter in signature.parameters.values()
+                    if parameter.annotation is inspect.Parameter.empty]
+            if signature.return_annotation is inspect.Signature.empty:
+                bare.append("return")
+            if bare:
+                untyped[name] = bare
+    assert not untyped
+
+
 def test_every_export_resolves_to_a_function_not_a_module():
     """`music.core.filters` has submodules named after the functions it
     re-exports (adsr, fade, loud, reverb, stretches).  When the import cycle

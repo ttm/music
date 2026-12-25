@@ -1,13 +1,15 @@
 """
 Provides functions for generating and representing peals using permutations.
 """
+from collections.abc import Collection, Iterable
 
 from .base import GenericPeal
 from .._sympy import combinatorics
 from ..permutations import InterestingPermutations
 
 
-def print_peal(peal, hunts=(0, 1)):
+def print_peal(peal: Iterable[Iterable[int]],
+               hunts: Collection[int] = (0, 1)) -> None:
     """
     Prints a peal with colored numbers. Hunts have also colored background.
 

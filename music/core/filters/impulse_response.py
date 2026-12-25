@@ -1,9 +1,11 @@
 """Finite impulse response and related filters."""
 
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 
-def fir(samples, sonic_vector, freq=True, max_freq=True):
+def fir(samples: ArrayLike, sonic_vector: ArrayLike, freq: bool = True,
+        max_freq: bool = True) -> NDArray[np.float64]:
     r"""
     Apply a FIR filter to a sonic_array.
 
@@ -106,7 +108,8 @@ def fir(samples, sonic_vector, freq=True, max_freq=True):
     return np.convolve(kernel, sonic_vector)
 
 
-def iir(sonic_vector, a, b):
+def iir(sonic_vector: ArrayLike, a: ArrayLike,
+        b: ArrayLike) -> NDArray[np.float64]:
     """
     Apply an IIR filter to a signal.
 

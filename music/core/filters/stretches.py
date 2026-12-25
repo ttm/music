@@ -1,12 +1,16 @@
 """Time-stretching utilities for manipulating audio segments."""
+from collections.abc import Iterable
 
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 from music.utils import horizontal_stack
 from ..._deprecation import under_old_names
 from ..._rate import resolve_rate, sample_count
 
 
-def stretches(sonic_vector, durations=(1, 4, 8, 12), sample_rate=None):
+def stretches(sonic_vector: ArrayLike,
+              durations: Iterable[float] = (1, 4, 8, 12),
+              sample_rate: int | None = None) -> NDArray[np.float64]:
     r"""
     Makes a sequence of squeezes of a fragment of sound.
 

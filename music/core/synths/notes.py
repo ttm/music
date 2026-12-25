@@ -1,10 +1,11 @@
 """Utilities for synthesizing notes and note effects."""
+from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from ...utils import (WAVEFORM_SINE, WAVEFORM_TRIANGULAR,
-                      _bent, _integrate_phase, _read, _require_ears,
+                      _bent, _integrate_phase, _Lines, _read, _require_ears,
                       _signed_power, _transition_is_linear)
 from ..filters.adsr import adsr
 from ..._deprecation import renamed_arguments
@@ -131,9 +132,14 @@ def note(freq: float = 220, duration: float = 2,
                  samples * freq * waveform_table_length / sample_rate)
 
 
-def note_with_doppler(freq=220, duration=2, waveform_table=WAVEFORM_TRIANGULAR,
-                      x=(-10, 10), y=(1, 1), stereo=True, zeta=0.215,
-                      air_temp=20, number_of_samples=None, sample_rate=None):
+def note_with_doppler(freq: float = 220, duration: float = 2,
+                      waveform_table: ArrayLike = WAVEFORM_TRIANGULAR,
+                      x: Sequence[float] = (-10, 10),
+                      y: Sequence[float] = (1, 1), stereo: bool = True,
+                      zeta: float = 0.215, air_temp: float = 20,
+                      number_of_samples: int | None = None,
+                      sample_rate: int | None = None
+                      ) -> NDArray[np.float64]:
     r"""
     A simple note with a transition of localization and resulting Doppler
     effect.
@@ -236,13 +242,13 @@ def note_with_doppler(freq=220, duration=2, waveform_table=WAVEFORM_TRIANGULAR,
     length = len(waveform_table)
     speed = 331.3 + .606 * air_temp
 
-    x = x[0] + (x[1] - x[0]) * np.arange(number_of_samples + 1) / \
+    xs = x[0] + (x[1] - x[0]) * np.arange(number_of_samples + 1) / \
         number_of_samples
-    y = y[0] + (y[1] - y[0]) * np.arange(number_of_samples + 1) / \
+    ys = y[0] + (y[1] - y[0]) * np.arange(number_of_samples + 1) / \
         number_of_samples
     if stereo:
-        dl = np.sqrt((x + zeta / 2) ** 2 + y ** 2)
-        dr = np.sqrt((x - zeta / 2) ** 2 + y ** 2)
+        dl = np.sqrt((xs + zeta / 2) ** 2 + ys ** 2)
+        dr = np.sqrt((xs - zeta / 2) ** 2 + ys ** 2)
         iid_al = 1 / dl
         iid_ar = 1 / dr
 
@@ -270,7 +276,7 @@ def note_with_doppler(freq=220, duration=2, waveform_table=WAVEFORM_TRIANGULAR,
     else:
         # The distance from the centre of the head at each sample, which
         # was held in `duration`.
-        distance = np.sqrt(x ** 2 + y ** 2)
+        distance = np.sqrt(xs ** 2 + ys ** 2)
         iid = 1 / distance
 
         # velocities at each point
@@ -776,30 +782,27 @@ def _whole_or_none(number_of_samples):
     return whole_count(number_of_samples)
 
 
-def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
-                                       durations=((2, 3), (2, 5, 3),
-                                                  (2, 5, 6, 1, .4),
-                                                  (4, 6, 1)),
-                                       vibratos_freqs=((2, 6, 1),
-                                                       (.5, 15, 2, 6, 3)),
-                                       vibratos_max_pitch_devs=(
-                                           (2, 1, 5), (4, 3, 7, 10, 3)),
-                                       alpha=((1, 1), (1, 1, 1),
-                                              (1, 1, 1, 1, 1), (1, 1, 1)),
-                                       x=(-10, 10, 5, 3), y=(1, 1, .1, .1),
-                                       method=('lin', 'exp', 'lin'),
-                                       waveform_tables=(
-                                           (WAVEFORM_TRIANGULAR,
-                                            WAVEFORM_TRIANGULAR),
-                                           (WAVEFORM_SINE,
-                                            WAVEFORM_TRIANGULAR,
-                                            WAVEFORM_SINE),
-                                           (WAVEFORM_SINE, WAVEFORM_SINE,
-                                            WAVEFORM_SINE, WAVEFORM_SINE,
-                                            WAVEFORM_SINE)),
-                                       stereo=True, zeta=0.215, air_temp=20,
-                                       number_of_samples=None,
-                                       sample_rate=None, **renamed):
+def note_with_vibrato_seq_localization(
+        freqs: Sequence[float] = (220, 440, 330),
+        durations: _Lines[float] = ((2, 3), (2, 5, 3), (2, 5, 6, 1, .4),
+                                   (4, 6, 1)),
+        vibratos_freqs: _Lines[float] = ((2, 6, 1), (.5, 15, 2, 6, 3)),
+        vibratos_max_pitch_devs: _Lines[float] = ((2, 1, 5),
+                                                 (4, 3, 7, 10, 3)),
+        alpha: _Lines[float] = ((1, 1), (1, 1, 1), (1, 1, 1, 1, 1),
+                               (1, 1, 1)),
+        x: Sequence[float] = (-10, 10, 5, 3),
+        y: Sequence[float] = (1, 1, .1, .1),
+        method: Sequence[str] = ('lin', 'exp', 'lin'),
+        waveform_tables: _Lines[ArrayLike] = (
+            (WAVEFORM_TRIANGULAR, WAVEFORM_TRIANGULAR),
+            (WAVEFORM_SINE, WAVEFORM_TRIANGULAR, WAVEFORM_SINE),
+            (WAVEFORM_SINE, WAVEFORM_SINE, WAVEFORM_SINE, WAVEFORM_SINE,
+             WAVEFORM_SINE)),
+        stereo: bool = True, zeta: float = 0.215, air_temp: float = 20,
+        number_of_samples: int | None = None,
+        sample_rate: int | None = None,
+        **renamed: Any) -> NDArray[np.float64]:
     """
     A sound with arbitrary meta-vibratos, transitions of frequency and
     localization.
@@ -924,9 +927,8 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
         'note_with_vibrato_seq_localization', renamed,
         max_pitch_devs='vibratos_max_pitch_devs').get(
             'vibratos_max_pitch_devs', vibratos_max_pitch_devs)
-    waveform_tables = tuple(tuple(np.asarray(table, dtype=float)
-                                  for table in row)
-                            for row in waveform_tables)
+    tables = [[np.asarray(table, dtype=np.float64) for table in row]
+              for row in waveform_tables]
     if any(sample_count(dur, sample_rate) < 1 for dur in durations[-1]):
         raise ValueError(
             "each location duration must span at least one sample")
@@ -955,9 +957,9 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
         segments = []
         for j, dur in enumerate(vib):
             samples = np.arange(sample_count(dur, sample_rate))
-            lv = len(waveform_tables[i + 1][j])
+            lv = len(tables[i + 1][j])
             # values of the oscillatory pattern at each sample
-            tv = _read(waveform_tables[i + 1][j],
+            tv = _read(tables[i + 1][j],
                        samples * vibratos_freqs[i][j] * lv / sample_rate)
             if alpha[i + 1][j] != 0:
                 f = 2. ** _signed_power(
@@ -1049,7 +1051,7 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
     else:
         f_ = np.hstack((f_, np.ones(amax - len(f_))))
 
-    length = len(waveform_tables[0][0])
+    length = len(tables[0][0])
     if not stereo:
         # One more contribution, as `v_ + [f_[0]]` does per channel in the
         # stereo branch below; extend() spread f_ into its 600k scalars and
@@ -1058,7 +1060,7 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
         phase = _integrate_phase(f * length / sample_rate, length)
         s_ = []
         pointer = 0
-        for i, t in enumerate(waveform_tables[0]):
+        for i, t in enumerate(tables[0]):
             lambda_d = sample_count(durations[0][i], sample_rate)
             s = _read(t, phase[pointer:pointer + lambda_d], length)
             pointer += lambda_d
@@ -1075,7 +1077,7 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
         phase = _integrate_phase(f * length / sample_rate, length)
         s_ = []
         pointer = 0
-        for i, t in enumerate(waveform_tables[0]):
+        for i, t in enumerate(tables[0]):
             lambda_d = sample_count(durations[0][i], sample_rate)
             s = _read(t, phase[pointer:pointer + lambda_d], length)
             pointer += lambda_d
@@ -1092,7 +1094,7 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
         phase = _integrate_phase(f * length / sample_rate, length)
         s_ = []
         pointer = 0
-        for i, t in enumerate(waveform_tables[0]):
+        for i, t in enumerate(tables[0]):
             lambda_d = sample_count(durations[0][i], sample_rate)
             s = _read(t, phase[pointer:pointer + lambda_d], length)
             pointer += lambda_d
@@ -1271,25 +1273,20 @@ def note_with_two_vibratos_glissando(
                  _integrate_phase(f * length / sample_rate, length))
 
 
-def note_with_vibratos_glissandos(freqs=(220, 440, 330),
-                                  durations=((2, 3), (2, 5, 3),
-                                             (2, 5, 6, 1, .4)),
-                                  vibratos_freqs=((2, 6, 1),
-                                                  (.5, 15, 2, 6, 3)),
-                                  vibratos_max_pitch_devs=((2, 1, 5),
-                                                           (4, 3, 7, 10, 3)),
-                                  alpha=((1, 1), (1, 1, 1), (1, 1, 1, 1, 1)),
-                                  waveform_tables=((WAVEFORM_TRIANGULAR,
-                                                    WAVEFORM_TRIANGULAR),
-                                                   (WAVEFORM_SINE,
-                                                    WAVEFORM_TRIANGULAR,
-                                                    WAVEFORM_SINE),
-                                                   (WAVEFORM_SINE,
-                                                    WAVEFORM_SINE,
-                                                    WAVEFORM_SINE,
-                                                    WAVEFORM_SINE,
-                                                    WAVEFORM_SINE)),
-                                  number_of_samples=None, sample_rate=None):
+def note_with_vibratos_glissandos(
+        freqs: Sequence[float] = (220, 440, 330),
+        durations: _Lines[float] = ((2, 3), (2, 5, 3), (2, 5, 6, 1, .4)),
+        vibratos_freqs: _Lines[float] = ((2, 6, 1), (.5, 15, 2, 6, 3)),
+        vibratos_max_pitch_devs: _Lines[float] = ((2, 1, 5),
+                                                  (4, 3, 7, 10, 3)),
+        alpha: _Lines[float] = ((1, 1), (1, 1, 1), (1, 1, 1, 1, 1)),
+        waveform_tables: _Lines[ArrayLike] = (
+            (WAVEFORM_TRIANGULAR, WAVEFORM_TRIANGULAR),
+            (WAVEFORM_SINE, WAVEFORM_TRIANGULAR, WAVEFORM_SINE),
+            (WAVEFORM_SINE, WAVEFORM_SINE, WAVEFORM_SINE, WAVEFORM_SINE,
+             WAVEFORM_SINE)),
+        number_of_samples: int | None = None,
+        sample_rate: int | None = None) -> NDArray[np.float64]:
     r"""
     A note with an arbitrary sequence of pitch transition and a meta-vibrato.
 
@@ -1377,9 +1374,8 @@ def note_with_vibratos_glissandos(freqs=(220, 440, 330),
     """
     sample_rate = resolve_rate(sample_rate)
     number_of_samples = _whole_or_none(number_of_samples)
-    waveform_tables = tuple(tuple(np.asarray(table, dtype=np.float64)
-                                  for table in row)
-                            for row in waveform_tables)
+    tables = [[np.asarray(table, dtype=np.float64) for table in row]
+              for row in waveform_tables]
     # pitch transition contributions
     f_ = []
     for i, dur in enumerate(durations[0]):
@@ -1402,9 +1398,9 @@ def note_with_vibratos_glissandos(freqs=(220, 440, 330),
         segments = []
         for j, dur in enumerate(vib):
             samples = np.arange(sample_count(dur, sample_rate))
-            lv = len(waveform_tables[i + 1][j])
+            lv = len(tables[i + 1][j])
             # values of the oscillatory pattern at each sample
-            tv = _read(waveform_tables[i + 1][j],
+            tv = _read(tables[i + 1][j],
                        samples * vibratos_freqs[i][j] * lv / sample_rate)
             if alpha[i + 1][j] != 0:
                 f = 2. ** _signed_power(
@@ -1424,11 +1420,11 @@ def note_with_vibratos_glissandos(freqs=(220, 440, 330),
     v_[0] = np.hstack((v_[0], np.ones(amax - len(v_[0])) * freqs[-1]))
 
     f = np.prod(v_, axis=0)
-    length = len(waveform_tables[0][0])
+    length = len(tables[0][0])
     phase = _integrate_phase(f * length / sample_rate, length)
     s_ = []
     pointer = 0
-    for i, t in enumerate(waveform_tables[0]):
+    for i, t in enumerate(tables[0]):
         lambda_2 = sample_count(durations[0][i], sample_rate)
         s = _read(t, phase[pointer:pointer + lambda_2], length)
         pointer += lambda_2
@@ -1707,8 +1703,10 @@ def note_with_two_vibratos(
                  _integrate_phase(f * length / sample_rate, length))
 
 
-def trill(freqs=(440, 440 * 2 ** (2 / 12)), notes_per_second=17, duration=5,
-          sample_rate=None, number_of_samples=None):
+def trill(freqs: Sequence[float] = (440, 440 * 2 ** (2 / 12)),
+          notes_per_second: float = 17, duration: float = 5,
+          sample_rate: int | None = None,
+          number_of_samples: int | None = None) -> NDArray[np.float64]:
     r"""
     A trill: notes alternating fast, one after another.
 

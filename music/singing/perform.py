@@ -14,6 +14,7 @@ from pathlib import Path
 from numbers import Real
 import numpy as np
 import soundfile as sf
+from numpy.typing import NDArray
 from music.core import normalize_mono, normalize_stereo
 from .._rate import get_sample_rate
 from .psola import held_syllables, syllables
@@ -39,11 +40,16 @@ EFFECTS = {'flite': 'flite', 'flint': 'flite', 'tremolo': 'tremolo',
            'melt': 'melt'}
 
 
-def sing(text="Joy-ful, joy-ful, we a-dore thee, God of glo-ry, Lord of love;",
-         notes=(11, 11, 12, 14, 14, 12, 11, 9, 7, 7, 9, 11, 11, 9, 9),
-         durs=(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 2),
-         M='4/4', L='1/4', Q=120, K='C', reference=60,
-         lang='en', transpose=-12, effect=None, backend='psola'):
+def sing(text: str = "Joy-ful, joy-ful, we a-dore thee, "
+                     "God of glo-ry, Lord of love;",
+         notes: Sequence[int] = (11, 11, 12, 14, 14, 12, 11, 9,
+                                 7, 7, 9, 11, 11, 9, 9),
+         durs: Sequence[float | str] = (1, 1, 1, 1, 1, 1, 1, 1,
+                                        1, 1, 1, 1, 1.5, 0.5, 2),
+         M: str = '4/4', L: str = '1/4', Q: str | float = 120,
+         K: str = 'C', reference: int = 60, lang: str = 'en',
+         transpose: float = -12, effect: str | None = None,
+         backend: str = 'psola') -> NDArray[np.float64]:
     """Sing a line of text to a melody.
 
     Called with nothing, it sings the first line of Beethoven's Ode to

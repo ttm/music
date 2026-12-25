@@ -55,6 +55,14 @@ SPEAKERS = ("espeak-ng", "espeak")
 #: The rate a sung line is rendered at, as eCantorix renders it.
 RATE = 44100
 
+#: The rate a sung syllable's pulses are laid down at. Praat's overlap-add
+#: starts each on a whole sample, and espeak speaks at 22,050 Hz, where a
+#: period of 196 Hz lasts 112.5: a G sung there has periods of 112 and 113
+#: samples by turns, which is a tone an octave below it, 20 dB under the
+#: voice. Eight times finer, what such rounding adds to a held note is
+#: some 36 dB under it, and less than the voice itself changes.
+FINE = 4 * RATE
+
 #: The range, in Hertz, a spoken syllable's pitch is looked for in.
 PITCH_FLOOR, PITCH_CEILING = 60, 600
 
@@ -621,6 +629,8 @@ def _sung(sound, frequency, seconds, *, region=None, vibrato=None):
         sound = _padded(sound, seconds)
     manipulation = call(sound, "To Manipulation", 0.01, PITCH_FLOOR,
                         PITCH_CEILING)
+    fine = call(sound, "Resample", FINE, 50)
+    call([fine, manipulation], "Replace original sound")
 
     tier = call(manipulation, "Extract pitch tier")
     call(tier, "Remove points between", 0, total)

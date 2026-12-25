@@ -66,6 +66,16 @@
 
 ### Fixed
 
+- **`sing` holds a note as evenly as the voice it is made from.** The
+  default backend has Praat lay a syllable's pulses down at the note's
+  pitch, each on a whole sample, and espeak speaks at 22,050 Hz, where a
+  period of the G at 196 Hz lasts 112.5. Its periods came out 112 and 113
+  samples long by turns, which is a tone an octave lower, 20 dB under the
+  voice; every held note had about as much in it that was none of its
+  harmonics. The pulses are laid down at 176,400 Hz now, which leaves it
+  34 dB under the voice or lower. Each note is nearer the pitch of its
+  vibrato and its glides, too. A note of two seconds takes some 60 ms more
+  to sing, and one of four seconds a third of a second.
 - **eCantorix sings in tune the notes a syllable is held over.** With
   `backend="ecantorix"` the first of them was right and those after it were
   not: in Amazing Grace the second note of "zing" came 213 cents sharp, and

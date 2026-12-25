@@ -542,13 +542,6 @@ either documented in the code or tracked in the issue list.
   two to five notes none was more than 12 cents off, where one had been
   926. An engine an earlier version cloned is as it was until
   `setup_engine()` is run again.
-- **With espeak 1.48, PSOLA sings German "Ent" period-doubled.** In "Al-le
-  mei-ne Ent-chen", Praat's pitch tracker finds that note at 98 Hz as well
-  as at its 196 Hz, in every timing the experiment sings, the current one
-  included, so the comparison measures it an octave or a fourth low.
-  eCantorix, from the same espeak, does not, and with espeak-ng, which the
-  package prefers, PSOLA sings it within a cent. Found on 2026-10-05; not
-  yet explained.
 - **Waveform tables are synthetic only.** No SoundFont or WAV-derived
   tables; issue #3.
 - **matplotlib is an extra**, needed only by `PrimaryTables.draw_tables()`,

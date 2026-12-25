@@ -659,8 +659,8 @@ class _Spoken:
 def _psola_answers(parselmouth, resampled):
     """Praat's answers, in the order _sung asks, ending with the result."""
     sung = types.SimpleNamespace(values=np.array([resampled]))
-    parselmouth.answers[:] = ["manipulation", "pitch tier", None, None,
-                              None, None, "duration tier"]
+    parselmouth.answers[:] = ["manipulation", "fine", None, "pitch tier",
+                              None, None, None, None, "duration tier"]
     return sung
 
 
@@ -673,23 +673,50 @@ def test_the_voiced_stretch_alone_is_lengthened(parselmouth):
     assert spoken.asked == [(0.01, 60, 600)]
     # 0.4 s is unvoiced, so the 0.1 s voiced stretch becomes 0.9 s.
     calls = parselmouth.calls
-    assert calls[:6] == [
+    assert calls[:8] == [
         (spoken, "To Manipulation", 0.01, 60, 600),
+        (spoken, "Resample", 176400, 50),
+        (["fine", "manipulation"], "Replace original sound"),
         ("manipulation", "Extract pitch tier"),
         ("pitch tier", "Remove points between", 0, 0.5),
         ("pitch tier", "Add point", 0, 261.6),
         ("pitch tier", "Add point", 0.5, 261.6),
         (["pitch tier", "manipulation"], "Replace pitch tier")]
-    assert calls[6] == ("manipulation", "Extract duration tier")
-    points = [call[2:] for call in calls[7:11]]
+    assert calls[8] == ("manipulation", "Extract duration tier")
+    points = [call[2:] for call in calls[9:13]]
     assert points[0] == pytest.approx((0.199, 1))
     assert points[1] == pytest.approx((0.2, 9))
     assert points[2] == pytest.approx((0.3, 9))
     assert points[3] == pytest.approx((0.301, 1))
-    assert calls[11:] == [
+    assert calls[13:] == [
         (["duration tier", "manipulation"], "Replace duration tier"),
         ("manipulation", "Get resynthesis (overlap-add)"),
         ("resynthesis", "Resample", 44100, 50)]
+
+
+@pytest.mark.parametrize("note", range(48, 61))
+def test_a_note_held_from_an_even_voice_is_as_even(note):
+    """Praat lays each pulse on a whole sample. At the 22,050 Hz espeak
+    speaks at, a period of the G below middle C lasts 112.5, and its
+    periods were 112 and 113 samples by turns: 21 dB under any held note
+    was a sound that is none of its harmonics."""
+    parselmouth = pytest.importorskip("parselmouth")
+    times = (np.arange(11025) + 0.5) / 22050
+    spoken = parselmouth.Sound(sum(
+        np.cos(2 * np.pi * 95.3 * k * times + k ** 2)
+        * (1 / k + 0.5 * np.exp(-((95.3 * k - 700) / 150) ** 2))
+        for k in range(1, 105)) / 10, 22050)
+    frequency = 440 * 2 ** ((note - 69) / 12)
+    held = psola._sung(spoken, frequency, 1.0, region=(0.2, 0.3))
+    # Two dozen periods from its middle, less the harmonics that fit best.
+    count = round(24 * 44100 / frequency)
+    middle = held[22050 - count // 2:][:count]
+    angles = 2 * np.pi * frequency * np.arange(count) / 44100
+    harmonics = np.column_stack([np.ones(count)] + [
+        wave(k * angles) for k in range(1, int(20000 / frequency))
+        for wave in (np.cos, np.sin)])
+    left = middle - harmonics @ np.linalg.lstsq(harmonics, middle)[0]
+    assert np.sum(left ** 2) < 1e-3 * np.sum(middle ** 2)
 
 
 @pytest.mark.parametrize("times, frequencies, seconds", [
@@ -1333,7 +1360,7 @@ def test_the_voiced_stretch_is_lengthened_by_these_exact_calls(parselmouth):
     result = _psola_answers(parselmouth, [0.0])
     parselmouth.answers += [None] * 5 + ["resynthesis", result]
     psola._sung(spoken, 261.6, 1.3)
-    added = parselmouth.calls[7:11]
+    added = parselmouth.calls[9:13]
     assert [call[:2] for call in added] == [("duration tier", "Add point")] * 4
 
 
@@ -1411,9 +1438,9 @@ def test_a_note_longer_than_praat_can_write_is_given_room(parselmouth):
                                   [0.5, -0.5, 0.25, 0.0] + [0.0] * 13)
     assert padded.sampling_frequency == 8.0
     # The tiers are the syllable's, as they would be without the room.
-    assert parselmouth.calls[2] == ("pitch tier", "Remove points between",
+    assert parselmouth.calls[4] == ("pitch tier", "Remove points between",
                                     0, 0.5)
-    assert [call[2] for call in parselmouth.calls[7:11]] == pytest.approx(
+    assert [call[2] for call in parselmouth.calls[9:13]] == pytest.approx(
         [0.099, 0.1, 0.3, 0.301])
 
 

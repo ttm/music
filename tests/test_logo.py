@@ -1,4 +1,4 @@
-"""The package's mark is drawn from an equation, and its samples lie on it."""
+"""The package's mark is the knot of its equation, and a sound draws it."""
 
 import pathlib
 import re
@@ -6,16 +6,53 @@ import re
 import numpy as np
 import pytest
 
+import music
+
 LOGO = pathlib.Path(__file__).parent.parent / "docs/_static/logo.svg"
 
-#: Where the drawing puts the equation: its first zero, its period and its
-#: amplitude, in the units of the SVG, whose y grows downwards.
-LEFT, BASE, PERIOD, AMPLITUDE = 100, 272, 156, 148
+#: The middle of the disc, the size of the knot, half the width of its
+#: strand, and the gap beside a part that passes over another, in the units
+#: of the SVG, whose y grows downwards. Points are complex numbers, x + iy.
+MIDDLE, SIZE, HALF, GAP = 256 + 256j, 69, 27, 13
+
+THIRD = 2 * np.pi / 3
+
+#: x is sin t (1 + 4 cos t), so the strand meets itself on the axis at plus
+#: and minus this. The other two crossings are this one, turned.
+CROSSING = np.arccos(-1 / 4)
 
 
-def _drawn(x):
-    """BASE - AMPLITUDE * |sin(pi * (x - LEFT) / PERIOD)|"""
-    return BASE - AMPLITUDE * np.abs(np.sin(np.pi * (x - LEFT) / PERIOD))
+def _strand(t):
+    """The middle of the strand, from the first two partials."""
+    x = np.sin(t) + 2 * np.sin(2 * t)
+    y = 2 * np.cos(2 * t) - np.cos(t)
+    return MIDDLE + SIZE * (x - 1j * y)
+
+
+def _near(points, t):
+    """How far each point is from the part of the strand at the times t."""
+    return np.abs(points[:, None] - _strand(t)).min(axis=1)
+
+
+def _drawn(points, logo):
+    """Whether each point is inside an outline: it then turns around it."""
+    inside = np.zeros(len(points), dtype=bool)
+    paths = re.findall(r'<path d="M([-C\d. ]+)Z"'
+                       r'(?: transform="rotate\((\d+) 256 256\)")?/>', logo)
+    assert len(paths) == logo.count("<path") == 3
+    s = np.linspace(0, 1, 10, endpoint=False)
+    for path, turn in paths:
+        numbers = np.array(re.findall(r"-?[\d.]+", path), dtype=float)
+        pen = numbers[::2] + 1j * numbers[1::2]
+        a, b, c, d = (pen[k:len(pen) - 3 + k:3, None] for k in range(4))
+        outline = ((1 - s)**3 * a + 3 * (1 - s)**2 * s * b
+                   + 3 * (1 - s) * s**2 * c + s**3 * d).ravel()
+        outline = MIDDLE + (outline - MIDDLE) * np.exp(
+            1j * np.radians(float(turn or 0)))
+        seen = outline - points[:, None]
+        turned = np.angle(np.roll(seen, -1, axis=1) / seen).sum(axis=1)
+        inside |= np.abs(turned) > np.pi
+    return inside
 
 
 @pytest.fixture
@@ -25,25 +62,35 @@ def logo():
     return LOGO.read_text()
 
 
-def test_the_curve_of_the_mark_is_the_sine_it_is_said_to_be(logo):
-    path = re.search(r'<path d="([^"]+)"', logo).group(1)
-    pen, curves = np.array([LEFT, BASE], dtype=float), []
-    for numbers in re.findall(r"C([\d. ]+)", path):
-        rest = np.array(numbers.split(), dtype=float).reshape(3, 2)
-        curves.append(np.vstack([pen, rest]))
-        pen = rest[-1]
-    assert len(curves) == 4
-    assert pen.tolist() == [LEFT + 2 * PERIOD, BASE]
-    t = np.linspace(0, 1, 101)[:, None]
-    for a, b, c, d in curves:
-        x, y = ((1 - t)**3 * a + 3 * (1 - t)**2 * t * b
-                + 3 * (1 - t) * t**2 * c + t**3 * d).T
+def test_the_ink_of_the_mark_is_where_its_equation_puts_the_strand(logo):
+    # The third partial is the height of the strand. Where it meets itself,
+    # the part at plus CROSSING is the higher, and passes over.
+    assert -np.sin(3 * CROSSING) > 0 > -np.sin(-3 * CROSSING)
+    grid = np.arange(2.5, 512, 5)
+    points = (grid + 1j * grid[:, None]).ravel()
+    ink = np.zeros(len(points), dtype=bool)
+    edge = np.zeros(len(points), dtype=bool)
+    for start in -CROSSING + THIRD * np.arange(3):
+        # From one crossing where it passes under to the next, less the gap
+        # beside the part that passes over it at either end.
+        strand = _near(points, start + np.linspace(0, THIRD, 301))
+        over = _near(points, start + 2 * CROSSING + np.append(
+            np.linspace(-.3, .3, 101), THIRD + np.linspace(-.3, .3, 101)))
+        ink |= (strand < HALF) & (over > HALF + GAP)
         # A quarter of a unit is 1/2000 of the mark's width.
-        np.testing.assert_allclose(y, _drawn(x), atol=.25)
+        edge |= (np.abs(strand - HALF) < .25) | (
+            np.abs(over - HALF - GAP) < .25)
+    assert ink.sum() > 2000
+    np.testing.assert_array_equal(_drawn(points, logo)[~edge], ink[~edge])
 
 
-def test_the_samples_of_the_mark_lie_on_its_curve(logo):
-    heads = np.array(re.findall(r'cx="(\d+)" cy="(\d+)" r="30"', logo),
-                     dtype=float)
-    assert heads[:, 0].tolist() == [LEFT + k * PERIOD / 2 for k in range(5)]
-    np.testing.assert_allclose(heads[:, 1], _drawn(heads[:, 0]), atol=1e-9)
+def test_a_stereo_sound_draws_the_strand():
+    def partial(k, phase=0.):
+        return music.note_with_phase(100 * k, .01, phase, music.WAVEFORM_SINE,
+                                     sample_rate=48000)
+
+    left = partial(1) + 2 * partial(2)
+    right = 2 * partial(2, np.pi / 2) - partial(1, np.pi / 2)
+    turn = 2 * np.pi * np.arange(480) / 480
+    np.testing.assert_allclose(MIDDLE + SIZE * (left - 1j * right),
+                               _strand(turn), atol=.25)

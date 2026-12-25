@@ -2,11 +2,14 @@
 
 ### Added
 
-- **A mark for the package.** The equation |sin| and five of its samples,
-  which read as notes and make an "m": a routine's samples are the equation
-  it documents. It heads the README and the documentation's sidebar, and is
-  the site's icon in a browser's tab, which had none. The file is
-  `docs/_static/logo.svg`, and a test compares it with the equation.
+- **A mark for the package.** A trefoil knot, drawn from the first three
+  partials of a tone. Two place the strand, `x = sin t + 2 sin 2t` and
+  `y = 2 cos 2t - cos t`, and the third says which part passes over where
+  it crosses itself. It is a sound too: with x on the left channel and y on
+  the right, an oscilloscope in X-Y mode draws the strand. The mark heads
+  the README and the documentation's sidebar, and is the site's icon in a
+  browser's tab, which had none. The file is `docs/_static/logo.svg`, and a
+  test compares it with the equation.
 
 ## [2.4.0] - 2026-12-24
 

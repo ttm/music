@@ -75,8 +75,8 @@ html_theme = "furo"
 html_title = "music: extreme-fidelity sound synthesis in Python"
 templates_path = ["_templates"]
 html_static_path = ["_static"]
-# The package's mark: |sin| and five of its samples, which read as notes
-# and make an "m". In the sidebar and the browser's tab.
+# The package's mark: a knot, drawn from the first three partials of a
+# tone. In the sidebar and the browser's tab.
 html_logo = "_static/logo.svg"
 html_favicon = "_static/logo.svg"
 # Copied to the site's root as they are: llms.txt, the map of these pages

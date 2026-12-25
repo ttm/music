@@ -1,5 +1,6 @@
 """Download and configure the eCantorix engine."""
 
+import re
 import subprocess
 
 import numpy as np
@@ -14,12 +15,12 @@ REPO_URLS = {
 }
 
 #: The eCantorix revision this package sings with: a tag of ttm/ecantorix,
-#: so that every clone is the same engine. It was whatever the default
-#: branch held when a clone was made. ``music-2`` reads its control files
-#: on Perl 5.26 and later, runs with the ``perl`` on PATH, finds espeak's
-#: data where espeak says it is, and keeps flite's renders out of
-#: espeak's cache.
-ENGINE_REVISION = "music-2"
+#: so that every clone is the same engine. ``music-2`` reads its control
+#: files on Perl 5.26 and later, runs with the ``perl`` on PATH, finds
+#: espeak's data where espeak says it is, and keeps flite's renders out of
+#: espeak's cache. ``music-3`` sings in tune the notes a syllable is held
+#: over, and gives espeak-ng its data under the name it looks for.
+ENGINE_REVISION = "music-3"
 
 
 def get_engine() -> str:
@@ -54,7 +55,7 @@ def get_engine() -> str:
 
 
 def setup_engine(method: str = "http") -> str:
-    """Clone the eCantorix repository into the user's cache directory.
+    """Clone the eCantorix engine into the user's cache, or update it there.
 
     The engine is a Perl program driving espeak through a Makefile, so it is
     cloned rather than installed from PyPI, and it needs git, make, perl,
@@ -71,18 +72,19 @@ def setup_engine(method: str = "http") -> str:
     -------
     str
         The engine directory, whether it was just cloned or already present.
-        A new clone is of the revision the package pins; one already
-        present is used as it is, so an engine cloned before the revision
-        was pinned stays what it was until its directory is removed and
-        this is run again.
+        A clone is of the revision the package pins, and one that another
+        version of the package made at its own is brought to it. An engine
+        at any other revision is taken for a checkout of somebody's own,
+        and used as it is.
 
     Raises
     ------
     ValueError
         If `method` is not 'http' or 'ssh'.
     RuntimeError
-        If a required external program is missing, the clone fails, or
-        the directory already holds something that is not the engine.
+        If a required external program is missing, the clone or the update
+        fails, or the directory already holds something that is not the
+        engine.
         git refuses to clone into a directory that is not empty, and said
         so as an exit status; this says which directory, and leaves what
         is in it alone.
@@ -100,6 +102,7 @@ def setup_engine(method: str = "http") -> str:
     """
     directory = engine_dir()
     if is_engine(directory):
+        _bring_to_the_pin(directory)
         return str(directory)
     if directory.is_dir() and any(directory.iterdir()):
         raise RuntimeError(
@@ -123,6 +126,33 @@ def setup_engine(method: str = "http") -> str:
     except Exception as exc:
         raise RuntimeError(f"Failed to clone repository: {exc}") from exc
     return str(directory)
+
+
+def _bring_to_the_pin(directory):
+    """Update an engine that another version of the package cloned.
+
+    Such a one is at a ``music-N`` tag, as nobody's own work on the engine
+    is. What singing left in its cache is not git's, and stays.
+    """
+    git = ["git", "-C", str(directory)]
+    try:
+        tags = subprocess.run([*git, "tag", "--points-at", "HEAD"],
+                              capture_output=True, text=True).stdout.split()
+    except FileNotFoundError:       # no git, so nothing to update it with
+        return
+    if ENGINE_REVISION in tags or not any(
+            re.fullmatch(r"music-\d+", tag) for tag in tags):
+        return
+    try:
+        subprocess.run([*git, "fetch", "--quiet", "origin", "tag",
+                        ENGINE_REVISION], check=True)
+        subprocess.run([*git, "checkout", "--quiet", ENGINE_REVISION],
+                       check=True)
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError(
+            f"Failed to update the engine at {directory} to "
+            f"{ENGINE_REVISION}: {exc}. Move it aside, and run this again "
+            f"to clone it anew") from exc
 
 
 def make_test_song() -> NDArray[np.float64]:

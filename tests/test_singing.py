@@ -5,6 +5,8 @@ is not available in CI. These cover everything around it: path resolution,
 the system-dependency check, and the errors raised when it is absent.
 """
 
+import re
+import shutil
 import subprocess
 from pathlib import Path
 from unittest.mock import patch
@@ -126,7 +128,7 @@ def test_setup_engine_clones_when_absent(monkeypatch, tmp_path):
 
     run.assert_called_once()
     argv = run.call_args[0][0]
-    assert argv[:4] == ["git", "clone", "--branch", "music-2"]
+    assert argv[:4] == ["git", "clone", "--branch", "music-3"]
     assert argv[4] == bootstrap.REPO_URLS["http"]
     assert argv[5] == str(target)
     assert returned == str(target)
@@ -139,9 +141,80 @@ def test_setup_engine_returns_the_path_when_already_present(monkeypatch,
     target = make_engine(tmp_path / "engine")
     monkeypatch.setenv(paths.ENV_VAR, str(target))
 
-    with patch.object(bootstrap.subprocess, "run") as run:
+    with patch.object(bootstrap.subprocess, "run",
+                      side_effect=FileNotFoundError("git")) as run:
         assert bootstrap.setup_engine() == str(target)
-    run.assert_not_called()
+    run.assert_called_once()
+
+
+def git(directory, *arguments):
+    return subprocess.run(
+        ["git", "-C", str(directory), "-c", "user.name=Nobody",
+         "-c", "user.email=nobody@example.org", "-c", "commit.gpgsign=false",
+         *arguments], check=True, capture_output=True, text=True).stdout
+
+
+@pytest.fixture
+def cloned_engine(monkeypatch, tmp_path):
+    """An engine an earlier version of the package cloned at ``music-2``,
+    of a repository that has the revision this one pins since."""
+    origin = make_engine(tmp_path / "origin")
+    git(origin, "init", "--quiet")
+    target = tmp_path / "engine"
+    for revision in ("music-2", bootstrap.ENGINE_REVISION, None):
+        (origin / "ecantorix.pl").write_text(f"# {revision}\n")
+        git(origin, "add", "ecantorix.pl", "Makefile")
+        git(origin, "commit", "--quiet", "--message", f"To {revision}")
+        if revision:
+            git(origin, "tag", revision)
+        if revision == "music-2":
+            git(tmp_path, "clone", "--quiet", "--branch", revision,
+                str(origin), str(target))
+    monkeypatch.setenv(paths.ENV_VAR, str(target))
+    return target
+
+
+needs_git = pytest.mark.skipif(shutil.which("git") is None,
+                               reason="updates a clone with git")
+
+
+@needs_git
+def test_setup_engine_brings_an_earlier_clone_to_the_pin(cloned_engine):
+    """A clone at an earlier pin kept the defects the later one mends, until
+    somebody removed its directory."""
+    (cloned_engine / "cache").mkdir(exist_ok=True)
+    (cloned_engine / "cache" / "achant.wav").write_text("sung before")
+    for _ in range(2):
+        assert bootstrap.setup_engine() == str(cloned_engine)
+        assert ((cloned_engine / "ecantorix.pl").read_text()
+                == f"# {bootstrap.ENGINE_REVISION}\n")
+    assert (cloned_engine / "cache" / "achant.wav").read_text() == (
+        "sung before")
+
+
+@needs_git
+def test_setup_engine_leaves_somebody_s_own_revision_alone(cloned_engine):
+    git(cloned_engine, "commit", "--quiet", "--allow-empty", "--message",
+        "My own")
+    mine = git(cloned_engine, "rev-parse", "HEAD")
+    bootstrap.setup_engine()
+    assert git(cloned_engine, "rev-parse", "HEAD") == mine
+
+
+@needs_git
+@pytest.mark.parametrize("step", ["fetch", "checkout"])
+def test_setup_engine_says_why_an_engine_was_not_updated(cloned_engine, step):
+    if step == "fetch":     # as with no network
+        git(cloned_engine, "remote", "set-url", "origin", "nowhere")
+    else:                   # git keeps a change to a file it would replace
+        (cloned_engine / "ecantorix.pl").write_text("# mine\n")
+    before = (cloned_engine / "ecantorix.pl").read_text()
+    with pytest.raises(RuntimeError, match=re.escape(
+            f"Failed to update the engine at {cloned_engine} to "
+            f"{bootstrap.ENGINE_REVISION}: ") + f".*'{step}'.*"
+            r"\. Move it aside, and run this again to clone it anew$"):
+        bootstrap.setup_engine()
+    assert (cloned_engine / "ecantorix.pl").read_text() == before
 
 
 def test_setup_engine_uses_ssh_when_asked(monkeypatch, tmp_path):

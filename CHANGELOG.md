@@ -66,6 +66,18 @@
 
 ### Fixed
 
+- **eCantorix sings in tune the notes a syllable is held over.** With
+  `backend="ecantorix"` the first of them was right and those after it were
+  not: in Amazing Grace the second note of "zing" came 213 cents sharp, and
+  one of a syllable held over five notes nine semitones. The default
+  backend sang them right. The engine is fixed at `music-3`, the revision
+  this version is pinned to. `setup_engine()` clones it and, run again, now
+  brings to it an engine that an earlier version cloned, which it used to
+  leave as it was.
+- **`effect="melt"` sings with espeak-ng in the eCantorix backend.** The
+  melted voice is found in a copy of espeak's data, which was made under
+  the name that espeak 1.48 looks for; espeak-ng looks for another, found
+  no voice, and failed.
 - **A line of notes can change to a waveform table of another length.**
   `note_with_vibratos_glissandos` and `note_with_vibrato_seq_localization`
   read every table of the line as if it had the first one's length: of a
@@ -78,6 +90,11 @@
 - **A rhythm given as a generator of `freqs` had no durations.**
   `rhythm_to_durations` read it to check its entries, and found nothing
   left to convert.
+
+- **`sing` warns where flite's rms voice would lose the melody.** With
+  `backend="ecantorix"`, `effect="flite"` and `lang="rms"` every note comes
+  out near one pitch, whatever pitch is asked of flite. The default backend
+  sings in tune with that voice, and either does with `"slt"`.
 
 ### Deprecated
 

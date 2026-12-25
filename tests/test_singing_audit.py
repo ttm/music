@@ -207,7 +207,7 @@ def test_an_empty_directory_is_cloned_into(tmp_path, monkeypatch):
     monkeypatch.setattr(bootstrap.subprocess, "run",
                         lambda *a, **k: cloned.append((a, k)))
     assert bootstrap.setup_engine() == str(target)
-    assert cloned == [((["git", "clone", "--branch", "music-2",
+    assert cloned == [((["git", "clone", "--branch", "music-3",
                          "https://github.com/ttm/ecantorix", str(target)],),
                        {"check": True})]
 
@@ -540,14 +540,18 @@ def test_espeak_s_data_is_where_its_version_line_says(monkeypatch):
     assert perform._espeak_data() is None
 
 
-def test_the_cache_gets_the_effects_and_espeak_s_data(tmp_path,
-                                                      monkeypatch):
+@pytest.mark.parametrize("name", ["espeak-data", "espeak-ng-data"])
+def test_the_cache_gets_the_effects_and_espeak_s_data(tmp_path, monkeypatch,
+                                                      name):
+    """Under the name the one that sings looks for. Both were copied as
+    espeak-data, so melt failed with espeak-ng, and one's data stood in the
+    other's way."""
     engine, cache = tmp_path / "engine", tmp_path / "engine" / "cache"
     (engine / "examples" / "extravoices").mkdir(parents=True)
     cache.mkdir()
     (engine / "Makefile").write_text("all:\n")
     (engine / "examples" / "extravoices" / "melt.inc").write_text("melt")
-    data = tmp_path / "espeak-data"
+    data = tmp_path / name
     (data / "voices").mkdir(parents=True)
     (data / "phontab").write_text("phonemes")
     monkeypatch.setattr(perform, "_espeak_data", lambda: data)
@@ -556,8 +560,19 @@ def test_the_cache_gets_the_effects_and_espeak_s_data(tmp_path,
 
     assert (cache / "Makefile").read_text() == "all:\n"
     assert (cache / "extravoices" / "melt.inc").read_text() == "melt"
-    assert (cache / "espeak-data" / "phontab").read_text() == "phonemes"
-    assert (cache / "espeak-data" / "voices" / "!v" / "melt.inc").is_file()
+    assert (cache / name / "phontab").read_text() == "phonemes"
+    assert (cache / name / "voices" / "!v" / "melt.inc").is_file()
+    assert {entry.name for entry in cache.iterdir()} == {
+        "Makefile", "extravoices", name}
+
+
+def test_without_a_word_of_where_its_data_is_none_is_copied(tmp_path,
+                                                            monkeypatch):
+    engine, cache, _ = _engine_with_voices(tmp_path)
+    monkeypatch.setattr(perform, "_espeak_data", lambda: None)
+    perform._prepare_cache(engine, cache)
+    assert {entry.name for entry in cache.iterdir()} == {
+        "Makefile", "extravoices"}
 
 
 def test_espeak_s_data_is_copied_once(tmp_path, monkeypatch):
@@ -567,7 +582,8 @@ def test_espeak_s_data_is_copied_once(tmp_path, monkeypatch):
     (cache / "espeak-data").mkdir()
     (cache / "espeak-data" / "phontab").write_text("ours")
     copied = []
-    monkeypatch.setattr(perform, "_espeak_data", lambda: tmp_path)
+    monkeypatch.setattr(perform, "_espeak_data",
+                        lambda: tmp_path / "espeak-data")
     original = perform.shutil.copytree
     monkeypatch.setattr(perform.shutil, "copytree", lambda *a, **k: (
         copied.append(a) or original(*a, **k)))
@@ -738,7 +754,12 @@ def test_flite_s_voices_are_read_from_its_captured_output(engine,
         return fake_run(engine / "cache")(command, **kwargs)
 
     monkeypatch.setattr(perform.subprocess, "run", run)
-    perform.sing(effect="flite", lang="rms", backend="ecantorix")
+    # The one voice eCantorix loses the melody in, and says so.
+    with pytest.warns(UserWarning, match=_exactly(
+            "flite's rms voice says every syllable near one pitch, whatever "
+            "pitch eCantorix asks of it, so the melody is lost: sing it with "
+            "backend='psola', or in another voice, such as 'slt'")):
+        perform.sing(effect="flite", lang="rms", backend="ecantorix")
     assert given == [{"capture_output": True, "text": True}]
 
 

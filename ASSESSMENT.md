@@ -536,14 +536,12 @@ either documented in the code or tracked in the issue list.
   speed, its vowel held through its notes, gliding a tenth of a second
   from each to the next -- was chosen from measurements and spectrograms,
   on 2026-11-27, and no one has listened to it yet.
-- **eCantorix misses the notes a syllable is held over.** It sings a
-  held syllable as one saying bent from note to note, which its own
-  documentation calls poor quality, and it writes each note's bend from
-  the syllable's average pitch where sox reads each from where the last
-  left it, so every note after the first is off by the first's distance
-  from that average: the second note of "zing", in Amazing Grace, 213
-  cents sharp. The syllables land on their notes; the fix is the
-  engine's, in the fork, and is not made.
+- **eCantorix bends one saying of a held syllable from note to note,**
+  which its own documentation calls poor quality. Since 2026-12-25, with
+  the engine at `music-3`, those notes are in tune: in syllables held over
+  two to five notes none was more than 12 cents off, where one had been
+  926. An engine an earlier version cloned is as it was until
+  `setup_engine()` is run again.
 - **With espeak 1.48, PSOLA sings German "Ent" period-doubled.** In "Al-le
   mei-ne Ent-chen", Praat's pitch tracker finds that note at 98 Hz as well
   as at its 196 Hz, in every timing the experiment sings, the current one

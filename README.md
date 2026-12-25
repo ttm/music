@@ -502,12 +502,13 @@ resampling.
 
 `backend="ecantorix"` sings with the [eCantorix](https://github.com/ttm/ecantorix)
 engine. It was the default until the package had its own singer, and is
-kept as the reference. Run `music.singing.setup_engine()` once to clone it,
-at the revision this package is pinned to, into your user cache directory
-(set `MUSIC_ECANTORIX_DIR` to put it elsewhere). It drives espeak through a
-Makefile, so it also needs `git`, `make`, `perl`, `espeak`, `abc2midi` (the
-`abcmidi` package) and `sox` on the system. It needs the Perl modules
-`MIDI`, `Math::FFT`, `URI::Escape` and `Digest::SHA` too
+kept as the reference. Run `music.singing.setup_engine()` to clone it, at
+the revision this package is pinned to, into your user cache directory (set
+`MUSIC_ECANTORIX_DIR` to put it elsewhere). Run it again after updating this
+package, to bring the clone to the new version's revision. It drives espeak
+through a Makefile, so it also needs `git`, `make`, `perl`, `espeak`,
+`abc2midi` (the `abcmidi` package) and `sox` on the system. It needs the
+Perl modules `MIDI`, `Math::FFT`, `URI::Escape` and `Digest::SHA` too
 (`cpan MIDI Math::FFT URI::Escape Digest::SHA`). `setup_engine()` says
 which of these are missing.
 

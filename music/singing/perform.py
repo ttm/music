@@ -17,6 +17,7 @@ import soundfile as sf
 from numpy.typing import NDArray
 from music.core import normalize_mono, normalize_stereo
 from .._rate import get_sample_rate
+from .._warn import warn
 from .psola import held_syllables, syllables
 from .paths import (ENGINE_MARKER, cache_dir, engine_dir, is_engine,
                     require_system_dependencies)
@@ -116,10 +117,11 @@ def sing(text: str = "Joy-ful, joy-ful, we a-dore thee, "
         spelling here), which says each syllable with the flite
         synthesizer instead of espeak, so it needs ``flite`` installed,
         and ``bc`` too for eCantorix, and ``lang`` names one of flite's
-        voices, such as ``"rms"`` or ``"slt"``. None sings with the plain
+        voices, such as ``"slt"`` or ``"kal"``. None sings with the plain
         voice. The psola backend makes them with the package's own
         tremolo, reverberation and resampling, set to what eCantorix's
-        sox gives.
+        sox gives, and sings the melody in flite's ``"rms"`` voice too,
+        which eCantorix cannot.
     backend : {'psola', 'ecantorix'}
         Which singer. ``"psola"``, the default, needs espeak-ng and
         ``pip install 'music[singing]'``. ``"ecantorix"`` is the engine
@@ -157,6 +159,12 @@ def sing(text: str = "Joy-ful, joy-ful, we a-dore thee, "
         whether or not the engine is installed. The voice and the
         transposition are written into a configuration the engine runs as
         Perl, so anything else there would be run as code.
+
+    Warns
+    -----
+    UserWarning
+        If eCantorix is asked for flite's ``"rms"`` voice, which says every
+        syllable near one pitch, whatever pitch it is asked for.
 
     See Also
     --------
@@ -230,6 +238,11 @@ def sing(text: str = "Joy-ful, joy-ful, we a-dore thee, "
     require_system_dependencies()
     if effect and EFFECTS[effect] == 'flite':
         _require_flite(lang)
+        if lang == 'rms':
+            warn("flite's rms voice says every syllable near one pitch, "
+                 "whatever pitch eCantorix asks of it, so the melody is "
+                 "lost: sing it with backend='psola', or in another voice, "
+                 "such as 'slt'")
     # Inside the engine, which is there: is_engine said so.
     cache.mkdir(exist_ok=True)
 
@@ -378,21 +391,23 @@ def _prepare_cache(engine, cache):
     Its Makefile; the effects' files, which the configuration loads by a
     path relative to the cache; and, for the effects that give espeak a
     voice of their own, a copy of espeak's data with those voices in it.
-    The engine's Makefile makes that copy from a Linux path,
-    ``/usr/lib/x86_64-linux-gnu/espeak-data``, and does not try again
-    once the directory exists, so this makes it from wherever espeak says
-    its data is.
+    The copy keeps the name of the original, since espeak looks there for
+    ``espeak-data`` and espeak-ng for ``espeak-ng-data``. The engine's
+    Makefile makes one too, and in an engine cloned before the package
+    pinned a revision, from a Linux path and only once.
     """
     shutil.copy(engine / 'Makefile', cache / 'Makefile')
     voices = engine / 'examples' / 'extravoices'
     if voices.is_dir():
         shutil.copytree(voices, cache / 'extravoices', dirs_exist_ok=True)
-    data = cache / 'espeak-data'
     source = _espeak_data()
-    if source is not None and not (data / 'phontab').is_file():
-        shutil.copytree(source, data, dirs_exist_ok=True)
-    if voices.is_dir() and data.is_dir():
-        shutil.copytree(voices, data / 'voices' / '!v', dirs_exist_ok=True)
+    if source is not None:
+        data = cache / source.name
+        if not (data / 'phontab').is_file():
+            shutil.copytree(source, data, dirs_exist_ok=True)
+        if voices.is_dir():
+            shutil.copytree(voices, data / 'voices' / '!v',
+                            dirs_exist_ok=True)
 
 
 def _espeak_data():

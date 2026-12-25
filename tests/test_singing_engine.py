@@ -7,10 +7,12 @@ measurements; the rest of the singing tests check what is handed to the
 engines without running them.
 """
 
+import subprocess
+
 import numpy as np
 import pytest
 
-from music.singing import paths, psola
+from music.singing import bootstrap, paths, psola
 import music.singing.perform as perform
 from tools.compare_singing import (SCORES, cents, expected_pitches,
                                    expected_seconds, note_pitches)
@@ -32,6 +34,22 @@ PSOLA = pytest.param("psola", marks=pytest.mark.skipif(
     bool(psola.missing_requirements()), reason="the psola backend needs "
     "espeak-ng and pip install 'music[singing]'"))
 BACKENDS = [ECANTORIX, PSOLA]
+
+
+def _at_the_pin():
+    """Whether the engine is the revision the package pins, or a later one
+    somebody is working on."""
+    return _ecantorix_ready() and not subprocess.run(
+        ["git", "-C", str(paths.engine_dir()), "merge-base",
+         "--is-ancestor", bootstrap.ENGINE_REVISION, "HEAD"],
+        capture_output=True).returncode
+
+
+#: The engine the package pins, for what earlier ones sing wrong.
+PINNED = pytest.param("ecantorix", marks=pytest.mark.skipif(
+    not _at_the_pin(), reason="the eCantorix engine is not at "
+    f"{bootstrap.ENGINE_REVISION}; music.singing.setup_engine() brings it "
+    "there"))
 
 
 def _midi(hertz):
@@ -91,9 +109,8 @@ def test_each_syllable_lands_on_its_note_after_held_ones_and_a_rest(
         backend, sung):
     """A rest after a held syllable, which abc2midi dropped: eCantorix sang
     "how" on the rest's note, and every syllable after it a note early.
-    These are the notes each syllable starts on; eCantorix bends the
-    notes a syllable is held over from where its last bend left the
-    pitch, and misses them, as the next test does not ask of it."""
+    These are the notes each syllable starts on; the next tests ask for
+    those it is held over."""
     score = SCORES["held"]
     pitches = note_pitches(sung(backend, "held"), expected_seconds(score))
     expected = expected_pitches(score)
@@ -101,15 +118,38 @@ def test_each_syllable_lands_on_its_note_after_held_ones_and_a_rest(
         assert abs(cents(pitches[index], expected[index])) < 35, index
 
 
-@pytest.mark.parametrize("backend", [PSOLA])
-def test_psola_sings_each_note_a_syllable_is_held_over(backend, sung):
-    """The vowel held from note to note, and a rest silent."""
+@pytest.mark.parametrize("backend", [PINNED, PSOLA])
+def test_the_notes_held_in_a_song_are_in_tune_and_its_rest_silent(backend,
+                                                                  sung):
     score = SCORES["held"]
-    pitches = note_pitches(sung(backend, "held"), expected_seconds(score))
-    expected = expected_pitches(score)
-    for index in (3, 5):
+    sound, seconds = sung(backend, "held"), expected_seconds(score)
+    pitches, expected = note_pitches(sound, seconds), expected_pitches(score)
+    # PSOLA holds the vowel of "grace", and eCantorix says the word once and
+    # stretches it, so its second note is the "ce", which has no pitch.
+    for index in (3, 5) if backend == "psola" else (3,):
         assert abs(cents(pitches[index], expected[index])) < 35, index
-    assert pitches[6] is None
+    # By its level, for a file sox writes holds the noise it rounds with.
+    edges = np.round(np.cumsum([0] + seconds) * 44100).astype(int)
+    levels = [np.sqrt(np.mean(note ** 2))
+              for note in np.split(sound, edges[1:-1])]
+    assert levels[6] < max(levels) / 100
+
+
+@pytest.mark.parametrize("backend", [PINNED, PSOLA])
+@pytest.mark.parametrize("notes, durs", [
+    ((0, 7, 5, 12, 4, 0), (1, 2, 1, 1, 1, 2)),
+    ((12, 5, 5, 9, 0, 7), (2, 1, 1, 1, 2, 1))])
+def test_a_syllable_is_in_tune_on_every_note_it_is_held_over(backend, notes,
+                                                             durs):
+    """Up, down and level, by as much as an octave. eCantorix bent each note
+    from the average of them all, where sox bends it from the one before,
+    so all but the first missed, by as much as nine semitones."""
+    score = dict(text="la____ la", notes=notes, durs=durs, Q=90)
+    pitches = note_pitches(perform.sing(backend=backend, **score),
+                           expected_seconds(score))
+    assert None not in pitches
+    assert all(abs(cents(p, e)) < 35
+               for p, e in zip(pitches, expected_pitches(score)))
 
 
 @pytest.mark.parametrize("backend", BACKENDS)

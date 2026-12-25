@@ -408,9 +408,10 @@ which is missing.
 ``backend="ecantorix"`` sings the same score with the external
 `eCantorix <https://github.com/ttm/ecantorix>`_ engine, the default until
 the package had its own singer, kept as the reference. Run
-:func:`setup_engine` once to clone it; it also needs ``git``, ``make``,
-``perl``, ``espeak``, ``abc2midi`` (the ``abcmidi`` package) and ``sox``
-on the system, and the Perl modules ``MIDI``, ``Math::FFT``,
+:func:`setup_engine` to clone it, and again after updating the package, to
+bring the clone to the new version's revision. It also needs ``git``,
+``make``, ``perl``, ``espeak``, ``abc2midi`` (the ``abcmidi`` package) and
+``sox`` on the system, and the Perl modules ``MIDI``, ``Math::FFT``,
 ``URI::Escape`` and ``Digest::SHA``. :func:`setup_engine` and :func:`sing`
 say which are missing.
 

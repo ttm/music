@@ -510,7 +510,7 @@ in espeak's place.
 ``backend="ecantorix"`` sings the same score with `eCantorix
 <https://github.com/ttm/ecantorix>`_, the engine the package sang with
 before it had its own, and keeps as the reference: a Perl program, which
-:func:`music.setup_engine` clones once, and which needs Perl and four of
+:func:`music.setup_engine` clones, and which needs Perl and four of
 its modules, abc2midi and sox. The two sing the same pitches for the same
 lengths, so what differs is the singing, and the examples
 ``singing_backends.py`` and ``singing_effects.py`` sing four songs in

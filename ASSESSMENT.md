@@ -115,7 +115,7 @@ produced.
 |---|---|
 | **Exceptional** | Docstrings and scientific grounding: every equation of the article that the package computes is named by the routine that computes it, which a test holds, and `RECONCILIATION.md` now measures the correspondence routine by routine rather than asserting it |
 | **Excellent** | Conceptual architecture; breadth of synthesis primitives; the release and archival process, which is reproducible and produces a citable DOI per version |
-| **Very good** | Test suite and its coverage gate; Linux CI across Python 3.10–3.14 including a job pinned to the declared lower bounds; installed-wheel checks on Linux, macOS and Windows with Python 3.12 |
+| **Very good** | Test suite and its coverage gate; Linux CI across Python 3.10–3.15 including a job pinned to the declared lower bounds; installed-wheel checks on Linux, macOS and Windows with Python 3.12 |
 | **Good** | Curated flat public API, typed throughout; examples; published API reference; the sensory-stimulation toolkit, whose stimuli are each tested against the property that defines them rather than against their shape |
 | **Needs work** | Annotations inside the package, which **Figures** counts; the `legacy/` subpackage |
 
@@ -716,7 +716,7 @@ worse than the code.
   directory, which survives an upgrade and works on a read-only install.
 - **No published API docs**: they are at <https://ttm.github.io/music/>,
   built with warnings as errors on every push.
-- **No CI**: lint, types and tests run on Python 3.10 through 3.14 on Linux,
+- **No CI**: lint, types and tests run on Python 3.10 through 3.15 on Linux,
   plus a job that installs the exact lower bounds `pyproject.toml` declares.
   Docs build on Python 3.12; installed-wheel checks use that version on
   Linux, macOS and Windows.

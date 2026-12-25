@@ -174,7 +174,8 @@ through praat-parselmouth, which the singing extra installs:
    sudo apt install espeak-ng        # or: brew install espeak-ng
    pip install 'music[singing]'
 
-Its second backend, eCantorix, is a Perl program the package clones; the
+praat-parselmouth has wheels for Python 3.10 to 3.14, and none yet for 3.15.
+The second backend, eCantorix, is a Perl program the package clones; the
 :doc:`api` says what it needs.
 
 :func:`music.render_oversampled` needs SciPy, and the SSTIM modules need

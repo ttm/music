@@ -9,9 +9,6 @@ jobs:
   test:
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
-    # 3.15 is on trial: its result shows, and fails nothing. Once the suite
-    # passes on it, name it in pyproject.toml's classifiers and drop this.
-    continue-on-error: ${{ matrix.python-version == '3.15' }}
     strategy:
       fail-fast: false
       matrix:
@@ -28,7 +25,7 @@ jobs:
       - name: Install the package and its dev extras
         run: |
           python -m pip install --upgrade pip
-          pip install -e '.[dev,antialias,sstim,mcp]'
+          pip install -e '.[dev]'
 
       - name: Lint
         run: ruff check music tests examples tools conftest.py

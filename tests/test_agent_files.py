@@ -45,7 +45,8 @@ def test_agents_md_gives_the_readmes_commands():
 def test_the_documented_install_brings_every_extra_ci_installs():
     """The line a contributor starts with. It named ``dev`` and ``docs``
     alone while CI installed four extras more, so the suite it was written
-    for stopped while collecting, and the documentation did not build."""
+    for stopped while collecting, and the documentation did not build. The
+    two bring those extras themselves now."""
     workflows = ROOT / ".github" / "workflows"
     if not workflows.is_dir():
         pytest.skip("the source distribution does not carry .github/")
@@ -53,13 +54,35 @@ def test_the_documented_install_brings_every_extra_ci_installs():
     needed = {extra for path in workflows.glob("*.yml")
               for extras in line.findall(path.read_text())
               for extra in extras.split(",")}
-    # What one extra brings of another, as dev brings the structures.
-    needed -= set(re.findall(r"'music\[(\w+)\]'",
-                             (ROOT / "pyproject.toml").read_text()))
-    assert {"dev", "docs", "mcp", "sstim"} <= needed
+    assert {"dev", "docs", "singing", "sstim"} <= needed
+    declared = (ROOT / "pyproject.toml").read_text()
+    brings = {extra: set(others.split(",")) for extra, others in re.findall(
+        r"\b(\w+) = \[\n(?:    #.*\n)*    'music\[([\w,]+)\]'", declared)}
+    assert set(brings) == {"dev", "docs"}
     for document in ("README.md", "AGENTS.md", "RELEASING.md"):
         (extras,) = line.findall((ROOT / document).read_text())
-        assert needed <= set(extras.split(",")), document
+        installed = set(extras.split(","))
+        installed |= {other for extra in installed
+                      for other in brings.get(extra, ())}
+        assert needed <= installed, document
+
+
+def test_the_versions_ci_runs_are_the_ones_named_everywhere():
+    """In the classifiers, which an installer shows, and in the prose."""
+    workflow = ROOT / ".github" / "workflows" / "ci.yml"
+    if not workflow.is_file():
+        pytest.skip("the source distribution does not carry .github/")
+    (matrix,) = re.findall(r"python-version: \[(.*)\]", workflow.read_text())
+    versions = re.findall(r"3\.\d+", matrix)
+    declared = (ROOT / "pyproject.toml").read_text()
+    assert re.findall(r"Python :: (3\.\d+)'", declared) == versions
+    assert f"requires-python = '>={versions[0]}'" in declared
+    for document in ("README.md", "AGENTS.md", "CONTRIBUTING.md",
+                     "ASSESSMENT.md"):
+        text = " ".join((ROOT / document).read_text().split())
+        ranges = set(re.findall(
+            r"on \**Python (3\.\d+) (?:to|through) (3\.\d+)", text))
+        assert ranges == {(versions[0], versions[-1])}, document
 
 
 def test_agents_md_names_only_paths_that_exist():

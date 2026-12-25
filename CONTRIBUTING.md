@@ -29,10 +29,9 @@ Run them with those options: a bare `pytest` passes at any coverage, and
 without `-W` the documentation builds over a docstring numpydoc cannot
 parse.
 
-Lint, types and tests run on **Python 3.10 through 3.14**, and on 3.15 in a
-job that is on trial, whose failure fails nothing. The docs build, the
-examples and the figures check run once each. CI has three jobs besides, for
-what a checkout does not show:
+Lint, types and tests run on **Python 3.10 through 3.15**. The docs build,
+the examples and the figures check run once each. CI has three jobs besides,
+for what a checkout does not show:
 
 - The exact lower bounds `pyproject.toml` declares, installed and tested
   against, so the floors cannot drift into fiction.

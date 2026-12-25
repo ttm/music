@@ -36,13 +36,17 @@ optional-dependencies = { plot = [
     # The 2.x SDK: its server is MCPServer, which 1.x called FastMCP.
     'mcp >= 2.3.0, < 3',
 ], dev = [
-    # The suite tests the structures, which need the extra's sympy.
-    'music[structures]',
+    # What the suite and the examples import. Not the singing extra:
+    # praat-parselmouth has no wheel for the newest Python, 3.15.
+    'music[antialias,mcp,plot,sstim,structures]',
     'pytest >= 8.2',
     'pytest-cov >= 5.0',
     'mypy >= 2.0',
     'ruff >= 0.14',
 ], docs = [
+    # What the reference imports, and what the Listen page's sounds, made
+    # as it is built, are rendered with.
+    'music[singing,sstim,structures]',
     'sphinx >= 8.0',
     'numpydoc >= 1.8',
     'furo >= 2024.1.29',
@@ -57,6 +61,7 @@ classifiers = [
     'Programming Language :: Python :: 3.12',
     'Programming Language :: Python :: 3.13',
     'Programming Language :: Python :: 3.14',
+    'Programming Language :: Python :: 3.15',
     'Typing :: Typed',
     'Operating System :: OS Independent',
     'Development Status :: 5 - Production/Stable',

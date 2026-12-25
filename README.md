@@ -205,7 +205,8 @@ sudo apt install espeak-ng        # or: brew install espeak-ng
 pip install 'music[singing]'
 ```
 
-Its second backend, eCantorix, is a Perl program the package clones for
+praat-parselmouth has wheels for Python 3.10 to 3.14, and none yet for 3.15.
+The second backend, eCantorix, is a Perl program the package clones for
 you; see [Singing](#singing) for what it needs.
 
 `render_oversampled` needs SciPy, and writing stimuli as SSTIM
@@ -619,15 +620,15 @@ here, and how to report something that sounds wrong. Participation is under
 the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 The test, type-check, lint and documentation tooling comes with the `dev` and
-`docs` extras. The checks also import what the other extras install, and the
+`docs` extras, which bring what the checks import of the others. The
 documentation and one of the examples sing, for which they need espeak-ng:
 
 ```console
 sudo apt install espeak-ng        # or: brew install espeak-ng
-pip install -e '.[dev,docs,antialias,mcp,plot,singing,sstim]'
+pip install -e '.[dev,docs]'
 ```
 
-On an Intel Mac, or under Rosetta, the `mcp` extra needs
+On an Intel Mac, or under Rosetta, the `mcp` extra that `dev` brings needs
 [one step more](https://ttm.github.io/music/agents.html#installing-it).
 Then, from the checkout:
 
@@ -654,11 +655,10 @@ shares them among the processor's cores.
 
 These checks run on every push to master and on every pull request; a branch
 pushed on its own runs none of them until a pull request is opened from it.
-Lint, types and tests run on **Python 3.10 through 3.14 on Linux**, and on
-3.15 in a job that is on trial and fails nothing; a further Linux job
-installs the exact lower bounds `pyproject.toml` declares and runs the tests
-against those, so the floors cannot drift into fiction, and another sings
-with both backends and measures them against the score. The docs build,
+Lint, types and tests run on **Python 3.10 through 3.15 on Linux**; a further
+Linux job installs the exact lower bounds `pyproject.toml` declares and runs
+the tests against those, so the floors cannot drift into fiction, and another
+sings with both backends and measures them against the score. The docs build,
 examples and figures run once each. Installed wheels are checked on **Linux,
 macOS and Windows with Python 3.12**. Sphinx treats documentation warnings as
 errors.

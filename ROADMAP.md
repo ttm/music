@@ -1,6 +1,6 @@
 # Repository findings and roadmap
 
-What is open comes first, in order of priority, as of 2026-12-24. The
+What is open comes first, in order of priority, as of 2026-12-25. The
 rest is the record, in the order it happened, of what each review and
 release since 1.8.1 found and did. A section of the record says what was
 so when it was written, and only the list below says what is still open.
@@ -9,15 +9,15 @@ so when it was written, and only the list below says what is still open.
 
 ### First
 
-1. **Support Python 3.15, and decide about 3.10.** 3.15 came out on
-   2026-10-09. CI tries the suite on it, in a job that fails nothing, and
-   it has passed since 2026-12-24. The classifiers stop at 3.14: naming
-   3.15, and letting its job fail a push, is what is left. All it installs has
-   wheels for 3.15; praat-parselmouth, which singing needs, had none on
-   2026-12-23. 3.10 had its last release on 2026-10-01, and the newest
-   NumPy, SciPy and MCP SDK need a later Python, so there CI tests older
-   ones. Nothing says how long the package supports a Python: whatever is
-   decided is worth writing in the README, beside the version it requires.
+1. **Decide how long a Python is supported, and drop 3.10 or keep it.**
+   3.10 had its last release on 2026-10-01, and the newest NumPy, SciPy and
+   MCP SDK need a later Python, so there CI tests older ones. Nothing says
+   how long the package supports a Python. One rule to choose from: as long
+   as the Python project does, and dropped in the first minor release
+   after. Whatever is decided is worth writing in the README, beside the
+   version it requires. The newest one, 3.15, is supported since
+   2026-12-25, but for singing: praat-parselmouth had no wheel for it on
+   that day.
 
 ### For the ear
 
@@ -83,19 +83,8 @@ so when it was written, and only the list below says what is still open.
 - **Two voices to try:** eCantorix's `melt` with espeak-ng, and German
   "Ent", which the psola backend sings with its period doubled when
   espeak 1.48 says it, as `ASSESSMENT.md` describes.
-- **Annotations.** `ASSESSMENT.md`'s table has the share of functions
-  without one.
-- **Docstrings that tell what a routine used to do wrong.** About twenty
-  do. The changelog has it, and a reader of the reference looks for what
-  the routine does now; whether to move it is a decision about style, to
-  be made before the edit.
-- **`print_peal` runs two-digit bells together,** from ten bells on, and
-  **`convert_to_stereo` and `stretches` name their sound** `sound_vector`
-  and `x` where every other routine says `sonic_vector`.
-- **A shorter install line for contributors.** `.[dev,docs]` would be
-  enough again if `dev` brought every extra its checks need, as it brings
-  `structures`. The cost is on an Intel Mac, where `mcp` needs a step
-  more.
+- **Annotations inside the package.** Every exported function has them
+  since 2026-12-25. `ASSESSMENT.md`'s table has the share of the others.
 - **An article describing the package,** as a companion to the MASS one.
 
 ### Left as they are, with reasons
@@ -1219,8 +1208,10 @@ Left as they are. `convert_to_stereo` calls its sound `sound_vector` and
 `stretches` calls it `x`, which elsewhere is a position, where every
 other routine says `sonic_vector`; renaming a required parameter needs a
 default, which the sweep of routines run on their defaults would then
-call, and it waits for a reason to change their signatures. The KEMAR
-responses are at 44.1 kHz and place a source elsewhere at another rate,
+call, and it waits for a reason to change their signatures. (Both say
+`sonic_vector` since 2026-12-25, and take the old name with a warning: the
+old one is read before the call, so the signature needed no default.) The
+KEMAR responses are at 44.1 kHz and place a source elsewhere at another rate,
 which `hrir` and `localize_hrtf` say and nothing checks. And the
 normalizers return NaN for a sound holding one, which the writers then
 refuse.
@@ -1588,10 +1579,10 @@ the behaviour is, too.
   its steps run from 10 dB to half a decibel; `range(1, 20)` stops at
   10/19 dB. Whether 20 was meant is not clear enough to change a table
   someone may read.
-- **`print_peal` runs two-digit bells together.** From ten bells on, a
-  row such as `1011` could be four bells or two. Ringers write 0, E and T
-  for ten to twelve; changing what the function prints was not done
-  without someone who reads its output asking for it.
+- **`print_peal` ran two-digit bells together,** from eleven bells on: a
+  row such as `1011` could be four bells or three. A space parts them since
+  2026-12-25. Ringers write 0, E and T for the tenth to the twelfth bell,
+  which the numbers here, counted from 0, would clash with.
 - **`interval("dim1")` is -1**, as the article's rule gives it, where the
   routines that measure upward refuse a negative interval.
 - **`PlainChanges` does not read `hunts`.** It now warns. Laying hunts out

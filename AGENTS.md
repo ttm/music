@@ -8,7 +8,7 @@ says why, and is the longer version of what follows.
 
 ```console
 sudo apt install espeak-ng        # or: brew install espeak-ng
-pip install -e '.[dev,docs,antialias,mcp,plot,singing,sstim]'
+pip install -e '.[dev,docs]'
 pytest --cov=music --cov-branch --cov-fail-under=100  # the suite, at 100% line and branch coverage
 mypy music                                   # type check
 ruff check music tests examples tools conftest.py  # lint, at PEP 8's 79 columns
@@ -17,11 +17,11 @@ python tools/run_examples.py                 # run every example
 python tools/assessment_figures.py --fast    # the figures the docs quote
 ```
 
-The checks need every extra there: with `dev` and `docs` alone the suite
-stops while collecting. `pytest` without the `--cov` options passes at any
-coverage; CI fails below 100%. It runs the lint, the type check and the
-suite on Python 3.10 to 3.14, the rest once, and the suite again against
-the exact lower bounds `pyproject.toml` declares.
+`dev` and `docs` bring what the checks import of the other extras.
+`pytest` without the `--cov` options passes at any coverage; CI fails below
+100%. It runs the lint, the type check and the suite on Python 3.10 to
+3.15, the rest once, and the suite again against the exact lower bounds
+`pyproject.toml` declares.
 
 ## What a change must do
 

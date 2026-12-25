@@ -37,6 +37,10 @@
   browser's tab, which had none, and stands over the name in the picture
   that previews a link to the package. The file is `docs/_static/logo.svg`,
   and tests compare it with the equation, and that picture with it.
+- **Python 3.15 is supported.** The lint, the types and the suite run on it
+  for every push, as they do on 3.10 to 3.14. Singing is the exception:
+  praat-parselmouth, which `music[singing]` installs, has no wheel for it
+  yet.
 - **Every exported function names its types.** Thirty-five did not, `adsr`,
   `fade`, `localize` and `mix_many` among them, so a type checker let any
   argument through and knew nothing of the result.
@@ -63,6 +67,12 @@
 - **`convert_to_stereo`'s `sound_vector` and `stretches`' `x`,** which are
   `sonic_vector` now, as in every other routine. The old names still work,
   and warn.
+
+### Maintenance
+
+- **`pip install -e '.[dev,docs]'` installs all that the checks need,**
+  where it took five extras more. `dev` brings the extras the suite and the
+  examples import, and `docs` the ones the documentation renders with.
 
 ### Documentation
 

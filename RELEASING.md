@@ -22,7 +22,7 @@ Install the release tools and optional dependencies used by these checks:
 
 ```console
 sudo apt install espeak-ng        # or: brew install espeak-ng
-python -m pip install -e '.[dev,docs,antialias,mcp,plot,singing,sstim]' build twine
+python -m pip install -e '.[dev,docs]' build twine
 python tools/release.py verify --mass ../mass
 ```
 

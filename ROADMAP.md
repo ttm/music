@@ -30,8 +30,10 @@ so when it was written, and only the list below says what is still open.
 
 ### Features, by the next real use
 
-3. **Waveform tables from recordings,** from WAV before any SoundFont
-   parsing ([#3](https://github.com/ttm/music/issues/3)).
+3. **Waveform tables from SoundFonts**
+   ([#3](https://github.com/ttm/music/issues/3)). A recording gives one
+   since 2026-12-25, through `waveform_from_recording`; reading `.sf2`
+   files, whose samples are already cut at their loops, is what is left.
 4. **A tuning sounded as an ambience**
    ([#1](https://github.com/ttm/music/issues/1)), now that `bell_tuning`
    gives the tuning.

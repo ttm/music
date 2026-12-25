@@ -47,8 +47,9 @@ documented with an example, and with its equation where it computes a sound.
 all 88, by number, each with the routine that computes it.
 🧪 **[Recipes](https://ttm.github.io/music/#recipes)** — binaural beats,
 stimuli for PsychoPy and BIDS, sweeps, Shepard tones, test signals,
-sonification, spatial audio, singing, change ringing, and just thirds against
-tempered ones: a page each, with its sounds and a notebook.
+sonification, wavetables from a recording, spatial audio, singing, change
+ringing, and just thirds against tempered ones: a page each, with its sounds
+and a notebook.
 📏 **[How the fidelity is checked](https://ttm.github.io/music/fidelity.html)**
 — what the samples are compared with, and what that does not establish.
 🔧 **[Common problems](https://ttm.github.io/music/troubleshooting.html)** —
@@ -561,7 +562,7 @@ The modules are:
 * **stimulation** for sensory-stimulation work: the seven stimuli above, each carrying the SSTIM term it implements, `StimulationSession` for sequencing them into a protocol, and `music.stimulation.sstim`, which writes them as SSTIM descriptions, reads them back, and reads what other tools write.
 * **singing** for `sing` and its two backends: `psola`, the package's own singer, and `perform`, which writes the score and runs the eCantorix engine that `bootstrap` clones and `paths` finds.
 * **hrtf** for fetching the KEMAR measurements into your cache and reading a direction's impulse responses out of them.
-* **tables** for the generation of lookup tables for some basic waveforms.
+* **tables** for the lookup tables of some basic waveforms, and for a table taken from a recording.
 * **utils** for various functions regarding conversions, mix, etc.
 * **sequencer** for scheduling notes into a timeline and exporting audio.
 * **mcp** for the MCP server, `music-mcp`, and the `Tools` it offers AI

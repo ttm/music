@@ -109,7 +109,7 @@ from .core import (
     write_wav_stereo,
     play_audio,
 )
-from .tables import PrimaryTables
+from .tables import PrimaryTables, waveform_from_recording
 from .stimulation import (
     StimulationSession,
     StimulusPhase,
@@ -196,6 +196,7 @@ __all__ = [
     'WAVEFORM_SINE',
     'WAVEFORM_SQUARE',
     'WAVEFORM_TRIANGULAR',
+    'waveform_from_recording',
     'waveform_table',
     'StimulationSession',
     'StimulusPhase',

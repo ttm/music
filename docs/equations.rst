@@ -127,7 +127,8 @@ compare, and how to check one yourself.
        9
      - ``eq:sampleandoFormaDeOnda``
      - A sound from any one period, sampled and repeated
-     - :func:`music.note`
+     - :func:`music.note`, given that period; from a recording,
+       :func:`music.waveform_from_recording`
    * - .. _eq-sinusoid:
 
        10

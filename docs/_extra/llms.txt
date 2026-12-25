@@ -28,6 +28,7 @@ An AI agent can use it through its MCP server, `music-mcp` (`pip install 'music[
 - [Shepard tones](https://ttm.github.io/music/recipes/shepard_tones.html): a rising scale and continuous Risset glide
 - [Test signals with a known pitch](https://ttm.github.io/music/recipes/test_signals.html): a sound and its pitch at every sample, for testing a pitch tracker
 - [Sonify data](https://ttm.github.io/music/recipes/sonification.html): a value a note, with the mapping written down
+- [Wavetables from a recording](https://ttm.github.io/music/recipes/recorded_waveforms.html): one period taken out of a WAV file, and read at any pitch
 - [Spatial audio](https://ttm.github.io/music/recipes/spatial_audio.html): interaural differences and measured HRTFs
 - [Singing synthesis](https://ttm.github.io/music/recipes/singing.html): a lyric sung to a score, in any language espeak-ng speaks
 - [Change ringing](https://ttm.github.io/music/recipes/change_ringing.html): peals as permutations acting on bells' frequencies

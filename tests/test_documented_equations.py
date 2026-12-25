@@ -208,6 +208,50 @@ def test_a_note_reads_its_table_from_its_phase(rate, phase):
              read(TABLE, position))
 
 
+def _left_of(sound, freq, rate):
+    """What a constant and the harmonics of a frequency leave of a sound at
+    the least, and the levels of their cosines and sines."""
+    t = (np.arange(len(sound)) - (len(sound) - 1) / 2) / rate
+    turns = 2 * np.pi * freq * np.outer(
+        t, np.arange(1, math.floor((rate - freq) / (2 * freq)) + 1))
+    columns = np.hstack([np.ones((len(t), 1)), np.cos(turns), np.sin(turns)])
+    levels = np.linalg.lstsq(columns, sound, rcond=None)[0]
+    return (np.sum((sound - columns @ levels) ** 2),
+            *np.split(levels[1:], 2))
+
+
+@pytest.mark.parametrize("rate, periods, size, most", [
+    (8000, 5, 500, 4), (8000, 3, 16, 100), (11025, 12, 777, 9)])
+def test_a_waveform_is_the_harmonics_that_leave_the_least_of_a_recording(
+        rate, periods, size, most):
+    t = np.arange(count(0.1, rate)) / rate
+    noise = np.random.default_rng(periods).normal(0.2, 0.05, len(t))
+    recording = noise + sum(
+        np.sin(2 * np.pi * 331.7 * k * t + k ** 2) / k for k in range(1, 12))
+    samples = round(periods * rate / 340)
+    first = round(0.06 * rate - samples / 2)
+    stretch = recording[first:first + samples]
+
+    # The best of many frequencies in the semitones around 340 Hz, and then
+    # closer and closer to it.
+    freqs = 340 * 2 ** (np.linspace(-1, 1, 401) / 12)
+    for _ in range(6):
+        best = np.argmin([_left_of(stretch, freq, rate)[0]
+                          for freq in freqs])
+        freqs = freqs[best] + (freqs[1] - freqs[0]) * np.linspace(-1, 1, 21)
+    _, cosines, sines = _left_of(stretch, freqs[10], rate)
+
+    kept = min(len(cosines), most, (size - 1) // 2)
+    angle = (2 * np.pi * np.arange(size) / size
+             - np.arctan2(cosines[0], sines[0]))
+    expected = sum(cosines[k - 1] * np.cos(k * angle)
+                   + sines[k - 1] * np.sin(k * angle)
+                   for k in range(1, kept + 1))
+    same(music.waveform_from_recording(
+        recording, 340, 0.06, periods, size, most, sample_rate=rate),
+        expected / np.abs(expected).max(), 1e-5)
+
+
 @pytest.mark.usefixtures("either_reading")
 @pytest.mark.parametrize("rate", RATES)
 @pytest.mark.parametrize("alpha", [1, 0.5, 2.3])

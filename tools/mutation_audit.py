@@ -479,6 +479,8 @@ AREAS = {
             'music/tables.py',
         ),
         'tests': (
+            'tests/test_waveform_from_recording.py',
+            'tests/test_documented_equations.py',
             'tests/test_tables_audit.py',
             'tests/test_legacy.py',
             'tests/test_tables.py::test_draw_tables_plots_all_four',

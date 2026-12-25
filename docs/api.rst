@@ -352,6 +352,7 @@ Wavetables
 
    PrimaryTables
    waveform_table
+   waveform_from_recording
    WAVEFORMS
    WAVEFORM_SINE
    WAVEFORM_TRIANGULAR
@@ -363,7 +364,9 @@ the names that appear in the synthesis signatures above, so
 ``music.note(waveform_table=music.WAVEFORM_SINE)`` works. They are
 read-only, since every routine given no table reads one of them: a table
 to change is a copy, ``music.WAVEFORM_SINE * 0.5``, or a new one from
-``waveform_table``.
+``waveform_table``. A table can also be a period of a recorded sound, which
+``waveform_from_recording`` takes out of it:
+:doc:`recipes/recorded_waveforms` plays a melody with one.
 
 Singing
 -------

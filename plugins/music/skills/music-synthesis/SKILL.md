@@ -33,6 +33,10 @@ which leaves a sine's error 79 dB below it. For a test tone, or a 24-bit
 file, render inside `with music.set_table_reading("linear"):`, which leaves
 165; `bandlimited_note` interpolates already.
 
+`music.waveform_from_recording(recording, freq)` takes one period of a
+recorded note, as a table for any `waveform_table`: the timbre of a file the
+user has, at any pitch. It warns when the sound has no such pitch.
+
 Shape each note with `music.adsr` before joining notes, or the joins
 click: a note ends wherever its phase lands. `music.horizontal_stack`
 plays sounds one after another; `music.mix_many` plays them at once, by

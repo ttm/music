@@ -16,6 +16,18 @@
   reading they were made with, as `table_reading`, and an SSTIM description
   names it where it is not the default: those written before read, and
   digest, as they did.
+- **A waveform can be taken from a recording.**
+  `music.waveform_from_recording(recording, freq)` returns one period of a
+  recorded note as a table, which every routine with a `waveform_table`
+  reads, at any pitch, inside a vibrato, a glissando or FM. Given the pitch
+  to within a semitone, it finds the pitch the recording has and the
+  harmonics of it that come closest to eight periods, by least squares: of a
+  sound made of harmonics it returns those harmonics, to a ten-millionth of
+  its peak. What does not repeat with the pitch, a bow's noise or a hum, is
+  left out, and a sound that is mostly that is warned of. A new recipe,
+  *Wavetables from a recording*, plays a melody with one and checks it.
+  SoundFont files are still to be read
+  ([#3](https://github.com/ttm/music/issues/3)).
 - **A mark for the package.** A trefoil knot, drawn from the first three
   partials of a tone. Two place the strand, `x = sin t + 2 sin 2t` and
   `y = 2 cos 2t - cos t`, and the third says which part passes over where

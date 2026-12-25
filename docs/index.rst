@@ -219,6 +219,8 @@ run, and each with a notebook that plays them in Google Colab:
   to test a pitch tracker against
 - :doc:`recipes/sonification`: a value a note, with the mapping written
   down and measured back
+- :doc:`recipes/recorded_waveforms`: a melody with the timbre of a
+  recording, from one period of it
 - :doc:`recipes/spatial_audio`: a source moved between the ears, and
   measured HRTFs
 - :doc:`recipes/singing`: a lyric sung to a score, in any language
@@ -323,6 +325,7 @@ consultancy, help in projects and companies, and commissioned features:
    recipes/shepard_tones
    recipes/test_signals
    recipes/sonification
+   recipes/recorded_waveforms
    recipes/spatial_audio
    recipes/singing
    recipes/change_ringing

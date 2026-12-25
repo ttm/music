@@ -29,6 +29,11 @@ line to a sound that has been measured.
      - The table with the partials the pitch cannot hold taken out, read
        with interpolation; a sine by default. For a pitch that holds
        still: a glissando or FM makes partials of its own.
+   * - Play notes with a recording's timbre
+     - :func:`music.waveform_from_recording`
+     - One period of the sound, as the harmonics that come closest to it:
+       a table for any routine that reads one. How the note begins and
+       fades is left to an envelope. See :doc:`recipes/recorded_waveforms`.
    * - Join notes without clicks
      - :func:`music.adsr`
      - Shape each note before joining them: a note ends wherever its

@@ -440,7 +440,8 @@ deviation of 7.2 kHz. That is not folding, and oversampling does not take
 it away. Its modulator is read from a table without interpolation, and
 the table's steps modulate the carrier too. It falls by 20 dB for each
 tenfold smaller deviation, down to the -79 dB that the carrier's own table
-leaves.
+leaves. :func:`music.set_table_reading` takes it below -120 dB, by reading
+both tables between their entries.
 
 ``compare_stimulation_renderers.py`` checks four of the stimuli against
 sinusoids written out in NumPy, which catches a wrong frequency, depth,

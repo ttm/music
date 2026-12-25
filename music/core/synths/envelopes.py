@@ -2,7 +2,7 @@
 
 import numpy as np
 from music.utils import (WAVEFORM_SINE, WAVEFORM_TRIANGULAR,
-                         as_sonic_vector, _entries, _signed_power)
+                         as_sonic_vector, _read, _signed_power)
 from ..._rate import render_length, resolve_rate
 
 
@@ -102,10 +102,8 @@ def am(duration=2, fm=50, max_amplitude=.4, waveform_table=WAVEFORM_SINE,
     samples = np.arange(lambda_am)
 
     length = len(waveform_table)
-    # indexes for LUT
-    gamma_am = _entries(samples * fm * length / sample_rate)
     # amplitude variation at each sample
-    t_am = waveform_table[gamma_am % length]
+    t_am = _read(waveform_table, samples * fm * length / sample_rate)
     t = 1 + t_am * max_amplitude
     if sonic_vector is not None:
         return t * sonic_vector
@@ -219,10 +217,9 @@ def tremolo(duration=2, tremolo_freq=2, max_db_dev=10, alpha=1,
     samples = np.arange(lambda_tremolo)
 
     length = len(waveform_table)
-    # indexes for LUT
-    gamma_tremolo = _entries(samples * tremolo_freq * length / sample_rate)
     # amplitude variation at each sample
-    table_amp = waveform_table[gamma_tremolo % length]
+    table_amp = _read(waveform_table,
+                      samples * tremolo_freq * length / sample_rate)
     # The distortion index bends the oscillation without changing its
     # sign. Raising the signed deviation directly to `alpha`, as the
     # reference does, has no real value where the waveform is negative:

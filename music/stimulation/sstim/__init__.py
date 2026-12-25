@@ -67,6 +67,7 @@ from rdflib import Graph
 from rdflib.namespace import RDF
 
 from ... import _rate
+from ..._reading import get_table_reading
 from .. import stimuli
 from ..session import StimulationSession
 from ._capabilities import SESSION_ALONE, SstimCapability, inspect_sstim
@@ -121,7 +122,9 @@ def to_sstim_graph(source: Callable[..., Any] | str | SstimStimulus
     argument left to its default written out, so that a later default
     cannot change what the description renders. Its SSTIM terms state its
     signals, its channels and their frequencies; the package's state what
-    SSTIM has no term for, and which stimulus renders it.
+    SSTIM has no term for, and which stimulus renders it. The table reading
+    in effect is among those, where :func:`music.set_table_reading` has
+    changed it.
 
     A session is a program of its phases in the package's terms, each an
     SSTIM stimulus. With a `plan`, it is also SSTIM's SessionSpecification:
@@ -199,8 +202,8 @@ PlannedSession
             raise TypeError("a stimulus read from a description has its own "
                             "arguments, rate and length")
         return stimulus_graph(checked(source.generator, source.parameters,
-                                      source.duration, source.sample_rate),
-                              base)
+                                      source.duration, source.sample_rate,
+                                      source.table_reading), base)
     name = source if isinstance(source, str) else getattr(
         source, "__name__", None)
     if name not in STIMULI or not (isinstance(source, str)
@@ -214,7 +217,7 @@ PlannedSession
         name, parameters,
         defaults["duration"].default if duration is None else duration,
         _rate.get_sample_rate() if sample_rate is None
-        else sample_rate), base)
+        else sample_rate, get_table_reading()), base)
 
 
 def _fixed(what: str, rate: int, seconds: float, sample_rate: Any,

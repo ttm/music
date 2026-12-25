@@ -48,6 +48,29 @@ in the table is the sum of the steps taken to reach it. This is what
                                      max_pitch_dev=0.5)
    assert np.array_equal(vibrato, expected)
 
+The floor is part of that equation, and it is also where a note leaves the
+waveform its table samples, by up to a whole entry.
+:func:`music.set_table_reading` has every routine take the straight line
+between the two entries around the position instead, which is as easy to
+check, against the entries and against the sine itself:
+
+.. code-block:: python
+
+   position = i * freq * len(sine) / rate
+   entry = np.floor(position).astype(int)
+   past = position - entry                    # of an entry, from 0 to 1
+   expected = ((1 - past) * sine[entry % len(sine)]
+               + past * sine[(entry + 1) % len(sine)])
+
+   floor = music.note(freq, duration=2, waveform_table=sine)
+   with music.set_table_reading("linear"):
+       line = music.note(freq, duration=2, waveform_table=sine)
+   assert np.abs(line - expected).max() < 1e-12
+
+   exact = np.sin(2 * np.pi * freq * i / rate)
+   assert 3e-4 < np.abs(floor - exact).max() < 4e-4
+   assert np.abs(line - exact).max() < 2e-8   # a 24-bit file steps by 1.2e-7
+
 Every routine that computes a sound displays its equation in the :doc:`api`,
 or is made of routines that do, so any of them can be checked this way. An
 equation that is the article's has its number there, which links to its row
@@ -130,6 +153,10 @@ What none of it establishes
   and the equation folds partials above the Nyquist frequency back into the
   band. :doc:`bandlimited_synthesis` says when that matters and what to
   render with instead.
+- **A waveform free of its table's steps.** By default the floor leaves
+  what a sine strays from its frequency 79 dB below it, which is more than
+  a 16-bit file's own rounding does. :func:`music.set_table_reading` takes
+  that to 165, past what a 24-bit file holds.
 - **What a listener hears.** The checks are of samples. One listener chose
   among the singer's timings, and one between two voices for it; no test
   with more has been run, and `issue 125

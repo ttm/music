@@ -12,6 +12,8 @@ from .core.filters.adsr import adsr
 from .core.filters.localization import localize
 from .core.io import write_audio
 from ._rate import get_sample_rate
+from ._reading import (get_table_reading, known_reading,
+                       set_table_reading)
 
 
 @dataclass
@@ -42,12 +44,17 @@ class Sequencer:
         The scheduled notes. Normally built with :meth:`add_note` rather
         than passed in, and rendered in order of their start times
         rather than the order they were added.
+    table_reading : string
+        How the notes read their waveform tables between entries,
+        ``'floor'`` or ``'linear'``, as :func:`music.set_table_reading`
+        describes. It defaults to :func:`music.get_table_reading`'s when
+        the sequencer is made.
 
     Raises
     ------
     ValueError
-        If ``sample_rate`` is not positive. At zero every note rendered
-        as no samples, and the sequence as silence of no length.
+        If ``sample_rate`` is not positive, at which every note would
+        render as no samples, or ``table_reading`` is neither name.
 
     See Also
     --------
@@ -66,11 +73,13 @@ class Sequencer:
 
     sample_rate: int = field(default_factory=get_sample_rate)
     events: List[NoteEvent] = field(default_factory=list)
+    table_reading: str = field(default_factory=get_table_reading)
 
     def __post_init__(self) -> None:
         if self.sample_rate <= 0:
             raise ValueError(
                 f"sample_rate must be positive; got {self.sample_rate}")
+        known_reading(self.table_reading)
 
     def add_note(
         self,
@@ -210,7 +219,8 @@ class Sequencer:
         render, a tenth of a second of it synthesis.
         """
         events = sorted(self.events, key=lambda e: e.start)
-        notes = [self._render_event(event) for event in events]
+        with set_table_reading(self.table_reading):
+            notes = [self._render_event(event) for event in events]
         offsets = [int(round(event.start * self.sample_rate))
                    for event in events]
         length = max((offset + note.shape[-1]

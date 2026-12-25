@@ -19,6 +19,11 @@ line to a sound that has been measured.
      - The wavetable read as MASS reads it, sample for sample. Anything
        richer than a sine folds its partials above the Nyquist frequency
        back into the band, more the higher the note.
+   * - Render a tone more exact than a 16-bit file
+     - :func:`music.set_table_reading`
+     - ``"linear"`` reads every table between its entries, in every routine
+       that reads one, for a script or for one ``with`` block. The default
+       is MASS's reading, the entry before.
    * - Render a rich waveform at a high pitch
      - :func:`music.bandlimited_note`
      - The table with the partials the pitch cannot hold taken out, read
@@ -133,7 +138,11 @@ Spectral accuracy
 -----------------
 
 ``music.note`` reads its table exactly as MASS does, and is the one to
-use when comparing results with the article or its reference code.
+use when comparing results with the article or its reference code. A table
+is read at the floor of each position, whose steps leave a sine's error
+79 dB below it; where that is not enough, ``set_table_reading("linear")``
+interpolates, and leaves it 165 dB below. What folds is another matter,
+and the same either way.
 ``music.bandlimited_note`` is a separate decision: it filters a periodic
 waveform's spectrum for the requested **fixed pitch**, then reads it
 with linear interpolation. Near the Nyquist frequency a square or a

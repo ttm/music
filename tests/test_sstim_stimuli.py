@@ -74,6 +74,65 @@ def test_a_description_renders_exactly_the_call_it_describes(name,
 
 
 @pytest.mark.parametrize("name,parameters", CASES)
+def test_a_description_says_how_its_tables_are_read(name, parameters):
+    """In the package's terms, and only where it is not as MASS reads them,
+    so a description written before there was a choice says what it did."""
+    plain = described(name, **parameters)
+    assert (None, MUSIC.tableReading, None) not in plain
+    with music.set_table_reading("linear"):
+        graph = described(name, **parameters)
+        expected = getattr(stimuli, name)(duration=.1, sample_rate=48000,
+                                          **parameters)
+        # The floor's is rendered as it says, whatever is in effect.
+        as_said = render_sstim(plain)
+    assert set(graph) - set(plain) == {
+        (root_of(graph), MUSIC.tableReading, Literal("linear"))}
+    stimulus = from_sstim_graph(graph)
+    assert stimulus.table_reading == "linear"
+    assert set(to_sstim_graph(stimulus, base=BASE)) == set(graph)
+    np.testing.assert_array_equal(render_sstim(graph), expected)
+    np.testing.assert_array_equal(render_sstim(plain), as_said)
+    assert np.abs(as_said - expected).max() > 1e-6
+
+
+def test_an_oversampled_render_reads_its_tables_as_the_description_says():
+    pytest.importorskip("scipy")
+    with music.set_table_reading("linear"):
+        graph = described("frequency_modulation")
+        expected = music.render_oversampled(
+            music.frequency_modulation, duration=.1, sample_rate=48000)
+    np.testing.assert_array_equal(
+        render_sstim(graph, oversampling_factor=4), expected)
+
+
+@pytest.mark.parametrize("readings,match", [
+    (["linear", "cubic"], "more than one table reading"),
+    (["cubic"], "'floor' or 'linear'; got 'cubic'"),
+    # The package leaves it out, so another tool wrote this.
+    (["floor"], "unexpected .*tableReading"),
+])
+def test_a_table_reading_the_package_does_not_write_is_refused(readings,
+                                                               match):
+    graph = described()
+    for reading in readings:
+        graph.add((root_of(graph), MUSIC.tableReading, Literal(reading)))
+    with pytest.raises(ValueError, match=match):
+        from_sstim_graph(graph)
+
+
+def test_a_stimulus_in_sstims_terms_alone_is_read_as_the_caller_reads():
+    """No term says how, so it is the caller's, as the rate is."""
+    alone = described(carrier_freq=200, beat_freq=10)
+    for term in (MUSIC.generator, MUSIC.parametersJson, MUSIC.sampleRateHz):
+        alone.remove((None, term, None))
+    assert from_sstim_graph(alone, sample_rate=48000
+                            ).table_reading == "floor"
+    with music.set_table_reading("linear"):
+        stimulus = from_sstim_graph(alone, sample_rate=48000)
+    assert stimulus.table_reading == "linear"
+
+
+@pytest.mark.parametrize("name,parameters", CASES)
 def test_every_argument_left_to_its_default_is_written_out(name, parameters):
     graph = described(name, **parameters)
     written = json.loads(str(graph.value(root_of(graph),

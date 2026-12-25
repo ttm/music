@@ -24,6 +24,22 @@ one block. A rate given to a routine always wins.
    get_sample_rate
    set_sample_rate
 
+Table reading
+-------------
+
+A routine given a waveform table takes, at each sample, the entry before
+the position its frequency has reached, as MASS does. With
+``set_table_reading("linear")`` every one takes the straight line between
+the two entries around it, for the rest of a script or, in a ``with``
+statement, for one block.
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   get_table_reading
+   set_table_reading
+
 Synthesis
 ---------
 

@@ -67,6 +67,7 @@ AREAS = {
             'tests/test_artifacts.py::test_the_quantizer_clips_rather_than_wraps',
             'tests/test_degenerate.py::test_writing_nothing_says_there_is_nothing',
             'tests/test_sample_rate.py',
+            'tests/test_table_reading.py',
             'tests/test_deprecation.py',
             'tests/test_warnings.py',
             'tests/test_methods.py',
@@ -117,6 +118,7 @@ AREAS = {
             'tests/test_tutorial.py',
             'tests/test_transition_methods.py',
             'tests/test_sample_rate.py',
+            'tests/test_table_reading.py',
             # The old names of the two vibratos' parameters, which only
             # these tests give.
             'tests/test_deprecation.py',
@@ -157,6 +159,7 @@ AREAS = {
             'tests/test_tutorial.py',
             'tests/test_transition_methods.py',
             'tests/test_sample_rate.py',
+            'tests/test_table_reading.py',
             'tests/test_deprecation.py',
             'tests/test_warnings.py',
             'tests/test_sample_counts.py',
@@ -181,6 +184,7 @@ AREAS = {
             'tests/test_artifacts.py',
             'tests/test_stimulation_session.py',
             'tests/test_sample_rate.py',
+            'tests/test_table_reading.py',
             'tests/test_sample_counts.py',
             'tests/test_finite_phases.py',
             'tests/test_table_types.py',
@@ -237,6 +241,7 @@ AREAS = {
             'tests/test_additional.py',
             'tests/test_transition_methods.py',
             'tests/test_sample_rate.py',
+            'tests/test_table_reading.py',
             'tests/test_deprecation.py',
             'tests/test_warnings.py',
             'tests/test_sample_counts.py',
@@ -443,6 +448,7 @@ AREAS = {
             'tests/test_theory_properties.py::test_a_sequencer_puts_its_notes_where_it_was_told',
             'tests/test_tutorial.py::test_every_tutorial_block_runs',
             'tests/test_sample_rate.py',
+            'tests/test_table_reading.py',
             'tests/test_methods.py',
         ),
         'dataclass_adapter': 'music/sequencer.py',
@@ -546,6 +552,7 @@ AREAS = {
             'tests/test_sstim_interop_cli.py',
             'tests/test_sstim_audit.py',
             'tests/test_sample_rate.py',
+            'tests/test_table_reading.py',
         ),
         'dataclass_adapter': (
             'music/stimulation/sstim/_others.py',
@@ -624,6 +631,8 @@ AREAS = {
     'foundations': {
         'sources': (
             'music/_rate.py',
+            'music/_reading.py',
+            'music/_setting.py',
             'music/_deprecation.py',
             'music/_warn.py',
             'music/__main__.py',
@@ -631,6 +640,7 @@ AREAS = {
         ),
         'tests': (
             'tests/test_sample_rate.py',
+            'tests/test_table_reading.py',
             'tests/test_deprecation.py',
             'tests/test_warnings.py',
             'tests/test_import_cost.py',

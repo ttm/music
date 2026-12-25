@@ -356,7 +356,8 @@ either documented in the code or tracked in the issue list.
   it, so every partial above the Nyquist frequency folds back down and
   lands where it does not belong. A sine has one partial and nothing to
   fold: it strays 1.2e-08 of its energy off the fundamental at any
-  frequency, which is the table read itself. The rich tables carry
+  frequency, which is the table read itself, and which
+  `set_table_reading("linear")` takes away. The rich tables carry
   partials all the way up, and at 10 kHz a **sawtooth has 24 % of its
   energy away from any harmonic of the note being played** -- a
   triangular 1.5 %, a square 19 %. At 1 kHz the same three are 2.7 %,
@@ -413,6 +414,8 @@ either documented in the code or tracked in the issue list.
   elsewhere in the band, because its modulator is read from a table
   without interpolation; that falls 20 dB with each tenfold smaller
   deviation, to the -79 dB the carrier's own table leaves.
+  `set_table_reading("linear")` interpolates both, and leaves less than
+  -120 dB.
 
 - **Writing normalizes unless told not to, so by default a file's level
   is not the render's level.** `write_wav_mono` runs `normalize_mono` over
@@ -443,14 +446,16 @@ either documented in the code or tracked in the issue list.
   measurement by 0.06 dB. An earlier version of this file said it was
   what made that row read 48 dB, which it is not.
 
-- **A note carries thirteen bits of amplitude, whatever the file says.**
-  The default wavetable holds 16,384 entries but only 8,193 distinct
+- **A note carries thirteen bits of amplitude by default, whatever the
+  file says.** The default wavetable holds 16,384 entries but only 8,193 distinct
   values, every one a multiple of 1/4096. So a 16-bit file cannot lose
   anything a bare note has -- the round trip measures 121 dB where this
   waveform at this depth predicts 96 -- and a 24-bit file buys nothing at
   all.
   Anything that shapes a note afterwards, an envelope or a mix, leaves the
-  grid behind; a bare note does not.
+  grid behind; a bare note does not. Nor is it a finer triangle for it: a
+  sample is up to an entry late. `set_table_reading("linear")` reads
+  between the entries, which for a triangle is exact.
 
 - **A zero duration renders nothing, and the refusal lives at the
   sinks.** Asking for no sound gives an empty array, in the shape the

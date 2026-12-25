@@ -15,6 +15,8 @@ from rdflib.namespace import RDF, RDFS, XSD
 
 from .. import stimuli
 from ..._rate import whole
+from ..._reading import (DEFAULT_READING, known_reading,
+                         set_table_reading)
 from ._vocabulary import (
     MUSIC, SSTIM, SSTIM_EX, SSTIM_V, bind, check_base, decimal, difference,
     one, significant,
@@ -72,12 +74,16 @@ class SstimStimulus:
         Seconds.
     sample_rate : int
         Samples per second.
+    table_reading : str
+        How its waveform tables are read between entries, ``floor`` or
+        ``linear``, as :func:`music.set_table_reading` describes.
     """
 
     generator: str
     parameters: dict[str, Any]
     duration: float
     sample_rate: int
+    table_reading: str = DEFAULT_READING
 
     def render(self, *, oversampling_factor: int | None = None
                ) -> NDArray[np.float64]:
@@ -97,17 +103,18 @@ class SstimStimulus:
             motion.
         """
         pinned = checked(self.generator, self.parameters, self.duration,
-                         self.sample_rate)
+                         self.sample_rate, self.table_reading)
         generator = getattr(stimuli, pinned.generator)
-        if oversampling_factor is None:
-            return generator(duration=pinned.duration,
-                             sample_rate=pinned.sample_rate,
-                             **pinned.parameters)
-        from ...core.synths.oversampling import render_oversampled
-        return render_oversampled(
-            generator, duration=pinned.duration,
-            sample_rate=pinned.sample_rate, factor=oversampling_factor,
-            **pinned.parameters)
+        with set_table_reading(pinned.table_reading):
+            if oversampling_factor is None:
+                return generator(duration=pinned.duration,
+                                 sample_rate=pinned.sample_rate,
+                                 **pinned.parameters)
+            from ...core.synths.oversampling import render_oversampled
+            return render_oversampled(
+                generator, duration=pinned.duration,
+                sample_rate=pinned.sample_rate, factor=oversampling_factor,
+                **pinned.parameters)
 
 
 def portable(generator: str) -> tuple[str, ...]:
@@ -124,7 +131,8 @@ def _number(name: str, value: Any) -> float:
 
 
 def checked(generator: Any, parameters: Mapping[str, Any], duration: Any,
-             sample_rate: Any) -> SstimStimulus:
+            sample_rate: Any, table_reading: Any = DEFAULT_READING
+            ) -> SstimStimulus:
     """`generator` with `parameters`, checked, and every default written out.
 
     A description that leaves an argument to the package's default would
@@ -179,7 +187,8 @@ def checked(generator: Any, parameters: Mapping[str, Any], duration: Any,
         else:
             values[name] = _number(name, value)
     _check(generator, values, rate)
-    return SstimStimulus(generator, values, float(duration), rate)
+    return SstimStimulus(generator, values, float(duration), rate,
+                         known_reading(table_reading))
 
 
 def _check(generator: str, values: dict[str, Any], sample_rate: int) -> None:
@@ -271,6 +280,11 @@ def stimulus_graph(stimulus: SstimStimulus, base: str) -> Graph:
         json.dumps(values, sort_keys=True, separators=(",", ":")))))
     graph.add((root, MUSIC.sampleRateHz,
                Literal(stimulus.sample_rate, datatype=XSD.integer)))
+    # Said only where it is not MASS's, as every description written before
+    # there was another is, so that those still read and keep their digests.
+    if stimulus.table_reading != DEFAULT_READING:
+        graph.add((root, MUSIC.tableReading,
+                   Literal(stimulus.table_reading)))
     if generator in TONES:
         _tone(graph, root, stimulus, base)
     elif generator == "modulated_noise":
@@ -416,6 +430,10 @@ def read_stimulus(graph: Graph) -> SstimStimulus:
     rate = one(graph, root, MUSIC.sampleRateHz)
     if not isinstance(rate, Literal) or rate.datatype != XSD.integer:
         raise ValueError("the sample rate must be an xsd:integer")
+    readings = [str(value) for value in
+                graph.objects(root, MUSIC.tableReading)]
+    if len(readings) > 1:
+        raise ValueError("the stimulus states more than one table reading")
     # The package names its first channel channel-1; the comparison below
     # checks every other channel against it.
     durations: list[Any] = list(graph.objects(
@@ -427,7 +445,8 @@ def read_stimulus(graph: Graph) -> SstimStimulus:
         duration = float(durations[0])
     except (TypeError, ValueError) as exc:
         raise ValueError("the channel's duration is not a number") from exc
-    stimulus = checked(generator, parameters, duration, int(rate))
+    stimulus = checked(generator, parameters, duration, int(rate),
+                       *readings)
     found = under(significant(graph), base)
     expected = significant(stimulus_graph(stimulus, base))
     if found != expected:

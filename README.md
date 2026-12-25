@@ -266,6 +266,20 @@ the default it would be at the wrong pitch. The writers normalize to full
 scale unless told `normalize=False`, which keeps the levels a piece was
 rendered at across the files it is written to.
 
+### Table reading
+
+A routine reads its waveform table at the entry before each position, as
+MASS does, and the table's steps leave what a sine strays from its frequency
+79 dB below it, short of what a 16-bit file holds. One setting has every
+routine take the straight line between the two entries instead, which leaves
+165:
+
+```python
+with music.set_table_reading("linear"):
+    exact = music.note_with_vibrato(freq=440, duration=1,
+                                    waveform_table=music.WAVEFORM_SINE)
+```
+
 ### Notes and envelopes
 
 ```python

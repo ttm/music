@@ -113,9 +113,9 @@ def program_graph(session: StimulationSession, base: str) -> Graph:
     for index, phase in enumerate(session.phases, 1):
         stem = base + f"phase-{index}/"
         name = getattr(phase.stimulus, "__name__")
-        graph += stimulus_graph(checked(name, phase.parameters,
-                                        phase.duration,
-                                        session.sample_rate), stem)
+        graph += stimulus_graph(checked(
+            name, phase.parameters, phase.duration, session.sample_rate,
+            session.table_reading), stem)
         part = URIRef(base + f"phase-{index}")
         graph.add((root, MUSIC.hasPhase, part))
         graph.add((part, RDF.type, MUSIC.StimulationPhase))
@@ -170,6 +170,9 @@ def read_program(graph: Graph) -> StimulationSession:
             raise ValueError(
                 f"phase {number}'s stimulus has another rate or length than "
                 f"the phase")
+        # Every phase states the session's: the comparison below refuses a
+        # program whose phases differ.
+        session.table_reading = stimulus.table_reading
         session.add(getattr(stimuli, stimulus.generator),
                     duration=stimulus.duration,
                     ramp=float(one(graph, part, MUSIC.rampSeconds)),

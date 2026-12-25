@@ -10,6 +10,7 @@ from numpy.typing import ArrayLike, NDArray
 
 from ._deprecation import alias
 from ._rate import render_length, resolve_rate, sample_count
+from ._reading import get_table_reading
 from ._warn import warn
 
 LAMBDA_TILDE = 1024 * 16
@@ -1109,6 +1110,24 @@ def _entries(phase):
     # The cast alone goes towards zero, not down: below zero, which a
     # negative phase or a negative rate reaches, it read an entry late.
     return np.floor(phase).astype(np.int64)
+
+
+def _read(table, position, length=None):
+    """`table` at `position`, counted in entries and round and round.
+
+    Every oscillator here reads its tables with this, as
+    :func:`music.set_table_reading` says: the entry before the position,
+    or the line between the two around it. `length` is the period to count
+    round, the table's own unless a routine reads several tables at one
+    position, as those of a sequence of notes are.
+    """
+    length = len(table) if length is None else length
+    entries = _entries(position)
+    if get_table_reading() == "floor":
+        return table[entries % length]
+    past = position - entries
+    return (table[entries % length] * (1 - past)
+            + table[(entries + 1) % length] * past)
 
 
 def mix_with_offset(

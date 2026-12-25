@@ -31,6 +31,7 @@ __author__ = "Renato Fabbri, Jacopo Donati"
 __credits__ = "Developed with support from BioSynCare, https://biosyncare.com"
 
 from ._rate import get_sample_rate, set_sample_rate
+from ._reading import get_table_reading, set_table_reading
 from .utils import (
     WAVEFORM_SAWTOOTH,
     WAVEFORM_SINE,
@@ -151,6 +152,8 @@ __all__ = [
     'Bonds',
     'get_sample_rate',
     'set_sample_rate',
+    'get_table_reading',
+    'set_table_reading',
     'ELEVATIONS',
     'KEMAR_URL',
     'available_azimuths',

@@ -87,7 +87,9 @@ spatial motion          ``hasToneFrequencyHz``; ``hasModulationFrequencyHz``,
 
 ``sstim-ex:`` standing for ``https://w3id.org/sstim/exposure#``. What
 SSTIM has no term for -- a depth, a deviation, a ramp, a seed, a
-geometry, the sample rate -- goes in the package's own namespace,
+geometry, the sample rate, a :func:`table reading
+<music.set_table_reading>` other than the default -- goes in the package's
+own namespace,
 ``https://github.com/ttm/music/terms#``, never minted as SSTIM's,
 together with the name of the stimulus that renders it. Those make the
 render exact: :func:`~music.stimulation.sstim.render_sstim` renders a
@@ -197,7 +199,8 @@ Reading a description back
 
 :func:`~music.stimulation.sstim.from_sstim_graph` gives back what renders
 a description: an :class:`~music.stimulation.sstim.SstimStimulus` -- the
-stimulus's name, its arguments, its length and its rate -- a
+stimulus's name, its arguments, its length, its rate and how its tables
+are read -- a
 :class:`music.StimulationSession`, or a
 :class:`~music.stimulation.sstim.PlannedSession`, each with its
 ``render()``:

@@ -2,6 +2,20 @@
 
 ### Added
 
+- **Waveform tables can be read between their entries.** Every routine
+  that reads one takes the entry before each position, as MASS does, and
+  still does by default. After `music.set_table_reading("linear")` each
+  takes the straight line between the two entries around it, for the rest
+  of a script or, in a `with` statement, for one block, as
+  `set_sample_rate` sets the rate. What a sine strays from its frequency
+  goes from 79 dB below it to 165, past what a 24-bit file holds; the
+  default triangle becomes exact; and wide frequency modulation, whose
+  modulator is a table too, goes from about 50 dB to more than 120. It
+  takes about twice as long, which for a minute of a plain note is ten
+  milliseconds more. A `Sequencer` and a `StimulationSession` keep the
+  reading they were made with, as `table_reading`, and an SSTIM description
+  names it where it is not the default: those written before read, and
+  digest, as they did.
 - **A mark for the package.** A trefoil knot, drawn from the first three
   partials of a tone. Two place the strand, `x = sin t + 2 sin 2t` and
   `y = 2 cos 2t - cos t`, and the third says which part passes over where

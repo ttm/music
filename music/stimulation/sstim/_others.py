@@ -14,6 +14,7 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDF
 
 from ... import _rate
+from ..._reading import get_table_reading
 from .. import stimuli
 from ._stimuli import (
     BEATS, COLOURS, TONES, SstimStimulus, checked, portable, stimulus_graph,
@@ -533,7 +534,8 @@ def _check(reading: _Reading, controls: Mapping[str, Any] | None,
                            {**_moot(reading), **stand_ins, **reading.stated,
                             **controls},
                            seconds,
-                           192000 if sample_rate is None else sample_rate)
+                           192000 if sample_rate is None else sample_rate,
+                           get_table_reading())
     except ValueError:
         if not needs:
             raise

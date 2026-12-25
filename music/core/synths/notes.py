@@ -4,7 +4,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from ...utils import (WAVEFORM_SINE, WAVEFORM_TRIANGULAR,
-                      _bent, _entries, _integrate_phase, _require_ears,
+                      _bent, _integrate_phase, _read, _require_ears,
                       _signed_power, _transition_is_linear)
 from ..filters.adsr import adsr
 from ..._deprecation import renamed_arguments
@@ -79,10 +79,12 @@ def note(freq: float = 220, duration: float = 2,
     where :math:`\tilde{l}` is `waveform_table`, :math:`\tilde{\Lambda}`
     its length, :math:`f` is `freq`, :math:`f_s` the sample rate and
     :math:`\Lambda = \lfloor f_s \Delta \rfloor` the samples `duration`
-    lasts (``eq:dur``). The index is truncated rather than interpolated,
-    as MASS reads the table, so a waveform whose partials reach past the
-    Nyquist frequency folds them back into the band;
-    :func:`bandlimited_note` renders one without them.
+    lasts (``eq:dur``). The index is the floor of the position, as MASS
+    reads the table; :func:`set_table_reading` can have every routine take
+    the straight line between the two entries around it instead. Read
+    either way, a waveform whose partials reach past the Nyquist frequency
+    folds them back into the band; :func:`bandlimited_note` renders one
+    without them.
 
     So a note is one period of its waveform (``eq:periodoUnico``) over and
     over, whatever the waveform (``eq:notaBasica``,
@@ -125,9 +127,8 @@ def note(freq: float = 220, duration: float = 2,
     samples = np.arange(number_of_samples)
     waveform_table_length = len(waveform_table)
 
-    gamma = _entries(samples * freq * waveform_table_length / sample_rate)
-    result = waveform_table[gamma % waveform_table_length]
-    return result
+    return _read(waveform_table,
+                 samples * freq * waveform_table_length / sample_rate)
 
 
 def note_with_doppler(freq=220, duration=2, waveform_table=WAVEFORM_TRIANGULAR,
@@ -252,11 +253,11 @@ def note_with_doppler(freq=220, duration=2, waveform_table=WAVEFORM_TRIANGULAR,
         fl = freq * speed / (speed + vsl)
         fr = freq * speed / (speed + vsr)
 
-        gamma = _entries(_integrate_phase(fl * length / sample_rate, length))
-        sl = waveform_table[gamma % length] * iid_al[:-1]
+        sl = iid_al[:-1] * _read(waveform_table, _integrate_phase(
+            fl * length / sample_rate, length))
 
-        gamma = _entries(_integrate_phase(fr * length / sample_rate, length))
-        sr = waveform_table[gamma % length] * iid_ar[:-1]
+        sr = iid_ar[:-1] * _read(waveform_table, _integrate_phase(
+            fr * length / sample_rate, length))
 
         itd0 = (dl[0] - dr[0]) / speed
         lambda_itd = itd0 * sample_rate
@@ -278,8 +279,8 @@ def note_with_doppler(freq=220, duration=2, waveform_table=WAVEFORM_TRIANGULAR,
         vs = sample_rate * (distance[1:] - distance[:-1])
         f_ = freq * speed / (speed + vs)
 
-        gamma = _entries(_integrate_phase(f_ * length / sample_rate, length))
-        result = waveform_table[gamma % length] * iid[:-1]
+        result = iid[:-1] * _read(waveform_table, _integrate_phase(
+            f_ * length / sample_rate, length))
     return result
 
 
@@ -376,21 +377,18 @@ def note_with_fm(freq: float = 220, duration: float = 2, fm: float = 100,
     samples = np.arange(lambda_fm)
 
     fm_waveform_table_length = len(fm_waveform_table)
-    gamma_m = _entries(samples * fm * fm_waveform_table_length /
-                       sample_rate)  # LUT indexes
     # values of the oscillatory pattern at each sample
-    t_m = fm_waveform_table[gamma_m % fm_waveform_table_length]
+    t_m = _read(fm_waveform_table,
+                samples * fm * fm_waveform_table_length / sample_rate)
 
     # frequency in Hz at each sample
     f = freq + t_m * max_fm_deviation
     waveform_table_length = len(waveform_table)
     # shift in table between each sample
     d_gamma = f * (waveform_table_length / sample_rate)
-    # total shift at each sample
-    gamma = _entries(_integrate_phase(d_gamma, waveform_table_length))
-    # final sample lookup
-    result = waveform_table[gamma % waveform_table_length]
-    return result
+    # the table read at the total shift at each sample
+    return _read(waveform_table,
+                 _integrate_phase(d_gamma, waveform_table_length))
 
 
 def note_with_phase(freq: float = 220, duration: float = 2,
@@ -467,9 +465,8 @@ def note_with_phase(freq: float = 220, duration: float = 2,
     samples = np.arange(number_of_samples)
     waveform_table_length = len(waveform_table)
     i0 = phase * waveform_table_length / (2 * np.pi)
-    gamma = _entries(i0 + samples * freq * waveform_table_length / sample_rate)
-    result = waveform_table[gamma % waveform_table_length]
-    return result
+    return _read(waveform_table, i0 + samples * freq *
+                 waveform_table_length / sample_rate)
 
 
 def note_with_glissando(start_freq: float = 220, end_freq: float = 440,
@@ -596,10 +593,8 @@ def note_with_glissando(start_freq: float = 220, end_freq: float = 440,
     else:
         f = start_freq + (end_freq - start_freq) * samples / intervals
     waveform_table_length = len(waveform_table)
-    gamma = _entries(_integrate_phase(f * waveform_table_length / sample_rate,
-                                      waveform_table_length))
-    s = waveform_table[gamma % waveform_table_length]
-    return s
+    return _read(waveform_table, _integrate_phase(
+        f * waveform_table_length / sample_rate, waveform_table_length))
 
 
 def note_with_glissando_vibrato(
@@ -700,10 +695,9 @@ def note_with_glissando_vibrato(
     samples = np.arange(lambda_pv)
 
     lv = len(vibrato_waveform_table)
-    # LUT indexes
-    gammav = _entries(samples * vibrato_freq * lv / sample_rate)
     # values of the oscillatory pattern at each sample
-    tv = vibrato_waveform_table[gammav % lv]
+    tv = _read(vibrato_waveform_table,
+               samples * vibrato_freq * lv / sample_rate)
 
     # A single sample sits at the start; it has no interval to divide by.
     intervals = max(lambda_pv - 1, 1)
@@ -719,9 +713,8 @@ def note_with_glissando_vibrato(
         f = start_freq * (end_freq / start_freq) ** \
             (samples / intervals) * 2. ** (tv * max_pitch_dev / 12)
     length = len(waveform_table)
-    gamma = _entries(_integrate_phase(f * length / sample_rate, length))
-    s = waveform_table[gamma % length]
-    return s
+    return _read(waveform_table,
+                 _integrate_phase(f * length / sample_rate, length))
 
 
 def _exponential_positions(start, end, curve):
@@ -975,10 +968,9 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
         for j, dur in enumerate(vib):
             samples = np.arange(sample_count(dur, sample_rate))
             lv = len(waveform_tables[i + 1][j])
-            gammav = _entries(samples * vibratos_freqs[i][j] * lv /
-                              sample_rate)  # LUT indexes
             # values of the oscillatory pattern at each sample
-            tv = waveform_tables[i + 1][j][gammav % lv]
+            tv = _read(waveform_tables[i + 1][j],
+                       samples * vibratos_freqs[i][j] * lv / sample_rate)
             if alpha[i + 1][j] != 0:
                 f = 2. ** _signed_power(
                     tv * vibratos_max_pitch_devs[i][j] / 12,
@@ -1075,15 +1067,15 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
         # stereo branch below; extend() spread f_ into its 600k scalars and
         # left v_ inhomogeneous for np.prod.
         f = np.prod(v_ + [f_], axis=0)
-        gamma = _entries(_integrate_phase(f * length / sample_rate, length))
+        phase = _integrate_phase(f * length / sample_rate, length)
         s_ = []
         pointer = 0
         for i, t in enumerate(waveform_tables[0]):
             lambda_d = sample_count(durations[0][i], sample_rate)
-            s = t[gamma[pointer:pointer + lambda_d] % length]
+            s = _read(t, phase[pointer:pointer + lambda_d], length)
             pointer += lambda_d
             s_.append(s)
-        s = t[gamma[pointer:] % length]
+        s = _read(t, phase[pointer:], length)
         s_.append(s)
         s = np.hstack(s_)
         s[:len(iid_a)] *= iid_a
@@ -1092,15 +1084,15 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
         # left channel
         Vl = v_ + [f_[0]]
         f = np.prod(Vl, axis=0)
-        gamma = _entries(_integrate_phase(f * length / sample_rate, length))
+        phase = _integrate_phase(f * length / sample_rate, length)
         s_ = []
         pointer = 0
         for i, t in enumerate(waveform_tables[0]):
             lambda_d = sample_count(durations[0][i], sample_rate)
-            s = t[gamma[pointer:pointer + lambda_d] % length]
+            s = _read(t, phase[pointer:pointer + lambda_d], length)
             pointer += lambda_d
             s_.append(s)
-        s = t[gamma[pointer:] % length]
+        s = _read(t, phase[pointer:], length)
         s_.append(s)
         tl = np.hstack(s_)
         tl[:len(iid_a[0])] *= iid_a[0]
@@ -1109,15 +1101,15 @@ def note_with_vibrato_seq_localization(freqs=(220, 440, 330),
         # right channel
         vr = v_ + [f_[1]]
         f = np.prod(vr, axis=0)
-        gamma = _entries(_integrate_phase(f * length / sample_rate, length))
+        phase = _integrate_phase(f * length / sample_rate, length)
         s_ = []
         pointer = 0
         for i, t in enumerate(waveform_tables[0]):
             lambda_d = sample_count(durations[0][i], sample_rate)
-            s = t[gamma[pointer:pointer + lambda_d] % length]
+            s = _read(t, phase[pointer:pointer + lambda_d], length)
             pointer += lambda_d
             s_.append(s)
-        s = t[gamma[pointer:] % length]
+        s = _read(t, phase[pointer:], length)
         s_.append(s)
         tr = np.hstack(s_)
         tr[:len(iid_a[1])] *= iid_a[1]
@@ -1266,22 +1258,15 @@ def note_with_two_vibratos_glissando(
     lambda_pvv = render_length(duration, sample_rate, number_of_samples)
     samples = np.arange(lambda_pvv)
 
+    # values of each oscillatory pattern at each sample
     lv1 = len(vibrato_waveform_table)
-    # LUT indexes
-    gammav1 = _entries(samples * vibrato_freq * lv1 / sample_rate)
-    # values of the oscillatory pattern at each sample
-    tv1 = vibrato_waveform_table[gammav1 % lv1]
+    tv1 = _read(vibrato_waveform_table,
+                samples * vibrato_freq * lv1 / sample_rate)
 
+    # From its own table: the MASS reference reads the first vibrato's.
     lv2 = len(secondary_vibrato_waveform_table)
-    # LUT indexes
-    gammav2 = _entries(samples * secondary_vibrato_freq * lv2 / sample_rate)
-    # values of the oscillatory pattern at each sample. This read the
-    # first table, as the MASS reference still does, so the second
-    # vibrato's waveform was the first one's: the second table was
-    # accepted, documented and used only for its length. Two tables of
-    # different lengths then indexed the shorter one with the longer
-    # one's modulus and raised IndexError.
-    tv2 = secondary_vibrato_waveform_table[gammav2 % lv2]
+    tv2 = _read(secondary_vibrato_waveform_table,
+                samples * secondary_vibrato_freq * lv2 / sample_rate)
 
     # A single sample sits at the start; it has no interval to divide by.
     intervals = max(lambda_pvv - 1, 1)
@@ -1297,9 +1282,8 @@ def note_with_two_vibratos_glissando(
             ((tv1 * max_pitch_dev / 12)) * 2. ** \
             (tv2 * secondary_max_pitch_dev / 12)
     length = len(waveform_table)
-    gamma = _entries(_integrate_phase(f * length / sample_rate, length))
-    s = waveform_table[gamma % length]
-    return s
+    return _read(waveform_table,
+                 _integrate_phase(f * length / sample_rate, length))
 
 
 def note_with_vibratos_glissandos(freqs=(220, 440, 330),
@@ -1435,10 +1419,9 @@ def note_with_vibratos_glissandos(freqs=(220, 440, 330),
         for j, dur in enumerate(vib):
             samples = np.arange(sample_count(dur, sample_rate))
             lv = len(waveform_tables[i + 1][j])
-            gammav = _entries(samples * vibratos_freqs[i][j] * lv /
-                              sample_rate)  # LUT indexes
             # values of the oscillatory pattern at each sample
-            tv = waveform_tables[i + 1][j][gammav % lv]
+            tv = _read(waveform_tables[i + 1][j],
+                       samples * vibratos_freqs[i][j] * lv / sample_rate)
             if alpha[i + 1][j] != 0:
                 f = 2. ** _signed_power(
                     tv * vibratos_max_pitch_devs[i][j] / 12,
@@ -1458,15 +1441,15 @@ def note_with_vibratos_glissandos(freqs=(220, 440, 330),
 
     f = np.prod(v_, axis=0)
     length = len(waveform_tables[0][0])
-    gamma = _entries(_integrate_phase(f * length / sample_rate, length))
+    phase = _integrate_phase(f * length / sample_rate, length)
     s_ = []
     pointer = 0
     for i, t in enumerate(waveform_tables[0]):
         lambda_2 = sample_count(durations[0][i], sample_rate)
-        s = t[gamma[pointer:pointer + lambda_2] % length]
+        s = _read(t, phase[pointer:pointer + lambda_2], length)
         pointer += lambda_2
         s_.append(s)
-    s = t[gamma[pointer:] % length]
+    s = _read(t, phase[pointer:], length)
     s_.append(s)
     s = np.hstack(s_)
     return _fit_to_samples(s, number_of_samples)
@@ -1579,10 +1562,9 @@ def note_with_vibrato(
     samples = np.arange(lambda_v)
 
     vibrato_waveform_table_length = len(vibrato_waveform_table)
-    gamma_v = _entries(samples * vibrato_freq * vibrato_waveform_table_length /
-                       sample_rate)  # LUT indexes
     # values of the oscillatory pattern at each sample
-    t_v = vibrato_waveform_table[gamma_v % vibrato_waveform_table_length]
+    t_v = _read(vibrato_waveform_table, samples * vibrato_freq *
+                vibrato_waveform_table_length / sample_rate)
 
     # frequency in Hz at each sample
     if alpha == 1:
@@ -1593,11 +1575,9 @@ def note_with_vibrato(
     waveform_table_length = len(waveform_table)
     # shift in table between each sample
     d_gamma = f * (waveform_table_length / sample_rate)
-    # total shift at each sample
-    gamma = _entries(_integrate_phase(d_gamma, waveform_table_length))
-    # final sample lookup
-    result = waveform_table[gamma % waveform_table_length]
-    return result
+    # the table read at the total shift at each sample
+    return _read(waveform_table,
+                 _integrate_phase(d_gamma, waveform_table_length))
 
 
 def note_with_two_vibratos(
@@ -1723,19 +1703,15 @@ def note_with_two_vibratos(
     lambda_vv = render_length(duration, sample_rate, number_of_samples)
     samples = np.arange(lambda_vv)
 
+    # values of each oscillatory pattern at each sample
     lv1 = len(vibrato_waveform_table)
-    # LUT indexes
-    gammav1 = _entries(samples * vibrato_freq * lv1 / sample_rate)
-    # values of the oscillatory pattern at each sample
-    tv1 = vibrato_waveform_table[gammav1 % lv1]
+    tv1 = _read(vibrato_waveform_table,
+                samples * vibrato_freq * lv1 / sample_rate)
 
+    # From its own table: the MASS reference reads the first vibrato's.
     lv2 = len(secondary_vibrato_waveform_table)
-    gammav2 = _entries(samples * secondary_vibrato_freq * lv2 /
-                       sample_rate)  # LUT indexes
-    # values of the oscillatory pattern at each sample. The same defect
-    # the glissando form carried: this read `vibrato_waveform_table`, so
-    # the secondary table was used only for its length.
-    tv2 = secondary_vibrato_waveform_table[gammav2 % lv2]
+    tv2 = _read(secondary_vibrato_waveform_table,
+                samples * secondary_vibrato_freq * lv2 / sample_rate)
 
     if alphav1 != 1 or alphav2 != 1:
         f = freq * 2. ** _signed_power(tv1 * max_pitch_dev / 12, alphav1,
@@ -1746,9 +1722,8 @@ def note_with_two_vibratos(
         f = freq * 2. ** (tv1 * max_pitch_dev / 12) \
             * 2. ** (tv2 * secondary_max_pitch_dev / 12)
     length = len(waveform_table)
-    gamma = _entries(_integrate_phase(f * length / sample_rate, length))
-    s = waveform_table[gamma % length]
-    return s
+    return _read(waveform_table,
+                 _integrate_phase(f * length / sample_rate, length))
 
 
 def trill(freqs=(440, 440 * 2 ** (2 / 12)), notes_per_second=17, duration=5,

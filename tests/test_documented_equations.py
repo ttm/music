@@ -26,6 +26,8 @@ import music
 from music.utils import waveform_table
 
 RATES = (44100, 48000, 8000)
+#: How `read` reads a table between its entries; `either_reading` sets it.
+READING = "floor"
 _RANDOM = np.random.default_rng(20261223)
 TABLE, PATTERN, SECOND = (_RANDOM.uniform(-1, 1, n) for n in (1000, 777, 64))
 
@@ -35,10 +37,22 @@ def count(duration, rate):
     return math.floor(Fraction(str(duration)) * rate)
 
 
+@pytest.fixture(params=["floor", "linear"])
+def either_reading(request, monkeypatch):
+    """A test, once for each way the package reads a table."""
+    monkeypatch.setitem(globals(), "READING", request.param)
+    with music.set_table_reading(request.param):
+        yield
+
+
 def read(table, position):
-    """A table at the floor of a position, round and round."""
+    """A table round and round: the entry before a position, or the
+    straight line to the entry after it."""
     table = np.asarray(table)
-    return table[np.floor(position).astype(np.int64) % len(table)]
+    if READING == "floor":
+        return table[np.floor(position).astype(np.int64) % len(table)]
+    return np.interp(np.asarray(position) % len(table),
+                     np.arange(len(table) + 1), np.append(table, table[0]))
 
 
 def tone(table, freq, samples, rate):
@@ -60,8 +74,12 @@ def progress(samples):
     return np.arange(samples) / max(samples - 1, 1)
 
 
-def same(produced, expected, tolerance=1e-12):
+def same(produced, expected, tolerance=None):
     __tracebackhide__ = True
+    if tolerance is None:
+        # A position is a sum, whose rounding a line follows and a floor
+        # does not: a hundred thousand entries in, a part in 10**16 of it.
+        tolerance = 1e-12 if READING == "floor" else 1e-9
     produced, expected = np.asarray(produced), np.asarray(expected)
     assert produced.shape == expected.shape
     np.testing.assert_allclose(produced, expected, rtol=0, atol=tolerance)
@@ -172,6 +190,7 @@ def test_a_count_of_samples_is_taken_instead_of_a_duration(name):
 
 # --- Notes -----------------------------------------------------------------
 
+@pytest.mark.usefixtures("either_reading")
 @pytest.mark.parametrize("rate", RATES)
 @pytest.mark.parametrize("phase", [0, 1.0, 9.0, -2.5, -0.001])
 def test_a_note_reads_its_table_from_its_phase(rate, phase):
@@ -188,6 +207,7 @@ def test_a_note_reads_its_table_from_its_phase(rate, phase):
              read(TABLE, position))
 
 
+@pytest.mark.usefixtures("either_reading")
 @pytest.mark.parametrize("rate", RATES)
 @pytest.mark.parametrize("alpha", [1, 0.5, 2.3])
 def test_vibratos_and_glissandi_bend_the_frequency(rate, alpha):
@@ -224,6 +244,7 @@ def test_vibratos_and_glissandi_bend_the_frequency(rate, alpha):
               rate))
 
 
+@pytest.mark.usefixtures("either_reading")
 @pytest.mark.parametrize("rate", RATES)
 def test_lines_of_glissandi_and_vibratos_follow_one_another(rate):
     """Each segment starts its own pattern, and a line that ends first
@@ -260,6 +281,7 @@ def test_lines_of_glissandi_and_vibratos_follow_one_another(rate):
             np.hstack([expected, np.zeros(90)])[:n])
 
 
+@pytest.mark.usefixtures("either_reading")
 @pytest.mark.parametrize("rate", RATES)
 @pytest.mark.parametrize("freq, deviation", [(331.7, 55.0), (50.0, 400.0)])
 def test_fm_moves_the_frequency_in_hertz_through_zero_too(rate, freq,
@@ -272,6 +294,7 @@ def test_fm_moves_the_frequency_in_hertz_through_zero_too(rate, freq,
                                     PATTERN, sample_rate=rate), expected)
 
 
+@pytest.mark.usefixtures("either_reading")
 @pytest.mark.parametrize("rate", RATES)
 @pytest.mark.parametrize("x, y, zeta, air_temp", [
     ((-7, 4), (2, 0.5), 0.215, 20), ((3, 3.5), (-1, 5), 0.3, -5)])
@@ -311,6 +334,7 @@ def test_a_moving_source_shifts_the_note_and_fades_with_distance(
     (8000, 19, 1, 19),
     (48000, 8.4, 2.5, 21),
 ])
+@pytest.mark.usefixtures("either_reading")
 def test_a_trill_is_as_many_whole_notes_as_fit(rate, per_second, duration,
                                                notes):
     starts = [math.floor(k * rate / Fraction(str(per_second)))
@@ -433,6 +457,7 @@ def test_an_exponential_cross_fade_dips_by_34_db_halfway():
     assert 20 * np.log10(joined.min()) == pytest.approx(-34, abs=0.5)
 
 
+@pytest.mark.usefixtures("either_reading")
 @pytest.mark.parametrize("rate", RATES)
 @pytest.mark.parametrize("alpha", [1, 0.5, 2.0])
 def test_tremolo_moves_decibels_and_am_the_amplitude(rate, alpha):
@@ -450,6 +475,7 @@ def test_tremolo_moves_decibels_and_am_the_amplitude(rate, alpha):
                   sonic_vector=stereo, sample_rate=rate), stereo * linear)
 
 
+@pytest.mark.usefixtures("either_reading")
 @pytest.mark.parametrize("rate", RATES)
 def test_lines_of_tremolos_multiply_and_hold_their_last_level(rate):
     durations = ((0.1, 0.2), (0.12, 0.05, 0.4))
@@ -513,6 +539,7 @@ def _heard(sound, x, y, zeta, air_temp, rate):
             for d in distances]
 
 
+@pytest.mark.usefixtures("either_reading")
 @pytest.mark.parametrize("rate", RATES)
 @pytest.mark.parametrize("theta1, theta2, dist, zeta, air_temp", [
     (90, 0, 0.1, 0.215, 20), (180, 0, 2.5, 0.3, -10),
@@ -600,6 +627,7 @@ def test_localize2_moves_every_component_below_the_nyquist_frequency(
          [near, far] if left else [far, near], 1e-9)
 
 
+@pytest.mark.usefixtures("either_reading")
 @pytest.mark.filterwarnings("ignore:This can take a long time")
 @pytest.mark.parametrize("rate", RATES)
 @pytest.mark.parametrize("theta, x, y, zeta, air_temp", AROUND)
@@ -681,6 +709,7 @@ def test_a_reverberation_is_its_decay_over_incidences_and_then_noise():
 
 # --- Stimuli ---------------------------------------------------------------
 
+@pytest.mark.usefixtures("either_reading")
 @pytest.mark.parametrize("rate", RATES)
 @pytest.mark.parametrize("beat", [10.0, 0.0, -7.0])
 def test_a_beat_is_two_tones_apart_or_their_mean(rate, beat):
@@ -693,13 +722,17 @@ def test_a_beat_is_two_tones_apart_or_their_mean(rate, beat):
          (lower + upper) / 2)
 
 
+@pytest.mark.usefixtures("either_reading")
 def test_two_sines_beat_under_a_cosine():
     t = np.arange(44100) / 44100
+    # A step of the table, or how far a line across one is from the sine.
+    step = 2 * np.pi / 16384
     same(music.monaural_beats(200, 10, 1, sample_rate=44100),
          np.cos(np.pi * 10 * t) * np.sin(2 * np.pi * 200 * t),
-         2 * np.pi / 16384)     # a step of the table
+         step if READING == "floor" else 1.01 * step ** 2 / 8)
 
 
+@pytest.mark.usefixtures("either_reading")
 @pytest.mark.parametrize("rate", RATES)
 @pytest.mark.parametrize("depth", [1.0, 0.4, 0.0])
 @pytest.mark.parametrize("modulation", [10.0, 0.0])
@@ -742,6 +775,7 @@ def test_every_pulse_is_as_long_as_the_others(rate, pulse_rate):
             sample_rate=rate), gate.astype(float))
 
 
+@pytest.mark.usefixtures("either_reading")
 @pytest.mark.parametrize("rate", RATES)
 @pytest.mark.parametrize("duty_cycle, ramp", [
     ("0.3", "0.004"), ("1", "0.004"), ("0.2", "0.05"), ("0.5", "0.00001")])
@@ -776,6 +810,17 @@ def test_a_session_crossfades_by_the_curves_it_names(shape):
     same(music.StimulationSession(8000, 0.1, shape, phases).render(),
          np.hstack([3 * into, np.full(7200, 3.0), np.full(7200, 5.0),
                     5 * out]))
+
+
+@pytest.mark.usefixtures("either_reading")
+def test_a_session_reads_its_tables_as_it_was_told():
+    session = music.StimulationSession(sample_rate=8000,
+                                       table_reading=READING)
+    session.add(music.monaural_beats, 0.4, carrier_freq=331.7, beat_freq=0,
+                waveform_table=TABLE)
+    # Whatever is in effect when it renders.
+    with music.set_table_reading("floor"):
+        same(session.render(), tone(TABLE, 331.7, 3200, 8000))
 
 
 # --- Filters and mixing ----------------------------------------------------

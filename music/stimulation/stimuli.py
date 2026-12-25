@@ -16,7 +16,7 @@ from numpy.typing import ArrayLike, NDArray
 
 from ..core.filters.localization import _heard, _localize_positions
 from ..core.synths.noises import noise
-from ..utils import WAVEFORM_SINE, _entries, _phase_of, _require_ears
+from ..utils import WAVEFORM_SINE, _phase_of, _read, _require_ears
 from .._rate import render_length, resolve_rate, sample_count
 
 __all__ = [
@@ -132,9 +132,7 @@ def _oscillator(waveform_table, freq, stop, sample_rate, start=0):
     """
     table = np.asarray(waveform_table, dtype=np.float64)
     samples = np.arange(start, stop)
-    length = len(table)
-    index = _entries(samples * freq * length / sample_rate)
-    return table[index % length]
+    return _read(table, samples * freq * len(table) / sample_rate)
 
 
 def binaural_beats(carrier_freq: float = 200.0, beat_freq: float = 10.0,
@@ -794,7 +792,7 @@ def _frequency_modulation(carrier_freq, modulation_freq,
     phase = _phase_of(shifts, length)
 
     def between(start, stop):
-        return table[_entries(phase(start, stop)) % length]
+        return _read(table, phase(start, stop))
     return Run(count, 1, between)
 
 

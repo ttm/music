@@ -36,6 +36,8 @@ from numpy.typing import ArrayLike, NDArray
 from ..core.io import _parts, _write_in_parts, write_audio
 from .stimuli import Run, _run_of
 from .._rate import get_sample_rate
+from .._reading import (get_table_reading, known_reading,
+                        set_table_reading)
 
 __all__ = ['StimulationSession', 'StimulusPhase']
 
@@ -231,16 +233,18 @@ class StimulationSession:
         with itself, where it is the pair that holds the level.
     phases : list of StimulusPhase
         The phases, in order. Normally built with :meth:`add`.
+    table_reading : string
+        How the stimuli read their waveform tables between entries,
+        ``'floor'`` or ``'linear'``, as :func:`music.set_table_reading`
+        describes. It defaults to :func:`music.get_table_reading`'s when
+        the session is made.
 
     Raises
     ------
     ValueError
         If ``sample_rate`` is not positive, ``end_ramp`` is negative, NaN
-        or infinite, or ``ramp_shape`` is neither name. A zero rate
-        rendered nothing and a negative one divided by zero; a negative
-        end ramp was taken as none, one that is no number failed only
-        when the session rendered, and any other shape was taken as
-        ``'equal_power'``.
+        or infinite, or ``ramp_shape`` or ``table_reading`` is not one of
+        its two names.
 
     See Also
     --------
@@ -278,6 +282,7 @@ class StimulationSession:
     end_ramp: float = 0.0
     ramp_shape: str = 'equal_power'
     phases: List[StimulusPhase] = field(default_factory=list)
+    table_reading: str = field(default_factory=get_table_reading)
 
     def __post_init__(self) -> None:
         if self.sample_rate <= 0:
@@ -293,6 +298,7 @@ class StimulationSession:
             raise ValueError(
                 f"ramp_shape is 'equal_power' or 'linear'; got "
                 f"{self.ramp_shape!r}")
+        known_reading(self.table_reading)
 
     def add(self, stimulus: Stimulus, duration: float = 0.0,
             ramp: float = 0.0, gain: float = 1.0, label: str = '',
@@ -507,10 +513,12 @@ class StimulationSession:
             ``number_of_samples``; one that does not would silently
             shift every phase after it.
         """
-        run = self._run()
-        mix = np.empty((2, run.length) if run.channels == 2 else run.length)
-        for start, stop in _parts(0, run.length):
-            mix[..., start:stop] = run.between(start, stop)
+        with set_table_reading(self.table_reading):
+            run = self._run()
+            mix = np.empty((2, run.length) if run.channels == 2
+                           else run.length)
+            for start, stop in _parts(0, run.length):
+                mix[..., start:stop] = run.between(start, stop)
         return mix
 
     def write(self, filename: str, bit_depth: int = 16,
@@ -538,15 +546,17 @@ class StimulationSession:
         ValueError
             As :func:`write_audio` raises it.
         """
-        run = self._run()
-        if run.length:
-            _write_in_parts(run.between, run.length, str(filename),
-                            self.sample_rate, bit_depth, normalize)
-        else:
-            # The writers refuse a sound of no samples, in their own words.
-            write_audio(np.zeros(0), filename=filename,
-                        sample_rate=self.sample_rate, bit_depth=bit_depth,
-                        normalize=normalize)
+        with set_table_reading(self.table_reading):
+            run = self._run()
+            if run.length:
+                _write_in_parts(run.between, run.length, str(filename),
+                                self.sample_rate, bit_depth, normalize)
+            else:
+                # The writers refuse a sound of no samples, in their own
+                # words.
+                write_audio(np.zeros(0), filename=filename,
+                            sample_rate=self.sample_rate,
+                            bit_depth=bit_depth, normalize=normalize)
 
     def __repr__(self) -> str:
         if not self.phases:

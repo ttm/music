@@ -59,20 +59,24 @@ def _no_network(request, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _default_sample_rate():
-    """Start every test at 44,100 Hz, and undo whatever rate it set.
+def _default_settings():
+    """Start every test at 44,100 Hz, reading tables as MASS does, and undo
+    whatever it set.
 
-    ``set_sample_rate`` called on its own line lasts for the rest of the
-    thread, and the suite runs in one: a test, or a docstring example,
-    that set it and did not put it back would move every test after it to
-    another rate, and they would fail, or pass, for a reason none of them
-    names.
+    ``set_sample_rate`` and ``set_table_reading``, called on a line of
+    their own, last for the rest of the thread, and the suite runs in one:
+    a test, or a docstring example, that set either and did not put it back
+    would change every test after it, and they would fail, or pass, for a
+    reason none of them names.
     """
     from music._rate import DEFAULT_SAMPLE_RATE, _rate
+    from music._reading import DEFAULT_READING, _reading
 
-    token = _rate.set(DEFAULT_SAMPLE_RATE)
+    rate, reading = _rate.set(DEFAULT_SAMPLE_RATE), _reading.set(
+        DEFAULT_READING)
     yield
-    _rate.reset(token)
+    _rate.reset(rate)
+    _reading.reset(reading)
 
 
 @pytest.fixture(autouse=True)

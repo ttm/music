@@ -27,9 +27,11 @@ new asyncio task always starts at the rate of the task that made it.
 from __future__ import annotations
 
 import math
-from contextvars import ContextVar, Token
+from contextvars import ContextVar
 from numbers import Integral, Real
 from typing import Any
+
+from ._setting import Setting
 
 #: The rate every routine used before the default could be changed, and
 #: the one it starts at.
@@ -60,22 +62,7 @@ def get_sample_rate() -> int:
     return _rate.get()
 
 
-class _RateSetting:
-    """What :func:`set_sample_rate` returns: a setting already in effect,
-    which a ``with`` statement undoes when its block ends."""
-
-    def __init__(self, rate: int, token: Token[int]) -> None:
-        self.rate = rate
-        self._token = token
-
-    def __enter__(self) -> int:
-        return self.rate
-
-    def __exit__(self, *exc_info: Any) -> None:
-        _rate.reset(self._token)
-
-
-def set_sample_rate(rate: int) -> _RateSetting:
+def set_sample_rate(rate: int) -> Setting[int]:
     """Set the sample rate routines use when they are not given one.
 
     Every routine that takes a ``sample_rate`` defaults it to None, which
@@ -125,7 +112,7 @@ def set_sample_rate(rate: int) -> _RateSetting:
         raise ValueError(
             f"the sample rate must be a positive whole number of samples "
             f"per second; got {rate!r}")
-    return _RateSetting(samples, _rate.set(samples))
+    return Setting(_rate, samples)
 
 
 def whole(value: Any) -> int | None:

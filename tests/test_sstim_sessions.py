@@ -82,6 +82,34 @@ def test_a_program_renders_exactly_the_session_it_describes():
     assert not list(graph.subjects(RDF.type, SSTIM.SessionInstance))
 
 
+def test_a_program_says_how_its_sessions_tables_are_read():
+    session = mixed()
+    session.table_reading = "linear"
+    graph = to_sstim_graph(session, base=BASE)
+    # Each phase's stimulus says it, as each states its rate.
+    assert len(list(graph.triples((None, MUSIC.tableReading,
+                                   Literal("linear"))))) == 3
+    read = from_sstim_graph(graph)
+    assert read.table_reading == "linear"
+    np.testing.assert_array_equal(render_sstim(graph), session.render())
+    # One that says nothing was read as MASS reads, whoever reads it now.
+    plain = to_sstim_graph(mixed(), base=BASE)
+    assert (None, MUSIC.tableReading, None) not in plain
+    with music.set_table_reading("linear"):
+        assert from_sstim_graph(plain).table_reading == "floor"
+
+
+@pytest.mark.parametrize("phase", [1, 2, 3])
+def test_a_program_whose_phases_are_read_two_ways_is_refused(phase):
+    session = mixed()
+    session.table_reading = "linear"
+    graph = to_sstim_graph(session, base=BASE)
+    graph.remove((URIRef(BASE + f"phase-{phase}/specification"),
+                  MUSIC.tableReading, None))
+    with pytest.raises(ValueError, match="not those the package writes for"):
+        from_sstim_graph(graph)
+
+
 def test_a_program_of_whole_seconds_reads_back():
     session = music.StimulationSession(sample_rate=8000)
     session.add(music.modulated_noise, duration=1, noise_type="pink",

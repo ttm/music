@@ -28,6 +28,11 @@ triangle by default, as the MASS framework does, and folds partials back
 when they pass Nyquist. Prefer `bandlimited_note` unless the MASS sound
 is what is wanted.
 
+A routine given a `waveform_table` takes the entry before each position,
+which leaves a sine's error 79 dB below it. For a test tone, or a 24-bit
+file, render inside `with music.set_table_reading("linear"):`, which leaves
+165; `bandlimited_note` interpolates already.
+
 Shape each note with `music.adsr` before joining notes, or the joins
 click: a note ends wherever its phase lands. `music.horizontal_stack`
 plays sounds one after another; `music.mix_many` plays them at once, by

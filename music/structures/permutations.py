@@ -24,6 +24,7 @@ To work with interesting permutations:
 12
 
 """
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from ._sympy import combinatorics
@@ -108,7 +109,7 @@ class InterestingPermutations:
     mirrors: list
     dihedral: list
 
-    def __init__(self, nelements=4, method="dimino"):
+    def __init__(self, nelements: int = 4, method: str = "dimino") -> None:
         if nelements < 2:
             raise ValueError(
                 f"nelements must be at least 2; got {nelements}. One "
@@ -116,8 +117,8 @@ class InterestingPermutations:
         if method not in ("dimino", "coset"):
             raise ValueError(
                 f"method must be 'dimino' or 'coset'; got {method!r}")
-        self.vertex_mirrors = None
-        self.edge_mirrors = None
+        self.vertex_mirrors: list["Permutation"] | None = None
+        self.edge_mirrors: list["Permutation"] | None = None
         self.nelements = nelements
         self.neutral_perm = combinatorics().Permutation(size=nelements)
         self.method = method
@@ -127,7 +128,7 @@ class InterestingPermutations:
         self.get_full_symmetry()
         self.get_swaps()
 
-    def get_alternating(self):
+    def get_alternating(self) -> None:
         """Generates permutations in the alternating group.
 
         This method generates permutations in the alternating group of the
@@ -154,7 +155,7 @@ class InterestingPermutations:
         assert len(self.alternations_complement) ==\
             sum([len(i)for i in self.alternations_by_sizes])
 
-    def get_rotations(self):
+    def get_rotations(self) -> None:
         """Generates rotations of permutations.
 
         This method generates rotations of permutations of the specified size
@@ -164,7 +165,7 @@ class InterestingPermutations:
                               CyclicGroup(self.nelements).
                               generate(method=self.method))
 
-    def get_mirrors(self):
+    def get_mirrors(self) -> None:
         """Generates mirror permutations.
 
         This method generates mirror permutations of the specified size using
@@ -191,7 +192,7 @@ class InterestingPermutations:
             assert len(self.edge_mirrors + self.vertex_mirrors) ==\
                 len(self.mirrors)
 
-    def get_swaps(self):
+    def get_swaps(self) -> None:
         """Generates swap permutations.
 
         This method generates swap permutations of the specified size using
@@ -210,7 +211,7 @@ class InterestingPermutations:
                                          if dist(i) == dist_]]
             dist_ += 1
 
-    def even_odd(self, sequence):
+    def even_odd(self, sequence: Sequence[int]) -> str:
         """Determines if a permutation is even or odd.
 
         This method determines if a given permutation is even or odd based on
@@ -261,7 +262,7 @@ class InterestingPermutations:
 
         return 'even' if parity % 2 == 0 else 'odd'
 
-    def get_full_symmetry(self):
+    def get_full_symmetry(self) -> None:
         """Generates permutations with full symmetry.
 
         This method generates permutations with full symmetry of the specified

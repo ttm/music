@@ -2,10 +2,14 @@
 Provides functions for generating and representing peals using permutations.
 """
 from collections.abc import Collection, Iterable
+from typing import TYPE_CHECKING
 
 from .base import GenericPeal
 from .._sympy import combinatorics
 from ..permutations import InterestingPermutations
+
+if TYPE_CHECKING:
+    from sympy.combinatorics import Permutation
 
 
 def print_peal(peal: Iterable[Iterable[int]],
@@ -113,7 +117,10 @@ class Peals(InterestingPermutations, GenericPeal):
     12
     """
 
-    def __init__(self, nelements=4, method="dimino"):
+    #: Always a number here, where a bare GenericPeal may have none.
+    nelements: int
+
+    def __init__(self, nelements: int = 4, method: str = "dimino") -> None:
         """
         Initializes a Peals object.
 
@@ -131,7 +138,9 @@ class Peals(InterestingPermutations, GenericPeal):
         # GenericPeal.act and act_all index into.
         self.peals = {}
 
-    def transpositions_peal(self, permutation, peal_name="transposition_peal"):
+    def transpositions_peal(self, permutation: "Permutation",
+                            peal_name: str = "transposition_peal"
+                            ) -> list["Permutation"]:
         """Generates a peal from transpositions of a permutation.
 
         Parameters
@@ -170,7 +179,8 @@ class Peals(InterestingPermutations, GenericPeal):
         ]
         return self.peals[peal_name]
 
-    def _rows_to_peal(self, rows, peal_name):
+    def _rows_to_peal(self, rows: Iterable[Iterable[int]], peal_name: str
+                      ) -> list["Permutation"]:
         """Store `rows` as a named peal of cumulative permutations.
 
         ``act`` applies each permutation to the domain, so a peal is held
@@ -181,7 +191,8 @@ class Peals(InterestingPermutations, GenericPeal):
         self.peals[peal_name] = [Permutation(list(row)) for row in rows]
         return self.peals[peal_name]
 
-    def twenty_all_over(self, peal_name="twenty_all_over"):
+    def twenty_all_over(self, peal_name: str = "twenty_all_over"
+                        ) -> list["Permutation"]:
         """Ring the Twenty All Over.
 
         Every bell hunts up in turn, from the lead to behind the others,
@@ -241,7 +252,8 @@ class Peals(InterestingPermutations, GenericPeal):
         # The last row is rounds again, which is where the peal started.
         return self._rows_to_peal(rows[:-1], peal_name)
 
-    def an_eight_and_forty(self, peal_name="an_eight_and_forty"):
+    def an_eight_and_forty(self, peal_name: str = "an_eight_and_forty"
+                           ) -> list["Permutation"]:
         """Ring An Eight and Forty, on five bells.
 
         The fifth and the fourth are both *whole hunts*. They take turns
@@ -316,7 +328,7 @@ class Peals(InterestingPermutations, GenericPeal):
         turn = 0
         trio_pair = 0
 
-        def change(index):
+        def change(index: int) -> None:
             state[index], state[index + 1] = state[index + 1], state[index]
             rows.append(tuple(state))
 

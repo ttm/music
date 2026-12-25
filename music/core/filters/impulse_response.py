@@ -226,7 +226,8 @@ def iir(sonic_vector: ArrayLike, a: ArrayLike,
     return out
 
 
-def _short_recurrence(signal, a, b):
+def _short_recurrence(signal: NDArray[np.float64], a: NDArray[np.float64],
+                      b: NDArray[np.float64]) -> NDArray[np.float64]:
     """:func:`iir`'s recurrence, for at most seven terms in either sum.
 
     numpy adds fewer than eight values one after another, from zero, in

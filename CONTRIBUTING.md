@@ -18,7 +18,7 @@ quote:
 
 ```console
 pytest --cov=music --cov-branch --cov-fail-under=100   # tests and doctests
-mypy music                # types, with function bodies inspected
+mypy music                # types, which every function has to name
 ruff check ...            # lint, at PEP 8's 79 columns
 sphinx-build -W ...       # docs, with warnings as errors
 python tools/run_examples.py         # every example in examples/

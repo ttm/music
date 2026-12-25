@@ -69,7 +69,7 @@ class PrimaryTables:
     2048
     >>> primary_tables.draw_tables()  # doctest: +SKIP
     """
-    def __init__(self, size=2048):
+    def __init__(self, size: int = 2048) -> None:
         """Initialize the PrimaryTables class.
 
         Parameters
@@ -79,7 +79,7 @@ class PrimaryTables:
         """
         self.make_tables(size)
 
-    def make_tables(self, size):
+    def make_tables(self, size: int) -> None:
         """Create waveform tables.
 
         Parameters
@@ -94,7 +94,7 @@ class PrimaryTables:
         self.square = waveform_table("square", size)
         self.triangle = waveform_table("triangle", size)
 
-    def draw_tables(self):
+    def draw_tables(self) -> None:
         """Draw the four waveform tables on one pair of axes, each named.
 
         Raises
@@ -136,7 +136,8 @@ class PrimaryTables:
         pyplot.show()
 
 
-def _harmonics(sound, turn, count):
+def _harmonics(sound: NDArray[np.float64], turn: float, count: int
+               ) -> tuple[NDArray[np.complex128], float]:
     """The constant and `count` harmonics that come closest to a sound.
 
     `turn` is how much of a period the first harmonic goes through from one
@@ -166,7 +167,7 @@ def _harmonics(sound, turn, count):
             cosines @ held.real + sines @ held.imag[1:])
 
 
-def _room(turn):
+def _room(turn: float) -> int:
     """How many harmonics leave half their frequency below the Nyquist one.
 
     Nearer than that, one and its image above come too close to tell apart
@@ -175,7 +176,8 @@ def _room(turn):
     return int((1 / turn - 1) / 2)
 
 
-def _nearest_pitch(sound, turn, periods):
+def _nearest_pitch(sound: NDArray[np.float64], turn: float, periods: float
+                   ) -> float:
     """The `turn`, within a semitone, whose harmonics come closest to a sound.
 
     The more harmonics are asked, the more finely they tell one pitch from
@@ -198,7 +200,7 @@ def _nearest_pitch(sound, turn, periods):
     for stage in range(doublings + 4):
         count = min(8 * 2 ** stage, _room(turn - 3 * step))
 
-        def held(one):
+        def held(one: float) -> float:
             return _harmonics(sound, one, count)[1]
 
         below, here, above = held(turn - step), held(turn), held(turn + step)

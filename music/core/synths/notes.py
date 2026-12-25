@@ -13,7 +13,8 @@ from ..._rate import (render_length, resolve_rate, sample_count,
                       whole_count)
 
 
-def _require_a_ratio(start_freq, end_freq, linear_option=False):
+def _require_a_ratio(start_freq: float, end_freq: float,
+                     linear_option: bool = False) -> None:
     """Refuse a glissando that has no ratio to sweep by.
 
     An exponential glissando is ``start * (end / start) ** t``. A start of
@@ -715,7 +716,9 @@ def note_with_glissando_vibrato(
                  _integrate_phase(f * length / sample_rate, length))
 
 
-def _exponential_positions(start, end, curve):
+def _exponential_positions(start: float, end: float,
+                           curve: NDArray[np.float64]
+                           ) -> NDArray[np.float64]:
     """Interpolate exponentially from `start` to `end` along `curve`.
 
     A coordinate that does not change is held, zero included: a source
@@ -742,7 +745,9 @@ def _exponential_positions(start, end, curve):
     return start * (end / start) ** curve
 
 
-def _read_in_turn(tables, durations, freq, sample_rate):
+def _read_in_turn(tables: Sequence[NDArray[np.float64]],
+                  durations: Sequence[float], freq: NDArray[np.float64],
+                  sample_rate: int) -> NDArray[np.float64]:
     """A note that reads each of `tables` for its duration, and the last on.
 
     The phase runs from one to the next. It is counted in entries of the
@@ -757,7 +762,8 @@ def _read_in_turn(tables, durations, freq, sample_rate):
         in zip(tables, np.split(phase, np.cumsum(counts)[:-1]))])
 
 
-def _fit_to_samples(sonic_vector, number_of_samples):
+def _fit_to_samples(sonic_vector: NDArray[np.float64],
+                    number_of_samples: int | None) -> NDArray[np.float64]:
     """Truncate or zero-pad ``sonic_vector`` to ``number_of_samples``.
 
     The single-note routines read ``number_of_samples`` as the length to
@@ -785,7 +791,7 @@ def _fit_to_samples(sonic_vector, number_of_samples):
     return np.concatenate((sonic_vector, np.zeros(pad_shape)), axis=-1)
 
 
-def _whole_or_none(number_of_samples):
+def _whole_or_none(number_of_samples: int | None) -> int | None:
     """A sequence routine's count, read before it renders anything.
 
     The routine fits its render to the count at the end, and a count

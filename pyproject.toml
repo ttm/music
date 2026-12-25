@@ -162,7 +162,11 @@ select = ['E', 'W', 'F']
 # fail to parse numpy's own stubs when run on 3.12+.
 files = ['music']
 ignore_missing_imports = true
-# Most of this package is unannotated, and without this mypy skips those
-# function bodies entirely -- it was reporting success while inspecting
-# about a sixth of the code.
+# Every function names its types, but legacy's, which takes no new work.
+# Without the first of these mypy would skip the bodies of legacy's.
 check_untyped_defs = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = 'music.legacy.*'
+disallow_untyped_defs = false

@@ -30,10 +30,12 @@ import hashlib
 import inspect
 import json
 import os
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 #: The longest sound a tool renders, in seconds. Longer sessions are
 #: rendered from Python, with :class:`music.StimulationSession`.
@@ -86,7 +88,7 @@ sound does to a listener. Binaural beats need headphones to be heard \
 as beats."""
 
 
-def level(sound):
+def level(sound: ArrayLike) -> NDArray[np.float64]:
     """Scale a sound to the common level: an RMS of :data:`RMS_DB`, or a
     peak of :data:`PEAK_DB` if that is quieter.
 
@@ -122,7 +124,7 @@ def level(sound):
     return sound * min(10 ** (RMS_DB / 20) / rms, 10 ** (PEAK_DB / 20) / peak)
 
 
-def _db(value):
+def _db(value: float) -> float | None:
     """`value` in decibels relative to full scale, to a hundredth; None
     for silence, which has none."""
     if value == 0:
@@ -130,7 +132,7 @@ def _db(value):
     return round(20 * float(np.log10(value)), 2)
 
 
-def _strongest(channel, rate):
+def _strongest(channel: NDArray[np.float64], rate: int) -> float | None:
     """The frequency of a channel's strongest spectral peak, in hertz;
     None for silence.
 
@@ -155,7 +157,8 @@ def _strongest(channel, rate):
     return round(float((k + offset) * rate / len(channel)), 3)
 
 
-def _envelope(channel, rate):
+def _envelope(channel: NDArray[np.float64], rate: int
+              ) -> tuple[float | None, float]:
     """The rate at which a channel's loudness moves most, and how far it
     falls.
 
@@ -194,7 +197,7 @@ def _envelope(channel, rate):
     return round(float(freqs[k]), 3), depth
 
 
-def measure(sound, rate):
+def measure(sound: ArrayLike, rate: int) -> dict[str, Any]:
     """What an agent needs to know of a sound it cannot hear.
 
     Parameters
@@ -240,7 +243,8 @@ def measure(sound, rate):
     }
 
 
-def _number(value, name, low=None, high=None, positive=False):
+def _number(value: Any, name: str, low: float | None = None,
+            high: float | None = None, positive: bool = False) -> float:
     """`value` as a float, refused unless it is a finite number in range."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{name} must be a number, not {value!r}")
@@ -256,7 +260,7 @@ def _number(value, name, low=None, high=None, positive=False):
     return value
 
 
-def _band(band, rate):
+def _band(band: Any, rate: int) -> tuple[float, float]:
     """A noise's band as its two edges in hertz, an open edge filled in."""
     if not isinstance(band, (list, tuple)) or len(band) != 2:
         raise ValueError(f"band is two edges in hertz, the low one first, "
@@ -280,7 +284,7 @@ def _band(band, rate):
     return low, high
 
 
-def _stimulus(technique):
+def _stimulus(technique: str) -> Callable[..., NDArray[np.float64]]:
     """The package's routine for an SSTIM technique's name."""
     if technique not in STIMULI:
         raise ValueError(f"no stimulus named {technique!r}; the seven are "
@@ -290,7 +294,7 @@ def _stimulus(technique):
     return getattr(music, technique)
 
 
-def _arguments(technique, parameters):
+def _arguments(technique: str, parameters: Any) -> dict[str, Any]:
     """A stimulus's parameters, checked against what its routine takes."""
     accepted = [name for name in inspect.signature(
         _stimulus(technique)).parameters if name not in _SET_BY_TOOL]
@@ -332,11 +336,11 @@ class Tools:
     (True, 440.0)
     """
 
-    def __init__(self, out=None):
+    def __init__(self, out: str | Path | None = None) -> None:
         self.out = Path(out or os.environ.get("MUSIC_MCP_OUT")
                         or DEFAULT_FOLDER).resolve()
 
-    def _rate(self, sample_rate):
+    def _rate(self, sample_rate: Any) -> int:
         """The rate asked for, or the package's default."""
         import music
 
@@ -348,7 +352,9 @@ class Tools:
                              f"hertz, not {rate}")
         return int(rate)
 
-    def _written(self, kind, request, sound, rate, extra=None):
+    def _written(self, kind: str, request: Sequence[Any],
+                 sound: NDArray[np.float64], rate: int,
+                 extra: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """Level `sound`, write it as `kind` named for `request`, and say
         where and what it is."""
         if sound.shape[-1] > MAX_SECONDS * rate:
@@ -366,7 +372,8 @@ class Tools:
         soundfile.write(str(path), sound.T, rate, subtype="PCM_16")
         return {"file": str(path), **measure(sound, rate), **(extra or {})}
 
-    def _describe(self, path, source, base, **options):
+    def _describe(self, path: str | Path, source: Any, base: str | None,
+                  **options: Any) -> str:
         """Write `source` as an SSTIM description beside `path`."""
         try:
             from music.stimulation.sstim import to_sstim_graph
@@ -516,7 +523,7 @@ class Tools:
         if not isinstance(colour, str):
             colour = _number(colour, "colour")
         request: list[Any] = [colour, duration, seed, rate]
-        edges = {}
+        edges: dict[str, Any] = {}
         if band is not None:
             low, high = _band(band, rate)
             edges = {"min_freq": low, "max_freq": high}
@@ -884,9 +891,9 @@ class Tools:
             semitones_per_unit = 12 / furthest if furthest else 0.0
         per_unit = _number(semitones_per_unit, "semitones_per_unit")
         semitones = per_unit * (series - reference)
-        mapping = {"reference_value": reference, "reference_hz": tonic,
-                   "semitones_per_unit": per_unit,
-                   "seconds_per_value": step}
+        mapping: dict[str, Any] = {
+            "reference_value": reference, "reference_hz": tonic,
+            "semitones_per_unit": per_unit, "seconds_per_value": step}
         extra: dict[str, Any] = {"mapping": mapping}
         if scale is not None:
             degrees = np.array(music.scale(scale))
@@ -1007,7 +1014,8 @@ class Tools:
                "music_theory": True, "measure_audio": True}
 
 
-def _anticipated(method, error_type):
+def _anticipated(method: Callable[..., Any], error_type: type[Exception]
+                 ) -> Callable[..., Any]:
     """`method`, with what it refuses raised as `error_type`.
 
     The SDK shows an agent the message of a ``ToolError`` and hides any
@@ -1015,7 +1023,7 @@ def _anticipated(method, error_type):
     is what the agent needs to ask again.
     """
     @functools.wraps(method)
-    def call(*args, **kwargs):
+    def call(*args: Any, **kwargs: Any) -> Any:
         try:
             return method(*args, **kwargs)
         except (ValueError, TypeError, RuntimeError) as error:
@@ -1024,7 +1032,7 @@ def _anticipated(method, error_type):
     return call
 
 
-def server(out=None):
+def server(out: str | Path | None = None) -> Any:
     """The MCP server, with every tool of :class:`Tools`.
 
     Parameters
@@ -1068,7 +1076,7 @@ def server(out=None):
     return app
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> None:
     """Run the server over standard input and output.
 
     Parameters

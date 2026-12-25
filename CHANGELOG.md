@@ -117,6 +117,8 @@
 - **`pip install -e '.[dev,docs]'` installs all that the checks need,**
   where it took five extras more. `dev` brings the extras the suite and the
   examples import, and `docs` the ones the documentation renders with.
+- **Every function names its types,** the package's own helpers included,
+  and `mypy` fails on one that does not, but in `legacy/`.
 
 ### Documentation
 

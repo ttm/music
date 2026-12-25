@@ -125,7 +125,8 @@ class StimulusPhase:
                 "rendered array to use its own length instead")
 
 
-def _ramp_shape(count, shape, rising, start=0, stop=None):
+def _ramp_shape(count: int, shape: str, rising: bool, start: int = 0,
+                stop: int | None = None) -> NDArray[np.float64]:
     """A gain curve `count` samples long, rising or falling.
 
     Two stimuli of a protocol are different sounds rather than the same
@@ -148,7 +149,8 @@ def _ramp_shape(count, shape, rising, start=0, stop=None):
     return np.sin(progress * np.pi / 2)
 
 
-def _envelope(length, rise, fall, shape, start, stop):
+def _envelope(length: int, rise: int, fall: int, shape: str, start: int,
+              stop: int) -> NDArray[np.float64]:
     """The gain of a phase of `length` samples, from `start` to `stop`.
 
     It rises over the first `rise` samples, falls over the last `fall`,
@@ -165,11 +167,11 @@ def _envelope(length, rise, fall, shape, start, stop):
     return envelope
 
 
-def _held(sound):
+def _held(sound: ArrayLike) -> Run:
     """A sound that is all there already, as a `Run`."""
-    sound = np.atleast_1d(np.asarray(sound))
-    return Run(np.atleast_2d(sound).shape[1], sound.ndim,
-               lambda start, stop: sound[..., start:stop])
+    held = np.atleast_1d(np.asarray(sound))
+    return Run(np.atleast_2d(held).shape[1], held.ndim,
+               lambda start, stop: held[..., start:stop])
 
 
 @dataclass
@@ -329,7 +331,7 @@ class StimulationSession:
             StimulusPhase(stimulus=stimulus, duration=duration, ramp=ramp,
                           gain=gain, label=label, parameters=parameters))
 
-    def _layout(self):
+    def _layout(self) -> list[tuple[int, int, int, int]]:
         """Where each phase starts and how long it is rendered, in samples.
 
         Returns one ``(start, length, rise, fall)`` tuple per phase.
@@ -404,7 +406,7 @@ class StimulationSession:
             boundary += span
         return layout
 
-    def _phase_run(self, phase, length):
+    def _phase_run(self, phase: StimulusPhase, length: int) -> Run:
         """One phase, before its gain, as a `Run` of `length` samples.
 
         The package's stimuli are rendered as their samples are asked for.
@@ -434,7 +436,7 @@ class StimulationSession:
                 f"{length} were asked for")
         return run
 
-    def _run(self):
+    def _run(self) -> Run:
         """The whole session as a `Run`: its phases, ramped and mixed."""
         layout = self._layout()
         if not layout:
@@ -453,7 +455,7 @@ class StimulationSession:
         closes_silent = (round(self.end_ramp * self.sample_rate) > 0
                          and layout[-1][3] <= 1)
 
-        def between(start, stop):
+        def between(start: int, stop: int) -> NDArray[np.float64]:
             mix = np.zeros((2, stop - start) if channels == 2
                            else stop - start)
             for phase, run, (first, length, rise, fall) in zip(

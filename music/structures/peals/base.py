@@ -1,4 +1,8 @@
-def _acted(peal, domain):
+from collections.abc import Collection, Sequence
+from typing import Any
+
+
+def _acted(peal: Collection[Any], domain: Sequence[Any]) -> list[Any]:
     """Each permutation of `peal` applied to `domain`.
 
     A domain of another length than the permutations reached sympy, which
@@ -72,14 +76,15 @@ class GenericPeal:
     peals: dict
     acted_peals: dict
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initializes a GenericPeal object."""
-        self.nelements = None
+        self.nelements: int | None = None
         self.peals = {}
         self.acted_peals = {}
-        self.domain = None
+        self.domain: Sequence[Any] | None = None
 
-    def act(self, peal, domain=None):
+    def act(self, peal: str, domain: Sequence[Any] | None = None
+            ) -> list[Any]:
         """Acts a specific peal on the specified domain.
 
         Parameters
@@ -122,7 +127,7 @@ class GenericPeal:
             domain = list(range(self.nelements))
         return _acted(self.peals[peal], domain)
 
-    def act_all(self, domain=None):
+    def act_all(self, domain: Sequence[Any] | None = None) -> None:
         """Acts all peals on the specified domain.
 
         Parameters

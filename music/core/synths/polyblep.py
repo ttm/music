@@ -61,7 +61,8 @@ class PolyBLEPOscillator:
     """
 
     def __init__(self, *, sample_rate: int | None = None,
-                 waveform: str = "sawtooth", phase_cycles: float = 0.0):
+                 waveform: str = "sawtooth", phase_cycles: float = 0.0
+                 ) -> None:
         # A whole number of hertz and a real phase, NumPy's included, as
         # MipmapOscillator takes them.
         rate = whole(resolve_rate(sample_rate))

@@ -104,10 +104,10 @@ are settled by the tests and tools each row names.
 | Import cost | `import music`, warm, 3.12 | **~185-290 ms**, and no sympy in `sys.modules` |
 | Archival subjects | `tools/verify_subjects.py --strict` | **17 of 19** resolve to the term they declare; 2 documented EuroSciVoc exceptions remain unverified |
 
-`mypy` runs with `check_untyped_defs = true`, so it inspects function bodies
-rather than skipping the unannotated ones — which is most of them. A clean
-result here is a real result, not the vacuous one an earlier configuration
-produced.
+`mypy` runs with `disallow_untyped_defs = true`, so a function that names no
+types fails it, except in `legacy/`, whose bodies it inspects all the same,
+with `check_untyped_defs = true`. A clean result here is a real result, not
+the vacuous one an earlier configuration produced.
 
 ## Where it stands
 
@@ -116,8 +116,8 @@ produced.
 | **Exceptional** | Docstrings and scientific grounding: every equation of the article that the package computes is named by the routine that computes it, which a test holds, and `RECONCILIATION.md` now measures the correspondence routine by routine rather than asserting it |
 | **Excellent** | Conceptual architecture; breadth of synthesis primitives; the release and archival process, which is reproducible and produces a citable DOI per version |
 | **Very good** | Test suite and its coverage gate; Linux CI across Python 3.10–3.15 including a job pinned to the declared lower bounds; installed-wheel checks on Linux, macOS and Windows with Python 3.12 |
-| **Good** | Curated flat public API, typed throughout; examples; published API reference; the sensory-stimulation toolkit, whose stimuli are each tested against the property that defines them rather than against their shape |
-| **Needs work** | Annotations inside the package, which **Figures** counts; the `legacy/` subpackage |
+| **Good** | Curated flat public API; types on every function, which the type check requires; examples; published API reference; the sensory-stimulation toolkit, whose stimuli are each tested against the property that defines them rather than against their shape |
+| **Needs work** | The `legacy/` subpackage |
 
 ## Known limitations
 
@@ -559,10 +559,6 @@ either documented in the code or tracked in the issue list.
 
 ### Debt that is not breakage
 
-- **Many of the package's own helpers have no annotations**; **Figures**
-  counts them. Every exported function has. The package type-checks
-  cleanly with bodies inspected, so what is missing is documentation of
-  intent rather than safety.
 - **The extended lint set reports thousands of findings** on `music/`,
   almost all stylistic; **Figures** counts them and their three largest
   kinds, quote style and missing argument and return annotations. The
@@ -579,11 +575,12 @@ Items the previous version of this file listed as open, since closed. The
 CHANGELOG carries the detail; this is only so the record does not read as
 worse than the code.
 
-- **A third of the exported functions named no types.** The package says
-  that it is typed, so to a caller's type checker what they took and
-  returned was `Any`. Each names its types now, and
-  `tests/test_public_api.py` fails on one that does not. Doing it found a
-  defect: a rhythm given as a generator of `freqs` had no durations.
+- **Half the package's functions named no types,** a third of the exported
+  ones among them. The package says that it is typed, so to a caller's
+  type checker what those took and returned was `Any`. Each names its types
+  now but `legacy/`'s, and `mypy` fails on one that does not. Doing it
+  found a defect: a rhythm given as a generator of `freqs` had no
+  durations.
 - **A session was held whole to be written,** and several times over: ten
   minutes of binaural beats at 44.1 kHz peaked at 2.7 GB, and an hour
   would have taken six times that. `StimulationSession.write` renders in

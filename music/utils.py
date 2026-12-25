@@ -871,7 +871,7 @@ convert_to_stereo = under_old_names(convert_to_stereo,
                                     sound_vector='sonic_vector')
 
 
-def _frames_in_rows(shape):
+def _frames_in_rows(shape: tuple[int, ...]) -> str:
     """Why `shape` may be a sound written the other way round, or ''.
 
     soundfile reads a file, and sounddevice plays one, as a frame to a
@@ -890,7 +890,7 @@ def _frames_in_rows(shape):
     return ''
 
 
-def _two_channels(sound, routine):
+def _two_channels(sound: ArrayLike, routine: str) -> NDArray[Any]:
     """`sound` as the two channels `routine` keeps.
 
     A mono sound, or one written as a single row, is put in both, as
@@ -940,7 +940,8 @@ def _transition_is_linear(method: str, name: str = 'method') -> bool:
         f"got {method!r}")
 
 
-def _signed_power(values, index, name):
+def _signed_power(values: NDArray[np.float64], index: float, name: str
+                  ) -> NDArray[np.float64]:
     """Raise an oscillatory pattern to a distortion index, keeping its sign.
 
     The article's distortion index applies to ``(i/(Lambda-1))**alpha``, a
@@ -978,7 +979,8 @@ def _signed_power(values, index, name):
     return np.sign(values) * np.abs(values) ** index
 
 
-def _bent(progress, alpha):
+def _bent(progress: NDArray[np.float64], alpha: float
+          ) -> NDArray[np.float64]:
     """`progress`, a ramp from 0 to 1, raised to the index `alpha`.
 
     The article's ``(i/(Lambda-1))**alpha``, which makes a transition
@@ -994,7 +996,7 @@ def _bent(progress, alpha):
     return progress ** alpha
 
 
-def _require_ears(zeta):
+def _require_ears(zeta: float) -> None:
     """Refuse a negative distance between the ears.
 
     Zero is a head with coincident ears, which hear a source at the same
@@ -1008,7 +1010,8 @@ def _require_ears(zeta):
             f"be negative; got {zeta}")
 
 
-def _integrate_phase(increments, length, block=16384):
+def _integrate_phase(increments: ArrayLike, length: int, block: int = 16384
+                     ) -> NDArray[np.float64]:
     """Accumulate per-sample table shifts without accumulating drift.
 
     A wavetable lookup needs the running total of the shift between one
@@ -1051,12 +1054,14 @@ def _integrate_phase(increments, length, block=16384):
                               varying frequency this way.
 
     """
-    increments = np.asarray(increments, dtype=np.float64)
-    return _phase_of(lambda start, stop: increments[start:stop], length,
-                     block)(0, increments.size)
+    shifts = np.asarray(increments, dtype=np.float64)
+    return _phase_of(lambda start, stop: shifts[start:stop], length,
+                     block)(0, shifts.size)
 
 
-def _phase_of(increments, length, block=16384):
+def _phase_of(increments: Callable[[int, int], NDArray[np.float64]],
+              length: int, block: int = 16384
+              ) -> Callable[[int, int], NDArray[np.float64]]:
     """What :func:`_integrate_phase` returns, a run of samples at a time.
 
     ``increments(start, stop)`` gives the shifts from `start` up to `stop`,
@@ -1068,7 +1073,7 @@ def _phase_of(increments, length, block=16384):
     """
     folded, carry = 0, 0.0
 
-    def between(start, stop):
+    def between(start: int, stop: int) -> NDArray[np.float64]:
         nonlocal folded, carry
         if start < folded:
             folded, carry = 0, 0.0
@@ -1085,7 +1090,7 @@ def _phase_of(increments, length, block=16384):
     return between
 
 
-def _entries(phase):
+def _entries(phase: ArrayLike) -> NDArray[np.int64]:
     """The table entries `phase` falls on, refused if it is not a number.
 
     Every oscillator here reads its waveform table at the floor of a
@@ -1108,7 +1113,8 @@ def _entries(phase):
     return np.floor(phase).astype(np.int64)
 
 
-def _read(table, position):
+def _read(table: NDArray[np.float64], position: NDArray[np.float64]
+          ) -> NDArray[np.float64]:
     """`table` at `position`, counted in entries and round and round.
 
     Every oscillator here reads its tables with this, as
@@ -1433,7 +1439,8 @@ def pan_transitions(p: Sequence[Sequence[float]] = ((1, 1), (1, 0),
     return t
 
 
-def _pan_leg(start, end, progress, law):
+def _pan_leg(start: float, end: float, progress: NDArray[np.float64],
+             law: str) -> NDArray[np.float64]:
     """One channel's amplitude from `start` toward `end`, by `law`.
 
     See :func:`pan_transitions`, whose Notes give the three laws.
@@ -1570,12 +1577,13 @@ def mix_many(sonic_vectors: Iterable[ArrayLike], end: bool = False,
 mix2 = alias(mix_many, 'mix2')
 
 
-def _describe_array(array, sample_rate, blocks=16):
+def _describe_array(array: ArrayLike, sample_rate: int, blocks: int = 16
+                    ) -> dict[str, Any]:
     """Measure one array: the figures :func:`profile` reports for it."""
     values = np.asarray(array)
     flat = values.reshape(-1)
     samples = values.shape[-1] if values.ndim > 1 else flat.size
-    description: dict = {
+    description: dict[str, Any] = {
         'shape': values.shape,
         'samples': int(samples),
         'seconds': float(samples) / sample_rate,
@@ -1615,14 +1623,15 @@ def _describe_array(array, sample_rate, blocks=16):
     return description
 
 
-def _guess_role(description, pcm_samples=1000):
+def _guess_role(description: Mapping[str, Any], pcm_samples: int = 1000
+                ) -> list[tuple[str, str]]:
     """Read a measured array as PCM, as parametrisation, or as neither.
 
     Inference, not measurement.  The rules are the ones the specification
     in :func:`profile` states, and each guess is returned with the reason
     that produced it so a caller can disagree with it.
     """
-    guesses: list = []
+    guesses: list[tuple[str, str]] = []
     if not description.get('numeric') or not description.get('finite'):
         return guesses
 

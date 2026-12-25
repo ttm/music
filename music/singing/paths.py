@@ -42,7 +42,7 @@ _DEFAULT_NEEDS_NONE = ("sing's default backend, psola, needs none of "
 ENGINE_MARKER = "Makefile"
 
 
-def is_engine(directory) -> bool:
+def is_engine(directory: str | Path) -> bool:
     """Whether `directory` holds a usable eCantorix clone.
 
     Parameters

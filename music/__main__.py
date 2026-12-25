@@ -13,7 +13,7 @@ ARTICLE = ("Fabbri, R., Vieira da Silva Junior, V., Pessotti, A. C. S., "
            "in the discrete-time representation of sound. arXiv:1412.6853")
 
 
-def about():
+def about() -> str:
     """The version, the project's links as the installed metadata lists
     them, the article to cite, and the credit."""
     try:

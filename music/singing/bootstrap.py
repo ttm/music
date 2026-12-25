@@ -2,6 +2,7 @@
 
 import re
 import subprocess
+from pathlib import Path
 
 import numpy as np
 from numpy.typing import NDArray
@@ -128,7 +129,7 @@ def setup_engine(method: str = "http") -> str:
     return str(directory)
 
 
-def _bring_to_the_pin(directory):
+def _bring_to_the_pin(directory: Path) -> None:
     """Update an engine that another version of the package cloned.
 
     Such a one is at a ``music-N`` tag, as nobody's own work on the engine

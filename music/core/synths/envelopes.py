@@ -1,5 +1,7 @@
 """Synthesis envelopes such as AM and tremolo."""
 
+from typing import Any
+
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from music.utils import (WAVEFORM_SINE, WAVEFORM_TRIANGULAR,
@@ -240,7 +242,7 @@ def tremolo(duration: float = 2, tremolo_freq: float = 2,
     return t
 
 
-def _lines(name, given):
+def _lines(name: str, given: Any) -> list[list[Any]]:
     """`given` as tremolos' lines of segments, refused by `name` if not.
 
     One number, or one line of them, was read as lines and failed in
@@ -255,7 +257,7 @@ def _lines(name, given):
         ) from None
 
 
-def _segment(values, name, line, segment):
+def _segment(values: Any, name: str, line: int, segment: int) -> Any:
     """`values[line][segment]`, or a refusal that says which is missing.
 
     Each argument of :func:`tremolos` is laid out as its durations are,

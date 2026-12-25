@@ -39,7 +39,7 @@ import re
 import shutil
 import subprocess
 import tempfile
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -48,6 +48,9 @@ from numpy.typing import ArrayLike, NDArray
 
 if TYPE_CHECKING:
     import parselmouth
+
+    #: Semitones off a note, at each of the times it is asked for.
+    Contour = Callable[[NDArray[np.float64]], NDArray[np.float64]]
 
 #: The programs that can say a syllable, in the order they are preferred.
 SPEAKERS = ("espeak-ng", "espeak")
@@ -153,7 +156,7 @@ def speaker() -> str | None:
     return None
 
 
-def missing_requirements(effect=None) -> list[str]:
+def missing_requirements(effect: str | None = None) -> list[str]:
     """What this backend needs and cannot find: a speaker, and Parselmouth.
 
     Parameters
@@ -180,7 +183,7 @@ def missing_requirements(effect=None) -> list[str]:
     return missing
 
 
-def require(effect=None) -> None:
+def require(effect: str | None = None) -> None:
     """Raise RuntimeError naming what this backend needs for `effect` and
     lacks."""
     missing = missing_requirements(effect)
@@ -199,7 +202,7 @@ def _flite_voices() -> list[str]:
     return listed.partition(":")[2].split()
 
 
-def _require_flite_voice(lang) -> None:
+def _require_flite_voice(lang: str) -> None:
     """Raise ValueError unless `lang` names one of flite's voices.
 
     flite says a syllable in a voice it lacks in its default one, and says
@@ -293,8 +296,10 @@ def held_syllables(text: str) -> list[tuple[str, int]]:
     return held
 
 
-def sing(text, notes, durs, M="4/4", L="1/4", Q=120, reference=60,
-         lang="en", transpose=-12, effect=None) -> NDArray[np.float64]:
+def sing(text: str, notes: Sequence[int], durs: Sequence[float | str],
+         M: str = "4/4", L: str = "1/4", Q: str | float = 120,
+         reference: int = 60, lang: str = "en", transpose: float = -12,
+         effect: str | None = None) -> NDArray[np.float64]:
     """Sing a line of text to a melody, a syllable a note or held over more.
 
     The parameters are those of :func:`~music.singing.perform.sing`, which
@@ -357,16 +362,13 @@ def sing(text, notes, durs, M="4/4", L="1/4", Q=120, reference=60,
     edges = np.round(np.cumsum([0.0] + lengths) * RATE).astype(np.int64)
     line = np.zeros(int(edges[-1]))
     reverberant = effect in ("tremolo", "melt")
-    if effect == "flite":
-        # flite reads no espeak phonemes, and lang names its voice.
-        program, voice, sung = shutil.which("flite"), lang, {}
-    else:
-        program = speaker()
-        voice = _melted(lang) if effect == "melt" else lang
-        # A syllable said without a vowel is sung with a schwa.
-        sung = sung_phonemes(program, voice, [
-            said for said in (_clean(word) for word, _ in words) if said])
+    program = shutil.which("flite") if effect == "flite" else speaker()
     assert program is not None  # require() found it
+    voice = _melted(lang) if effect == "melt" else lang
+    # A syllable said without a vowel is sung with a schwa; but flite reads
+    # no espeak phonemes, and lang names its voice.
+    sung = {} if effect == "flite" else sung_phonemes(program, voice, [
+        said for said in (_clean(word) for word, _ in words) if said])
     with tempfile.TemporaryDirectory() as scratch:
         following = 0
         for word, count in words:
@@ -401,7 +403,7 @@ def sing(text, notes, durs, M="4/4", L="1/4", Q=120, reference=60,
     return line / peak if peak else line
 
 
-def _melted(lang):
+def _melted(lang: str) -> str:
     """The voice the melt effect sings with: `lang`, in the variant
     :data:`MELT_VARIANT` unless it names one."""
     return lang if "+" in lang else f"{lang}+{MELT_VARIANT}"
@@ -412,7 +414,8 @@ def _clean(word: str) -> str:
     return re.sub(r"[^\w']", "", word)
 
 
-def _speak(program, syllable, voice, path, speed=None):
+def _speak(program: str, syllable: str, voice: str, path: Path,
+           speed: int | None = None) -> parselmouth.Sound:
     """`syllable` said by `program` in `voice`, trimmed of its silence:
     at `speed` words a minute if one is given, and the program is espeak.
     """
@@ -436,7 +439,8 @@ def _speak(program, syllable, voice, path, speed=None):
                               preserve_times=False)
 
 
-def _command(program, syllable, voice, path, speed=None):
+def _command(program: str, syllable: str, voice: str, path: Path,
+             speed: int | None = None) -> list[str]:
     """What has `program` say `syllable` in `voice`, into `path`: flite
     names its voice, its text and its output otherwise than espeak, and
     has no `speed` to be asked for."""
@@ -568,7 +572,9 @@ def _nucleus_from_frames(times: ArrayLike, frequencies: ArrayLike,
     return (start, end) if end - start >= 0.03 - 1e-12 else None
 
 
-def _sung(sound, frequency, seconds, *, region=None, vibrato=None):
+def _sung(sound: parselmouth.Sound, frequency: float, seconds: float, *,
+          region: tuple[float, float] | None = None,
+          vibrato: Contour | None = None) -> NDArray[np.float64]:
     """`sound` held at `frequency` and made `seconds` long, at RATE.
 
     Only the voiced stretch is lengthened, so a consonant keeps the length
@@ -665,8 +671,8 @@ def _vibrato(times: ArrayLike, freq: float = VIBRATO_FREQ,
     return dev * grown * np.sin(2 * np.pi * freq * (times - delay))
 
 
-def _contour(notes, edges, shift=1.0
-             ) -> Callable[[NDArray[np.float64]], NDArray[np.float64]]:
+def _contour(notes: Sequence[float], edges: NDArray[np.float64],
+             shift: float = 1.0) -> Contour:
     """How many semitones off its first note a syllable is sung, by time.
 
     `notes` are the notes the syllable is sung over, and `edges` when each
@@ -684,7 +690,8 @@ def _contour(notes, edges, shift=1.0
                           + _glided(times / shift, notes, edges))
 
 
-def _glided(times: ArrayLike, notes, edges,
+def _glided(times: ArrayLike, notes: Sequence[float],
+            edges: NDArray[np.float64],
             glide: float = GLIDE) -> NDArray[np.float64]:
     """How many semitones off its first note a held syllable is at `times`.
 
@@ -710,8 +717,7 @@ def _glided(times: ArrayLike, notes, edges,
 
 
 def _vibrated(frequency: float, seconds: float, total: float,
-              points: list,
-              vibrato: Callable[[NDArray[np.float64]], NDArray[np.float64]]
+              points: list, vibrato: Contour
               ) -> list[tuple[float, float]]:
     """The pitch tier that sings `vibrato` in the syllable as it is sung.
 
@@ -746,7 +752,7 @@ def _warp(points: list, total: float
     return said, sung
 
 
-def _padded(sound, seconds):
+def _padded(sound: parselmouth.Sound, seconds: float) -> parselmouth.Sound:
     """`sound` followed by `seconds` of silence."""
     import parselmouth
 
@@ -756,7 +762,7 @@ def _padded(sound, seconds):
                              rate)
 
 
-def _fit(samples, count):
+def _fit(samples: NDArray[np.float64], count: int) -> NDArray[np.float64]:
     """`samples` made exactly `count` long, faded in and out."""
     fitted = np.zeros(count)
     fitted[:min(count, len(samples))] = samples[:count]
@@ -768,7 +774,7 @@ def _fit(samples, count):
     return fitted
 
 
-def _trembling(samples):
+def _trembling(samples: NDArray[np.float64]) -> NDArray[np.float64]:
     """`samples` with eCantorix's tremolo, from their own start, as sox
     gave each syllable its own."""
     from ..core.synths.envelopes import tremolo
@@ -777,7 +783,8 @@ def _trembling(samples):
                    max_db_dev=TREMOLO_DB, sample_rate=RATE)
 
 
-def _resampled(samples, ratio):
+def _resampled(samples: NDArray[np.float64], ratio: float
+               ) -> NDArray[np.float64]:
     """`samples` played `ratio` times as fast, as tape would be, back at
     :data:`RATE`: pitch and formants up by `ratio`, the length down."""
     import parselmouth
@@ -787,7 +794,7 @@ def _resampled(samples, ratio):
                 50).values[0]
 
 
-def _reverberated(line):
+def _reverberated(line: NDArray[np.float64]) -> NDArray[np.float64]:
     """`line` in a room, in stereo, ringing :data:`TAIL` seconds past it.
 
     Both channels have the direct sound and a reverberation of their own,
@@ -813,7 +820,8 @@ def _reverberated(line):
     return np.array(channels)
 
 
-def _convolved(signal, response, length):
+def _convolved(signal: NDArray[np.float64], response: NDArray[np.float64],
+               length: int) -> NDArray[np.float64]:
     """The first `length` samples of `signal` convolved with `response`,
     by FFT: numpy's convolve takes seconds over a sung line."""
     needed = max(len(signal) + len(response) - 1, length)

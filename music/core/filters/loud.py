@@ -1,5 +1,6 @@
 """Loudness envelope filters and helpers."""
 from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -151,7 +152,7 @@ def loud(duration: float = 2, trans_dev: float = 10, alpha: float = 1,
     return e
 
 
-def _per_transition(given, name, transitions):
+def _per_transition(given: Any, name: str, transitions: int) -> Sequence[Any]:
     """`given` as an entry for each of `transitions`.
 
     One value serves them all, as :func:`adsr` takes one `alpha` for its

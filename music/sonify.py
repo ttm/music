@@ -16,12 +16,13 @@ import csv
 import json
 import shutil
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 from music.mcp import Tools
 
 
-def _column(path, name):
+def _column(path: str | Path, name: str) -> list[float]:
     """The finite numbers under `name` in the CSV at `path`.
 
     Blank cells are skipped; anything else that is not a number is
@@ -47,7 +48,7 @@ def _column(path, name):
     return values
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     """Turn one CSV column into a melody and write it to a WAV file.
 
     Parameters

@@ -1,5 +1,6 @@
 """Module for the synthesis of noises and silences."""
 import math
+from typing import Any
 from numbers import Real
 import numpy as np
 from numpy.typing import NDArray
@@ -7,7 +8,7 @@ from ..functions import normalize_mono
 from ..._rate import render_length, resolve_rate
 
 
-def _random(seed):
+def _random(seed: int | None) -> Any:
     """Where to draw from: NumPy's global random state, or a generator of
     its own seeded with `seed`, which draws the same again and leaves the
     global state alone. Both have ``uniform`` and ``random``."""
@@ -216,7 +217,8 @@ def noise(noise_type: str | float = "brown", duration: float = 2,
     return normalize_mono(noise_vector)
 
 
-def _band(low, high, length, sample_rate):
+def _band(low: float, high: float, length: int, sample_rate: int
+          ) -> tuple[int, int]:
     """The coefficients from `low` to `high` Hz, both ends included.
 
     Returns the first index and one past the last, as a slice takes them.

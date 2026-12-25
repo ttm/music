@@ -156,7 +156,9 @@ def localize(sonic_vector: ArrayLike | None = None,
     return s
 
 
-def _delayed(signal, delay, start=0, held=0, count=None):
+def _delayed(signal: NDArray[np.float64], delay: NDArray[np.float64],
+             start: int = 0, held: int = 0, count: int | None = None
+             ) -> NDArray[np.float64]:
     """Read `signal` `delay` samples ago, for a delay that need not be whole.
 
     Cubic Hermite (Catmull-Rom) interpolation between the four samples
@@ -191,7 +193,7 @@ def _delayed(signal, delay, start=0, held=0, count=None):
     index = np.floor(position).astype(np.int64)
     fraction = position - index
 
-    def tap(offset):
+    def tap(offset: int) -> NDArray[np.float64]:
         # Silence outside the signal: the far ear hears nothing until the
         # sound reaches it. Reading the nearest sample there held the
         # first one for the whole delay, so a click at the start reached
@@ -208,7 +210,8 @@ def _delayed(signal, delay, start=0, held=0, count=None):
                 3 * (at - after) + beyond - before)))
 
 
-def _heard(start, stop, count, zeta, air_temp, sample_rate):
+def _heard(start: int, stop: int, count: int, zeta: float, air_temp: float,
+           sample_rate: int) -> tuple[int, int]:
     """The samples of a sound that `start` to `stop` of it, placed, read.
 
     The far ear hears the sound late by the distance between the ears at
@@ -223,8 +226,12 @@ def _heard(start, stop, count, zeta, air_temp, sample_rate):
     return (int(max(0, start - late - 4)), int(min(count, stop + late + 4)))
 
 
-def _localize_positions(sonic_vector, xpos, ypos, zeta, air_temp,
-                        sample_rate, start=0, held=0, count=None):
+def _localize_positions(sonic_vector: NDArray[np.float64],
+                        xpos: NDArray[np.float64],
+                        ypos: NDArray[np.float64], zeta: float,
+                        air_temp: float, sample_rate: int, start: int = 0,
+                        held: int = 0, count: int | None = None
+                        ) -> NDArray[np.float64]:
     """Apply the binaural cues of an arbitrary per-sample trajectory.
 
     :func:`localize_linear` walks a straight line and

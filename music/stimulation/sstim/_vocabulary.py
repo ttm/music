@@ -97,7 +97,7 @@ def significant(graph: Graph, also: Iterable[URIRef] = ()) -> set:
 
 def difference(found: set, expected: set) -> str:
     """A few of the statements that differ, to say why a graph is refused."""
-    def shown(triples):
+    def shown(triples: set) -> str:
         """Up to three of `triples`, as N-Triples, in a fixed order."""
         return "; ".join(sorted(" ".join(term.n3() for term in triple)
                                 for triple in triples)[:3])

@@ -7,7 +7,7 @@ import math
 import os
 import shutil
 import subprocess
-from collections.abc import Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from fractions import Fraction
 from pathlib import Path
@@ -304,7 +304,7 @@ def sing(text: str = "Joy-ful, joy-ful, we a-dore thee, "
     return _at_the_default_rate(normalize_mono(samples))
 
 
-def _at_the_default_rate(line):
+def _at_the_default_rate(line: NDArray[np.float64]) -> NDArray[np.float64]:
     """`line`, sung at :data:`RATE`, at :func:`music.get_sample_rate`'s.
 
     Resampled by FFT, which is band-limited interpolation: the spectrum
@@ -342,7 +342,7 @@ def _at_the_default_rate(line):
     return resampled / peak if peak else resampled
 
 
-def _require_flite(lang):
+def _require_flite(lang: str) -> None:
     """flite and bc, which the flite effect runs, and a voice flite has.
 
     The effect has the engine say each syllable with flite rather than
@@ -362,7 +362,7 @@ def _require_flite(lang):
 
 
 @contextmanager
-def _one_render_at_a_time(cache):
+def _one_render_at_a_time(cache: Path) -> Iterator[None]:
     """Hold the cache while one render reads and writes its fixed files.
 
     The engine renders into ``achant.abc``, ``achant.mid`` and
@@ -385,7 +385,7 @@ def _one_render_at_a_time(cache):
         os.close(handle)
 
 
-def _prepare_cache(engine, cache):
+def _prepare_cache(engine: Path, cache: Path) -> None:
     """Put in the cache what the engine reads from it when it sings.
 
     Its Makefile; the effects' files, which the configuration loads by a
@@ -410,7 +410,7 @@ def _prepare_cache(engine, cache):
                             dirs_exist_ok=True)
 
 
-def _espeak_data():
+def _espeak_data() -> Path | None:
     """Where espeak keeps its data, as its version line says, or None."""
     result = subprocess.run(['espeak', '--version'], capture_output=True,
                             text=True)
@@ -418,13 +418,15 @@ def _espeak_data():
     return Path(found.group(1).strip()) if found else None
 
 
-def _tail(*outputs, lines=20):
+def _tail(*outputs: str | None, lines: int = 20) -> str:
     """The last lines of what a command printed, to put in an error."""
     text = '\n'.join(output for output in outputs if output)
     return '\n'.join(text.strip().splitlines()[-lines:])
 
 
-def write_abc(text, notes, durs, M='4/4', L='1/4', Q=120, K='C', reference=60):
+def write_abc(text: str, notes: Sequence[int], durs: Sequence[float | str],
+              M: str = '4/4', L: str = '1/4', Q: str | float = 120,
+              K: str = 'C', reference: int = 60) -> None:
     """Write the melody and its lyric as ABC notation in the cache.
 
     The engine reads ``achant.abc`` from the singing cache; the
@@ -441,14 +443,14 @@ def write_abc(text, notes, durs, M='4/4', L='1/4', Q=120, K='C', reference=60):
     text_ += 'Q:{}\n'.format(_abc_tempo(L, Q))
     text_ += 'V:1\n'
     text_ += 'K:{}\n'.format(K)
-    notes = translate_to_abc(notes, durs, reference)
-    text_ += notes + "\nw: " + abc_lyric(text)
+    melody = translate_to_abc(notes, durs, reference)
+    text_ += melody + "\nw: " + abc_lyric(text)
     fname = cache_dir() / "achant.abc"
     with open(fname, 'w') as f:
         f.write(text_)
 
 
-def _abc_tempo(L, Q):
+def _abc_tempo(L: str, Q: str | float) -> str:
     """``Q`` as the score's ``Q:`` field: a number with its beat, ``L``.
 
     ABC reads a bare ``Q:120`` as 120 units of ``L`` a minute, and so does
@@ -459,7 +461,7 @@ def _abc_tempo(L, Q):
     if isinstance(Q, Real) and not isinstance(Q, bool):
         tempo = float(Q)
         return f'{L}={int(tempo) if tempo.is_integer() else tempo}'
-    return Q
+    return str(Q)
 
 
 #: A rest, a syllable of punctuation alone, as the psola backend reads it:
@@ -469,7 +471,7 @@ def _abc_tempo(L, Q):
 _REST = re.compile(r"(?<![^\s_-])[^\w'\s~*|\\-]+(?![^\s_-])")
 
 
-def abc_lyric(text):
+def abc_lyric(text: str) -> str:
     """`text` as ABC's ``w:`` line, for abc2midi to align as it is sung.
 
     abc2midi drops what a syllable begins with up to its first letter
@@ -504,7 +506,8 @@ def abc_lyric(text):
     return _REST.sub(lambda rest: '~' + rest.group(), text)
 
 
-def translate_to_abc(notes, durs, reference):
+def translate_to_abc(notes: Sequence[int], durs: Sequence[float | str],
+                     reference: int) -> str:
     """Render pitches and durations as an ABC notation fragment.
 
     Parameters
@@ -538,9 +541,9 @@ def translate_to_abc(notes, durs, reference):
         raise ValueError(
             f"got {len(notes)} notes and {len(durs)} durations; "
             f"there must be exactly one duration per note")
-    durs = [_abc_length(i) for i in durs]
-    notes = converter.convert(notes, reference)
-    return ''.join([i + j for i, j in zip(notes, durs)])
+    lengths = [_abc_length(i) for i in durs]
+    names = converter.convert(notes, reference)
+    return ''.join([i + j for i, j in zip(names, lengths)])
 
 
 #: What a syllable is sung on: a vowel of the IPA, as espeak writes them,
@@ -548,7 +551,8 @@ def translate_to_abc(notes, durs, reference):
 _NUCLEUS = re.compile('[aeiouyæøœɐɑɒɔəɘɛɜɞɤɪɨɯɵɶʉʊʌʏᵻɚɝ̩]')
 
 
-def sung_phonemes(program, voice, syllables):
+def sung_phonemes(program: str, voice: str, syllables: Iterable[str]
+                  ) -> dict[str, str]:
     """The phonemes to sing each syllable espeak says without a vowel.
 
     espeak says a syllable as it is spoken, and spoken French leaves the e
@@ -585,7 +589,8 @@ def sung_phonemes(program, voice, syllables):
     return sung
 
 
-def _transcribe(program, voice, text, notation):
+def _transcribe(program: str, voice: str, text: str, notation: str
+                ) -> str | None:
     """`text` as `program` says it in `voice`, written in `notation`.
 
     ``"--ipa"`` for the IPA, ``"-x"`` for espeak's phoneme mnemonics;
@@ -603,7 +608,7 @@ def _transcribe(program, voice, text, notation):
     return ''.join(result.stdout.split())
 
 
-def _edit_syllables(sung):
+def _edit_syllables(sung: Mapping[str, str]) -> str:
     """Perl that has eCantorix sing each syllable of `sung` as mapped.
 
     The engine hands ``$EDIT_SYLLABLES`` each syllable as abc2midi wrote
@@ -618,13 +623,13 @@ def _edit_syllables(sung):
             '$_ .= $sung{$said} if exists $sung{$said}; };')
 
 
-def _perl_string(text):
+def _perl_string(text: str) -> str:
     """`text` as a single-quoted Perl string, in which only ``\\\\`` and
     ``\\'`` are read as anything but themselves."""
     return "'" + text.replace('\\', '\\\\').replace("'", "\\'") + "'"
 
 
-def _note_length(duration):
+def _note_length(duration: float | str) -> Fraction:
     """A note's duration in units of ``L``, as a fraction.
 
     A number is that many units, and a negative one ``-n`` is ``1/n``, the
@@ -669,7 +674,7 @@ def _note_length(duration):
 _ABC_LENGTH = re.compile(r'(\d*)(/*)(\d*)')
 
 
-def unit_seconds(L='1/4', Q=120):
+def unit_seconds(L: str = '1/4', Q: str | float = 120) -> Fraction:
     """How long one unit of ``L`` lasts, in seconds, at the tempo ``Q``.
 
     Parameters
@@ -783,7 +788,7 @@ def _meter(M: str) -> tuple[int, int]:
     return int(beats), int(unit)
 
 
-def _abc_fraction(text, name):
+def _abc_fraction(text: object, name: str) -> Fraction:
     """A positive fraction such as ``1/4``, for `name`, or an error."""
     try:
         value = Fraction(str(text).strip())
@@ -795,7 +800,7 @@ def _abc_fraction(text, name):
     return value
 
 
-def _abc_length(duration):
+def _abc_length(duration: float | str) -> str:
     """A duration in units of ``L``, as ABC writes a note's length.
 
     A number is written as its fraction, which is what ABC takes: 2 as
@@ -828,10 +833,10 @@ class Notes:
     #: Filled by make_dict, which __init__ calls.
     notes_dict: dict[int, str] | None
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.make_dict()
 
-    def make_dict(self):
+    def make_dict(self) -> None:
         """Build the table from MIDI note number to ABC note name."""
         # Every name has its accidental, the natural sign included: an
         # unmarked E or B took the key's flat, so K="F" sang B as B flat.
@@ -855,7 +860,7 @@ class Notes:
         self.notes_dict = dict(zip(range(12, 97), notes_all[:85],
                                    strict=True))
 
-    def convert(self, notes, reference):
+    def convert(self, notes: Sequence[int], reference: int) -> list[str]:
         """Name each note, given in semitones above ``reference``.
 
         Raises

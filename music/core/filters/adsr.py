@@ -16,7 +16,7 @@ _RENAMED = {'attack_duration': 'attack_ms', 'decay_duration': 'decay_ms',
             'release_duration': 'release_ms', 'to_zero': 'to_zero_ms'}
 
 
-def _per_stage(value, stages, name):
+def _per_stage(value: Any, stages: int, name: str) -> tuple[Any, ...]:
     """`value` for each of `stages` stages: one value for all, or one each.
 
     The docstring has offered both forms since MASS, whose reference

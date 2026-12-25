@@ -30,7 +30,8 @@ __all__ = [
 ]
 
 
-def _sample_count(duration, number_of_samples, sample_rate):
+def _sample_count(duration: float, number_of_samples: int | None,
+                  sample_rate: int) -> int:
     """The length to render, in samples.
 
     ``number_of_samples`` wins over ``duration`` when given, which is the
@@ -42,7 +43,7 @@ def _sample_count(duration, number_of_samples, sample_rate):
     return render_length(duration, sample_rate, number_of_samples)
 
 
-def _below_nyquist(sample_rate, **tones):
+def _below_nyquist(sample_rate: int, **tones: float) -> None:
     """Refuse a tone the rate cannot hold, by the name that set it.
 
     A table is read at a tone's frequency however high it is, and a tone
@@ -60,7 +61,8 @@ def _below_nyquist(sample_rate, **tones):
                 f"and it would sound folded back, at another frequency")
 
 
-def _beat_tones(carrier_freq, beat_freq, sample_rate):
+def _beat_tones(carrier_freq: float, beat_freq: float, sample_rate: int
+                ) -> tuple[float, float]:
     """The two tones of a beat, refused unless both lie in the band.
 
     One above the Nyquist frequency folds back, as any tone does, and
@@ -92,14 +94,14 @@ class Run(NamedTuple):
     between: Callable[[int, int], NDArray[np.float64]]
 
 
-def _whole(run):
+def _whole(run: Run) -> NDArray[np.float64]:
     """Every sample of `run`."""
     if run.length < 1:
         return _nothing(run.channels)
     return run.between(0, run.length)
 
 
-def _nothing(channels):
+def _nothing(channels: int) -> NDArray[np.float64]:
     """Zero samples, in the shape the routine would otherwise return.
 
     A zero or negative count answers with nothing, which is what every
@@ -119,7 +121,8 @@ def _nothing(channels):
     return np.zeros((channels, 0)) if channels > 1 else np.array([])
 
 
-def _oscillator(waveform_table, freq, stop, sample_rate, start=0):
+def _oscillator(waveform_table: ArrayLike, freq: float, stop: int,
+                sample_rate: int, start: int = 0) -> NDArray[np.float64]:
     """One period-indexed lookup of ``waveform_table`` at ``freq``.
 
     The modulators below are read from a table rather than from
@@ -234,14 +237,16 @@ def binaural_beats(carrier_freq: float = 200.0, beat_freq: float = 10.0,
         number_of_samples, sample_rate))
 
 
-def _binaural_beats(carrier_freq, beat_freq, duration, waveform_table,
-                    number_of_samples, sample_rate):
+def _binaural_beats(carrier_freq: float, beat_freq: float, duration: float,
+                    waveform_table: ArrayLike,
+                    number_of_samples: int | None,
+                    sample_rate: int | None) -> Run:
     """:func:`binaural_beats`, as a `Run`."""
     sample_rate = resolve_rate(sample_rate)
     lower, upper = _beat_tones(carrier_freq, beat_freq, sample_rate)
     count = _sample_count(duration, number_of_samples, sample_rate)
 
-    def between(start, stop):
+    def between(start: int, stop: int) -> NDArray[np.float64]:
         return np.vstack([
             _oscillator(waveform_table, freq, stop, sample_rate, start)
             for freq in (lower, upper)])
@@ -347,14 +352,16 @@ def monaural_beats(carrier_freq: float = 200.0, beat_freq: float = 10.0,
         number_of_samples, sample_rate))
 
 
-def _monaural_beats(carrier_freq, beat_freq, duration, waveform_table,
-                    number_of_samples, sample_rate):
+def _monaural_beats(carrier_freq: float, beat_freq: float, duration: float,
+                    waveform_table: ArrayLike,
+                    number_of_samples: int | None,
+                    sample_rate: int | None) -> Run:
     """:func:`monaural_beats`, as a `Run`."""
     sample_rate = resolve_rate(sample_rate)
     low, high = _beat_tones(carrier_freq, beat_freq, sample_rate)
     count = _sample_count(duration, number_of_samples, sample_rate)
 
-    def between(start, stop):
+    def between(start: int, stop: int) -> NDArray[np.float64]:
         lower = _oscillator(waveform_table, low, stop, sample_rate, start)
         upper = _oscillator(waveform_table, high, stop, sample_rate, start)
         return (lower + upper) / 2
@@ -486,9 +493,11 @@ def isochronic_tones(carrier_freq: float = 200.0, pulse_rate: float = 10.0,
         waveform_table, number_of_samples, sample_rate))
 
 
-def _isochronic_tones(carrier_freq, pulse_rate, duty_cycle, duration,
-                      ramp_duration, waveform_table, number_of_samples,
-                      sample_rate):
+def _isochronic_tones(carrier_freq: float, pulse_rate: float,
+                      duty_cycle: float, duration: float,
+                      ramp_duration: float, waveform_table: ArrayLike,
+                      number_of_samples: int | None,
+                      sample_rate: int | None) -> Run:
     """:func:`isochronic_tones`, as a `Run`."""
     sample_rate = resolve_rate(sample_rate)
     if pulse_rate <= 0:
@@ -504,7 +513,7 @@ def _isochronic_tones(carrier_freq, pulse_rate, duty_cycle, duration,
     count = _sample_count(duration, number_of_samples, sample_rate)
     ramp = sample_count(ramp_duration, sample_rate)
 
-    def between(start, stop):
+    def between(start: int, stop: int) -> NDArray[np.float64]:
         tone = _oscillator(waveform_table, carrier_freq, stop, sample_rate,
                            start)
         # Periods gone by, and the fraction gone by of the one running. Both
@@ -631,10 +640,12 @@ def amplitude_modulation(
         sample_rate))
 
 
-def _amplitude_modulation(carrier_freq, modulation_freq, modulation_depth,
-                          duration, waveform_table,
-                          modulation_waveform_table, number_of_samples,
-                          sample_rate):
+def _amplitude_modulation(carrier_freq: float, modulation_freq: float,
+                          modulation_depth: float, duration: float,
+                          waveform_table: ArrayLike,
+                          modulation_waveform_table: ArrayLike,
+                          number_of_samples: int | None,
+                          sample_rate: int | None) -> Run:
     """:func:`amplitude_modulation`, as a `Run`."""
     sample_rate = resolve_rate(sample_rate)
     if not 0 <= modulation_depth <= 1:
@@ -646,7 +657,7 @@ def _amplitude_modulation(carrier_freq, modulation_freq, modulation_depth,
     _below_nyquist(sample_rate, carrier_freq=carrier_freq)
     count = _sample_count(duration, number_of_samples, sample_rate)
 
-    def between(start, stop):
+    def between(start: int, stop: int) -> NDArray[np.float64]:
         tone = _oscillator(waveform_table, carrier_freq, stop, sample_rate,
                            start)
         if not modulation_freq:
@@ -762,10 +773,12 @@ def frequency_modulation(
         sample_rate))
 
 
-def _frequency_modulation(carrier_freq, modulation_freq,
-                          frequency_deviation, duration, waveform_table,
-                          modulation_waveform_table, number_of_samples,
-                          sample_rate):
+def _frequency_modulation(carrier_freq: float, modulation_freq: float,
+                          frequency_deviation: float, duration: float,
+                          waveform_table: ArrayLike,
+                          modulation_waveform_table: ArrayLike,
+                          number_of_samples: int | None,
+                          sample_rate: int | None) -> Run:
     """:func:`frequency_modulation`, as a `Run`."""
     sample_rate = resolve_rate(sample_rate)
     if modulation_freq < 0:
@@ -776,7 +789,7 @@ def _frequency_modulation(carrier_freq, modulation_freq,
     table = np.asarray(waveform_table, dtype=np.float64)
     length = len(table)
 
-    def shifts(start, stop):
+    def shifts(start: int, stop: int) -> NDArray[np.float64]:
         instantaneous = np.full(stop - start, float(carrier_freq))
         if modulation_freq:
             # As in amplitude_modulation: a table held still at a nonzero
@@ -788,7 +801,7 @@ def _frequency_modulation(carrier_freq, modulation_freq,
 
     phase = _phase_of(shifts, length)
 
-    def between(start, stop):
+    def between(start: int, stop: int) -> NDArray[np.float64]:
         return _read(table, phase(start, stop))
     return Run(count, 1, between)
 
@@ -919,9 +932,12 @@ def modulated_noise(noise_type: str | float = 'pink',
         seed))
 
 
-def _modulated_noise(noise_type, modulation_freq, modulation_depth, duration,
-                     min_freq, max_freq, modulation_waveform_table,
-                     number_of_samples, sample_rate, seed):
+def _modulated_noise(noise_type: str | float, modulation_freq: float,
+                     modulation_depth: float, duration: float,
+                     min_freq: float, max_freq: float,
+                     modulation_waveform_table: ArrayLike,
+                     number_of_samples: int | None,
+                     sample_rate: int | None, seed: int | None) -> Run:
     """:func:`modulated_noise`, as a `Run` that holds the whole noise."""
     sample_rate = resolve_rate(sample_rate)
     if not 0 <= modulation_depth <= 1:
@@ -938,7 +954,7 @@ def _modulated_noise(noise_type, modulation_freq, modulation_depth, duration,
     bed = noise(noise_type=noise_type, min_freq=min_freq, max_freq=max_freq,
                 number_of_samples=count, sample_rate=sample_rate, seed=seed)
 
-    def between(start, stop):
+    def between(start: int, stop: int) -> NDArray[np.float64]:
         if not modulation_freq:
             return bed[start:stop]
         modulator = _oscillator(modulation_waveform_table, modulation_freq,
@@ -1087,9 +1103,12 @@ def spatial_motion(carrier_freq: float = 200.0, motion_rate: float = 0.2,
         sample_rate))
 
 
-def _spatial_motion(carrier_freq, motion_rate, duration, theta1, theta2,
-                    dist, sonic_vector, waveform_table, zeta, air_temp,
-                    number_of_samples, sample_rate):
+def _spatial_motion(carrier_freq: float, motion_rate: float, duration: float,
+                    theta1: float, theta2: float, dist: float,
+                    sonic_vector: ArrayLike | None,
+                    waveform_table: ArrayLike, zeta: float, air_temp: float,
+                    number_of_samples: int | None,
+                    sample_rate: int | None) -> Run:
     """:func:`spatial_motion`, as a `Run`."""
     _require_ears(zeta)
     sample_rate = resolve_rate(sample_rate)
@@ -1100,7 +1119,7 @@ def _spatial_motion(carrier_freq, motion_rate, duration, theta1, theta2,
         _below_nyquist(sample_rate, carrier_freq=carrier_freq)
         count = _sample_count(duration, number_of_samples, sample_rate)
 
-        def source(start, stop):
+        def source(start: int, stop: int) -> NDArray[np.float64]:
             return _oscillator(waveform_table, carrier_freq, stop,
                                sample_rate, start)
     else:
@@ -1111,10 +1130,10 @@ def _spatial_motion(carrier_freq, motion_rate, duration, theta1, theta2,
                 f"shape {moved.shape}")
         count = len(moved)
 
-        def source(start, stop):
+        def source(start: int, stop: int) -> NDArray[np.float64]:
             return moved[start:stop]
 
-    def between(start, stop):
+    def between(start: int, stop: int) -> NDArray[np.float64]:
         # The azimuth is triangular in time: one cycle runs theta1 to theta2
         # and back, so `progress` rises from 0 to 1 and falls again.
         phase = (np.arange(start, stop) * motion_rate / sample_rate) % 1.0
@@ -1127,7 +1146,7 @@ def _spatial_motion(carrier_freq, motion_rate, duration, theta1, theta2,
     return Run(count, 2, between)
 
 
-def _defaults(stimulus):
+def _defaults(stimulus: Callable[..., Any]) -> dict[str, Any]:
     """What each parameter of `stimulus` is when it is not given."""
     return {name: parameter.default for name, parameter
             in inspect.signature(stimulus).parameters.items()}
@@ -1153,7 +1172,8 @@ _RUNS: tuple[tuple[Callable[..., Any], Callable[..., Run],
 _ARRAYS = {'waveform_table', 'modulation_waveform_table', 'sonic_vector'}
 
 
-def _run_of(stimulus, parameters, count, sample_rate):
+def _run_of(stimulus: Any, parameters: dict[str, Any], count: int,
+            sample_rate: int) -> Run | None:
     """`count` samples of `stimulus` as a `Run`, or None if it has none.
 
     A callable from elsewhere has none, and is rendered whole. So is one of

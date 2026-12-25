@@ -220,7 +220,7 @@ class Bonds:
     17640
     """
 
-    def __init__(self, **relations) -> None:
+    def __init__(self, **relations: Any) -> None:
         unknown = set(relations) - set(BINDABLE)
         if unknown:
             raise ValueError(

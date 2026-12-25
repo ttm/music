@@ -169,7 +169,8 @@ def tuning_ambience(tuning: Iterable[float] = (660, 440, 440 * 2 / 3,
     if count < 1:
         return np.array([])
 
-    def read(freq, phase, table):
+    def read(freq: float, phase: float, table: ArrayLike
+             ) -> NDArray[np.float64]:
         return note_with_phase(freq, phase=phase, waveform_table=table,
                                number_of_samples=count,
                                sample_rate=sample_rate)

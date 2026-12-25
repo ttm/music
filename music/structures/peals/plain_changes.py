@@ -8,9 +8,15 @@ References
        https://www.gutenberg.org/files/18567/18567-h/18567-h.htm
 """
 
+from collections.abc import Collection, Sequence
+from typing import TYPE_CHECKING, Any
+
 from ..._warn import warn
 from .._sympy import combinatorics
 from .base import _acted
+
+if TYPE_CHECKING:
+    from sympy.combinatorics import Permutation
 
 
 class PlainChanges:
@@ -41,7 +47,8 @@ class PlainChanges:
     peal_sequence: list
     peals: dict
 
-    def __init__(self, nelements=4, nhunts=None, hunts=None):
+    def __init__(self, nelements: int = 4, nhunts: int | None = None,
+                 hunts: Any = None) -> None:
         """
         Initializes a PlainChanges object.
 
@@ -67,20 +74,20 @@ class PlainChanges:
         if hunts is not None:
             warn("PlainChanges does not read hunts; the hunts are laid "
                  "out by nhunts")
-        self.domain = None
-        self.acted_peals = None
+        self.domain: Sequence[Any] | None = None
+        self.acted_peals: dict[str, list[Any]] | None = None
         hunts = self.initialize_hunts(nelements, nhunts)
         Permutation = combinatorics().Permutation
         self.nelements = nelements
         self.neutral_perm = Permutation(size=nelements)
         self.neighbor_swaps = [Permutation(i, i + 1, size=nelements)
                                for i in range(nelements - 1)]
-        self.domains = []
+        self.domains: list[Any] = []
         self.perform_peal(nelements, dict(hunts))
         self.hunts = hunts
 
     @staticmethod
-    def saturating_hunts(nelements):
+    def saturating_hunts(nelements: int) -> int:
         """
         Number of hunts that yields a peal over the whole symmetric group.
 
@@ -103,7 +110,9 @@ class PlainChanges:
         """
         return max(1, nelements - 3)
 
-    def initialize_hunts(self, nelements=4, nhunts=None):
+    def initialize_hunts(self, nelements: int = 4,
+                         nhunts: int | None = None
+                         ) -> dict[str, dict[str, Any]]:
         """
         Initializes the hunts dictionary.
 
@@ -159,7 +168,9 @@ class PlainChanges:
                                                   direction="up", next_=next_)
         return hunts_dict
 
-    def perform_peal(self, nelements, hunts=None):
+    def perform_peal(self, nelements: int,
+                     hunts: dict[str, dict[str, Any]] | None = None
+                     ) -> dict[str, dict[str, Any]]:
         """
         Performs a peal.
 
@@ -201,7 +212,9 @@ class PlainChanges:
                       "peal_sequence": peal_sequence}
         return hunts
 
-    def perform_change(self, nelements, hunts, hunt=None):
+    def perform_change(self, nelements: int, hunts: dict[str, dict[str, Any]],
+                       hunt: str | None = None
+                       ) -> tuple["Permutation", dict[str, dict[str, Any]]]:
         """
         Performs a change procedure.
 
@@ -271,7 +284,8 @@ class PlainChanges:
         self.domains += [swap]
         return swap, hunts
 
-    def act(self, domain=None, peal=None):
+    def act(self, domain: Sequence[Any] | None = None,
+            peal: Collection["Permutation"] | None = None) -> list[Any]:
         """
         Acts in a domain using a peal.
 
@@ -300,7 +314,7 @@ class PlainChanges:
             peal = self.peal_direct
         return _acted(peal, domain)
 
-    def act_all(self, domain=None):
+    def act_all(self, domain: Sequence[Any] | None = None) -> None:
         """
         Acts in all peals using a domain.
 

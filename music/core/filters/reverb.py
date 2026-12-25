@@ -175,7 +175,8 @@ def reverb(duration: float = 1.9, first_phase_duration: float = 0.15,
     return result
 
 
-def _convolved(sound, response):
+def _convolved(sound: NDArray[np.float64], response: NDArray[np.float64]
+               ) -> NDArray[np.float64]:
     """`sound` convolved with `response`, through their spectra.
 
     The response lasts as long as the reverberation, 83,790 samples at

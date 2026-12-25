@@ -5,7 +5,8 @@ from numpy.typing import ArrayLike, NDArray
 from ..utils import _two_channels
 
 
-def _scaled(values, factor):
+def _scaled(values: NDArray[np.float64], factor: float
+            ) -> NDArray[np.float64]:
     """Divide by `factor`, or return silence when there is nothing to scale.
 
     A constant signal has no dynamic range: once its offset is removed it

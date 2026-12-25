@@ -1,5 +1,6 @@
 """The package's mark is the knot of its equation, and a sound draws it."""
 
+import itertools
 import pathlib
 import re
 
@@ -94,3 +95,31 @@ def test_a_stereo_sound_draws_the_strand():
     turn = 2 * np.pi * np.arange(480) / 480
     np.testing.assert_allclose(MIDDLE + SIZE * (left - 1j * right),
                                _strand(turn), atol=.25)
+
+
+def test_the_picture_of_a_link_shows_the_mark_as_it_is(logo):
+    image = pytest.importorskip("PIL.Image")
+    from tools.social_preview import MARK
+
+    left, top, width = MARK
+    with image.open(LOGO.with_name("social-preview.png")) as picture:
+        shown = np.asarray(picture.convert("RGB"))
+    shown = shown[top:top + width, left:left + width]
+    # The middle of each pixel, in the units of the SVG.
+    y, x = (np.mgrid[:width, :width] + .5) * 512 / width
+    points = (x + 1j * y).ravel()
+    ground, ink = (list(bytes.fromhex(colour))
+                   for colour in re.findall(r'fill="#(\w{6})"', logo))
+    for colour, inside in (
+            (ink, _drawn(points, logo)),
+            (ground, (np.abs(points - MIDDLE) < 256) & ~_drawn(points, logo))):
+        # A pixel on an edge mixes two colours: leave out those with a
+        # neighbour on the other side, or none.
+        inside = np.pad(inside.reshape(width, width), 1)
+        clear = np.all([np.roll(inside, step, (0, 1)) for step in
+                        itertools.product((-1, 0, 1), repeat=2)], axis=0)
+        clear = clear[1:-1, 1:-1]
+        assert clear.sum() > 1000
+        assert (shown[clear] == colour).all(), (
+            "the mark has changed: run tools/social_preview.py, and upload "
+            "its picture again as the repository's social preview")

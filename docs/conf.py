@@ -128,8 +128,8 @@ ogp_site_url = html_baseurl
 # the same file as the repository's social preview in GitHub's settings.
 ogp_image = "_static/social-preview.png"
 ogp_image_alt = ("The spectrogram of a phrase the package renders, gliding "
-                 "from note to note with a vibrato, beside its name and "
-                 "tagline.")
+                 "from note to note with a vibrato, beside its mark, name "
+                 "and tagline.")
 ogp_custom_meta_tags = [
     '<meta property="og:image:width" content="1280" />',
     '<meta property="og:image:height" content="640" />',

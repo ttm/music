@@ -6,13 +6,14 @@ wherever the repository is linked once it is uploaded as the repository's
 social preview (Settings, Social preview; there is no API for it). It is
 a phrase the package renders, drawn as its spectrogram: one band-limited
 sawtooth line that glides from note to note, each note gaining a vibrato
-a moment after it starts, as a singer's does. Only the lettering is not
-the package's own output.
+a moment after it starts, as a singer's does. Beside it stand the
+package's mark, read from docs/_static/logo.svg, and the lettering.
 
 Run: python tools/social_preview.py --out docs/_static/social-preview.png
 It needs matplotlib, which ``pip install 'music[plot]'`` installs.
 """
 import argparse
+import re
 from pathlib import Path
 
 import numpy as np
@@ -38,6 +39,9 @@ LEAD = 3.4
 #: documentation's teal, rising in lightness with the level.
 RAMP = ("#0b1416", "#0d3a41", "#0e6b76", "#4fbecb", "#dff5f7")
 INK, SECONDARY = "#f0efec", "#c3c2b7"
+LOGO = Path(__file__).resolve().parent.parent / "docs/_static/logo.svg"
+#: Where the mark stands: its left, its top and its width, in pixels.
+MARK = (72, 56, 112)
 
 
 def _taper(n, rise, fall):
@@ -92,6 +96,30 @@ def spectrogram(signal, rate=RATE, size=2048, hop=128, bottom=110.0,
     return np.clip(level - level.max(), floor, 0).T
 
 
+def draw_mark(figure, left, top, width):
+    """Draw the logo: a disc, and outlines turned about its middle."""
+    from matplotlib.patches import Circle, PathPatch
+    from matplotlib.path import Path as Outline
+    from matplotlib.transforms import Affine2D
+
+    svg = LOGO.read_text()
+    middle = (256, 256)
+    # The SVG's y grows downwards from its top, the figure's upwards.
+    place = Affine2D().scale(width / 512, -width / 512).translate(
+        left, HEIGHT - top)
+    ground = re.search(r'<circle [^>]*r="256" fill="(#\w+)"', svg)[1]
+    ink = re.search(r'<g fill="(#\w+)"', svg)[1]
+    figure.add_artist(Circle(middle, 256, facecolor=ground, linewidth=0,
+                             transform=place))
+    for path, turn in re.findall(
+            r'<path d="M([-C\d. ]+)Z"(?: transform="rotate\((\d+))?', svg):
+        points = np.array(re.findall(r"-?[\d.]+", path), float).reshape(-1, 2)
+        codes = [Outline.MOVETO] + [Outline.CURVE4] * (len(points) - 1)
+        turned = Affine2D().rotate_deg_around(*middle, float(turn or 0))
+        figure.add_artist(PathPatch(Outline(points, codes), facecolor=ink,
+                                    linewidth=0, transform=turned + place))
+
+
 def draw(out):
     """Write the preview, WIDTH by HEIGHT pixels, as a PNG at ``out``."""
     import matplotlib
@@ -120,11 +148,12 @@ def draw(out):
         figure.text(72 / WIDTH, 1 - y / HEIGHT, text, color=colour,
                     fontsize=size, va="baseline", ha="left", **style)
 
-    write(262, "music", 104, weight="bold")
-    write(346, "Extreme-fidelity synthesis", 31)
-    write(394, "of musical elements", 31)
-    write(462, "Sound in Python, sample by sample", 20, SECONDARY)
-    write(574, "pip install music", 20, family="DejaVu Sans Mono")
+    draw_mark(figure, *MARK)
+    write(284, "music", 104, weight="bold")
+    write(364, "Extreme-fidelity synthesis", 31)
+    write(412, "of musical elements", 31)
+    write(476, "Sound in Python, sample by sample", 20, SECONDARY)
+    write(580, "pip install music", 20, family="DejaVu Sans Mono")
     Path(out).parent.mkdir(parents=True, exist_ok=True)
     figure.canvas.draw()
     pixels = np.asarray(figure.canvas.buffer_rgba())[..., :3]

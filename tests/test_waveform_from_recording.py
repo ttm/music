@@ -108,6 +108,32 @@ def test_the_highest_pitch_there_is_room_for_is_a_sine(share):
     np.testing.assert_allclose(table, music.WAVEFORM_SINE, rtol=0, atol=1e-9)
 
 
+@pytest.mark.parametrize("periods", [2, 3, 8])
+@pytest.mark.parametrize("count", [3, 6, 8, 9, 14])
+@pytest.mark.parametrize("below", [1e-7, 1e-5, 1e-3])
+def test_the_last_harmonic_there_is_room_for_is_never_lost(periods, count,
+                                                           below):
+    """From a hair sharper it would have none, so a search that came from
+    there and never looked back left it out, and the pitch a little sharp."""
+    freq = RATE / (2 * count + 1) * (1 - below)
+    assert room(freq, RATE) == count
+    levels = levels_of(count, 0.2)
+    for off in (-0.6, 0.3):
+        table = waveform_from_recording(
+            played(levels, freq, 20 / freq), freq * 2 ** (off / 12),
+            periods=periods)
+        np.testing.assert_allclose(table, period(levels), rtol=0, atol=1e-6)
+
+
+@pytest.mark.parametrize("gain", [1e-170, 1e170])
+def test_a_recording_whose_squares_no_float_holds_is_read_all_the_same(gain):
+    """As the last of a sound that faded for long."""
+    levels = levels_of(12)
+    np.testing.assert_allclose(
+        waveform_from_recording(gain * played(levels, 221.3, 0.2), 220),
+        period(levels), rtol=0, atol=1e-7)
+
+
 def test_an_offset_and_a_gain_are_no_part_of_a_waveform():
     levels = levels_of(30)
     sound = played(levels, 220, 0.2)
@@ -172,6 +198,19 @@ def test_a_stretch_never_runs_past_the_recording():
         spoilt[bad] = np.nan
         with pytest.raises(ValueError, match="not a finite number"):
             waveform_from_recording(spoilt, 210, at)
+
+
+def test_a_middle_half_a_sample_out_is_the_nearest_there_is():
+    """Eight periods of 8000 * 8 / 161 Hz are 161 samples at 8 kHz. Around
+    sample 80 they would begin at -0.5, and begin at 0; around the 80th from
+    the end they would end half a sample late, and end at the last."""
+    freq = 8000 * 8 / 161
+    levels = levels_of(6)
+    sound = played(levels, freq, 0.1, rate=8000)
+    for middle in (80, len(sound) - 80):
+        table = waveform_from_recording(sound, freq, middle / 8000,
+                                        sample_rate=8000)
+        np.testing.assert_allclose(table, period(levels), rtol=0, atol=1e-6)
 
 
 @pytest.mark.parametrize("size", [4, 5, 64, 65, 1000])

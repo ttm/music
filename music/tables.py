@@ -182,29 +182,39 @@ def _nearest_pitch(sound, turn, periods):
     the next, and the more pitches look right to them that are not. So the
     first eight choose among pitches a semitone either way, too few to
     mistake one harmonic for another, or as many of them as a pitch has room
-    for. Then twice as many each time, up to all there are, place the top of
-    the parabola through three pitches ever closer together.
+    for. Then twice as many each time, up to all there are, climb from there
+    to where they hold the most, by ever smaller steps, and the top of the
+    parabola through three pitches is between them.
     """
     step = turn / (64 * periods)
     reach = math.ceil((_SEMITONE - 1) * turn / step)
-    turn = max(turn * _SEMITONE ** (np.arange(-reach, reach + 1) / reach),
-               key=lambda one: _harmonics(sound, one,
-                                          min(8, _room(one)))[1])
-    doublings = math.ceil(math.log2(max(_room(turn) / 8, 1)))
-    for stage in range(doublings + 5):
-        count = min(8 * 2 ** stage, _room(turn))
-        below, here, above = (
-            _harmonics(sound, turn + side * step, count)[1]
-            for side in (-1, 0, 1))
-        # Where the three make no peak, as in a sound without a pitch, the
-        # parabola's top is anywhere, or nowhere.
-        bend = below - 2 * here + above
-        if bend < 0:
-            turn += step * min(max((below - above) / (2 * bend), -1), 1)
-        # The first step with all of them is taken twice: the harmonics that
-        # have just joined may put the top a little out of its reach.
-        if stage != doublings:
-            step /= 2 if stage < doublings else 8
+    pitches = turn * _SEMITONE ** (np.arange(-reach, reach + 1) / reach)
+    lowest, highest = pitches[0] - step, pitches[-1] + step
+    turn = max(pitches, key=lambda one: _harmonics(sound, one,
+                                                   min(8, _room(one)))[1])
+    # Counted a few steps lower, where there may be room for one more: the
+    # first eight may miss the pitch by as much.
+    doublings = math.ceil(math.log2(max(_room(turn - 3 * step) / 8, 1)))
+    for stage in range(doublings + 4):
+        count = min(8 * 2 ** stage, _room(turn - 3 * step))
+
+        def held(one):
+            return _harmonics(sound, one, count)[1]
+
+        below, here, above = held(turn - step), held(turn), held(turn + step)
+        # The harmonics that have just joined may hold the most some steps
+        # away, as the upper ones of a stiff string do, which run sharp.
+        while here < max(below, above):
+            if not lowest <= turn <= highest:
+                return turn
+            if below < above:
+                turn += step
+                below, here, above = here, above, held(turn + step)
+            else:
+                turn -= step
+                below, here, above = held(turn - step), below, here
+        turn += step * (above - below) / (2 * (2 * here - below - above))
+        step /= 2 if stage < doublings else 8
     return turn
 
 
@@ -296,8 +306,10 @@ def waveform_from_recording(
         K = \left\lfloor \frac{f_s - f}{2 f} \right\rfloor,
 
     where the last harmonic is at least half of :math:`f` below the Nyquist
-    frequency. Sample :math:`j` of the table's :math:`\tilde{\Lambda}`,
-    `size`, is
+    frequency. The least is looked for around the pitch whose first eight
+    harmonics leave the least, and in a very noisy recording a pitch apart
+    from it may leave a little less. Sample :math:`j` of the table's
+    :math:`\tilde{\Lambda}`, `size`, is
 
     .. math::
 
@@ -375,6 +387,7 @@ def waveform_from_recording(
     # far more of than of them: it is taken off first, or the pitches would
     # be told apart by the last digits of its energy.
     stretch = stretch - stretch.mean()
+    stretch /= np.abs(stretch).max()
     turn = _nearest_pitch(stretch, freq / sample_rate, periods)
     levels, energy = _harmonics(stretch, turn, _room(turn))
     # Of a noise, 2 K harmonics take their share of its M samples, half of

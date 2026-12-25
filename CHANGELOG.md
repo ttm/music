@@ -66,6 +66,15 @@
 
 ### Fixed
 
+- **A line of notes can change to a waveform table of another length.**
+  `note_with_vibratos_glissandos` and `note_with_vibrato_seq_localization`
+  read every table of the line as if it had the first one's length: of a
+  longer one they played only the beginning, over and over, and a shorter
+  one raised an `IndexError`. Their documentation asked for tables of one
+  size; now any will do.
+- **A stimulus of no samples still checks its arguments.** Asked for a
+  duration of zero, `modulated_noise` took a colour there is not, and
+  `isochronic_tones` a ramp of infinite length.
 - **A rhythm given as a generator of `freqs` had no durations.**
   `rhythm_to_durations` read it to check its entries, and found nothing
   left to convert.

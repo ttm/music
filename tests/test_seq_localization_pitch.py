@@ -56,6 +56,29 @@ def test_each_carrier_table_starts_at_its_pitch_segment(stereo):
     np.testing.assert_array_equal(out, np.broadcast_to(expected, out.shape))
 
 
+@pytest.mark.parametrize("stereo", [False, True])
+@pytest.mark.parametrize("sizes", [(16, 64, 40), (64, 16, 16)])
+def test_the_phase_runs_on_into_a_table_of_another_length(stereo, sizes):
+    """Each table is a ramp, so what is read is the phase itself, to an
+    entry: a table read as if it had the first one's length would give a
+    part of its ramp, or have no such entry."""
+    out = music.note_with_vibrato_seq_localization(
+        freqs=(2, 3, 4, 5),
+        durations=((3 / 64, 5 / 64, 2 / 64), (13 / 64,), (11 / 64,)),
+        vibratos_freqs=((0,),), vibratos_max_pitch_devs=((0,),),
+        alpha=((1, 1, 1), (1,), (1,)),
+        waveform_tables=([np.arange(size) / size for size in sizes],
+                         (np.zeros(2),)),
+        **_stationary(stereo))
+
+    glides = [start * (end / start) ** (np.arange(n) / (n - 1))
+              for start, end, n in ((2, 3, 3), (3, 4, 5), (4, 5, 2))]
+    turns = np.cumsum(np.hstack(glides + [np.full(3, 5)]) / 64) % 1
+    entries = np.repeat(sizes, (3, 5, 5))
+    expected = np.floor(turns * entries) / entries
+    np.testing.assert_array_equal(out, np.broadcast_to(expected, out.shape))
+
+
 def _frequency(samples, sample_rate):
     """Measure an audible steady tone, allowing for LUT quantization."""
     crossings = np.flatnonzero((samples[:-1] < 0) & (samples[1:] >= 0))

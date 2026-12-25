@@ -367,13 +367,22 @@ def test_zero_depth_leaves_the_noise_bed_alone():
     modulation, the other applies an envelope of ones -- and a bed that
     differed between them would mean the envelope was not neutral.
     """
-    kwargs = dict(noise_type='white', duration=0.5, number_of_samples=0)
-    np.random.seed(0)
+    kwargs = dict(noise_type='white', duration=0.5, seed=0)
     flat = music.modulated_noise(modulation_freq=0, **kwargs)
-    np.random.seed(0)
     zero_depth = music.modulated_noise(modulation_freq=10,
                                        modulation_depth=0, **kwargs)
-    assert np.allclose(flat, zero_depth)
+    assert len(flat) == 22050 and np.abs(flat).max() == 1
+    np.testing.assert_array_equal(flat, zero_depth)
+
+
+@pytest.mark.parametrize("stimulus, wrong, match", [
+    (music.modulated_noise, {"noise_type": "puce"}, "got 'puce'"),
+    (music.isochronic_tones, {"ramp_duration": np.inf}, "got inf s")])
+@pytest.mark.parametrize("count", [0, 10])
+def test_a_stimulus_of_no_samples_still_checks_its_arguments(
+        stimulus, wrong, match, count):
+    with pytest.raises(ValueError, match=match):
+        stimulus(number_of_samples=count, **wrong)
 
 
 def test_modulated_noise_rejects_a_depth_outside_the_unit_interval():

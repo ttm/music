@@ -57,6 +57,7 @@ AREAS = {
         ),
         'tests': (
             'tests/test_documented_equations.py',
+            'tests/test_session_in_parts.py',
             'tests/test_normalization.py',
             'tests/test_io_paths.py',
             'tests/test_io.py',
@@ -176,6 +177,7 @@ AREAS = {
         ),
         'tests': (
             'tests/test_documented_equations.py',
+            'tests/test_session_in_parts.py',
             'tests/test_stimulation.py',
             'tests/test_stimuli_audit.py',
             'tests/test_degenerate.py',
@@ -199,6 +201,7 @@ AREAS = {
         ),
         'tests': (
             'tests/test_documented_equations.py',
+            'tests/test_session_in_parts.py',
             'tests/test_localize_linear.py',
             'tests/test_localization_audit.py',
             'tests/test_hrtf.py',
@@ -230,6 +233,7 @@ AREAS = {
         ),
         'tests': (
             'tests/test_documented_equations.py',
+            'tests/test_session_in_parts.py',
             'tests/test_branches.py',
             'tests/test_utils.py',
             'tests/test_mixing.py',

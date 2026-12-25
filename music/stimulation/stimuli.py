@@ -502,7 +502,7 @@ def _isochronic_tones(carrier_freq, pulse_rate, duty_cycle, duration,
             f"ramp_duration cannot be negative, got {ramp_duration}")
     _below_nyquist(sample_rate, carrier_freq=carrier_freq)
     count = _sample_count(duration, number_of_samples, sample_rate)
-    ramp = sample_count(ramp_duration, sample_rate) if count > 0 else 0
+    ramp = sample_count(ramp_duration, sample_rate)
 
     def between(start, stop):
         tone = _oscillator(waveform_table, carrier_freq, stop, sample_rate,
@@ -935,11 +935,8 @@ def _modulated_noise(noise_type, modulation_freq, modulation_depth, duration,
     # component of its spectrum, whose resolution is the noise's length, so
     # no run of it can be had without the rest. Only its envelope is
     # rendered in parts.
-    bed = _nothing(1)
-    if count > 0:
-        bed = noise(noise_type=noise_type, min_freq=min_freq,
-                    max_freq=max_freq, number_of_samples=count,
-                    sample_rate=sample_rate, seed=seed)
+    bed = noise(noise_type=noise_type, min_freq=min_freq, max_freq=max_freq,
+                number_of_samples=count, sample_rate=sample_rate, seed=seed)
 
     def between(start, stop):
         if not modulation_freq:

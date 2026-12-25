@@ -11,6 +11,7 @@ to it, the same.
 
 import inspect
 import tracemalloc
+from functools import partial
 
 import numpy as np
 import pytest
@@ -159,6 +160,15 @@ def test_every_stimulus_of_the_package_is_rendered_in_parts():
         kind.__name__ for kind, _ in KINDS}
 
 
+def test_a_stimulus_given_its_every_parameter_is_rendered_in_parts_too():
+    """Held whole, it would sound the same and take all of the memory."""
+    for kind, _, defaults in _RUNS:
+        every = {name: value for name, value in defaults.items()
+                 if name not in ("number_of_samples", "sample_rate")}
+        assert _run_of(kind, every, 100, 8000).length == 100
+        assert _run_of(kind, {**every, "volume": 1}, 100, 8000) is None
+
+
 def test_a_phase_is_accumulated_over_the_same_blocks_in_parts():
     """An accumulated phase is rounded where it is folded, so one folded at
     the parts' own edges would drift from the whole."""
@@ -167,6 +177,9 @@ def test_a_phase_is_accumulated_over_the_same_blocks_in_parts():
     np.testing.assert_allclose(
         np.exp(2j * np.pi * whole / 97),
         np.exp(2j * np.pi * np.cumsum(shifts) / 97), atol=1e-9)
+    # Asked first in the middle, as when a run is rendered on its own.
+    middle = _phase_of(lambda start, stop: shifts[start:stop], 97, block=64)
+    np.testing.assert_array_equal(middle(300, 1000), whole[300:])
     phase = _phase_of(lambda start, stop: shifts[start:stop], 97, block=64)
     for cuts in ([0, 63, 64, 65, 300, 1000], [0, 1, 128, 999, 1000]):
         parts = [phase(*ends) for ends in zip(cuts, cuts[1:])]
@@ -179,6 +192,9 @@ def test_a_moving_sound_is_read_as_far_back_as_the_far_ear_hears():
     ears = 343.42 * 47.5 / 48000
     assert _heard(1000, 2000, 9000, ears, 20, 48000) == (948, 2051)
     assert _heard(10, 8990, 9000, 0.3434, 20, 48000) == (0, 9000)
+    # Ears five metres apart hear it 700 and a half samples apart.
+    ears = 343.42 * 700.5 / 48000
+    assert _heard(1000, 2000, 9000, ears, 20, 48000) == (295, 2704)
     # No speed of sound bounds the delay, so all of the sound is read.
     assert _heard(1000, 2000, 9000, 0.2, np.nan, 48000) == (0, 9000)
 
@@ -300,6 +316,24 @@ def test_an_empty_session_is_refused_as_an_empty_sound_is(
                                          normalize=normalize)
 
 
+@pytest.mark.parametrize("sound", [np.zeros(0), np.full(9, 0.5)],
+                         ids=["empty", "not empty"])
+@pytest.mark.parametrize("name, options", [
+    ("a.mp3", {}), ("a.wav", {"bit_depth": 99}),
+    ("a.flac", {"bit_depth": 32})])
+def test_a_session_is_refused_in_the_writers_own_words(
+        sound, name, options, tmp_path):
+    session = music.StimulationSession(sample_rate=8000)
+    if len(sound):
+        session.add(sound)
+    refusals = []
+    for write in (session.write, partial(music.write_audio, sound)):
+        with pytest.raises(ValueError) as refusal:
+            write(filename=str(tmp_path / name), **options)
+        refusals.append(str(refusal.value))
+    assert refusals[0] == refusals[1]
+
+
 # --------------------------------------------------------------------------
 # what is held whole, and what is not
 # --------------------------------------------------------------------------
@@ -386,7 +420,9 @@ def test_a_rewritten_signature_changes_no_default(monkeypatch):
 
 
 @pytest.mark.parametrize("parameters, match", [
-    ({"beat_frequency": 10}, r"binaural_beats\(\) got an unexpected"),
+    # A mutation audit calls it by a name of its own, around this one.
+    ({"beat_frequency": 10},
+     r"^(x_)?binaural_beats(__mutmut_\w+)?\(\) got an unexpected"),
     ({"number_of_samples": 10}, "multiple values"),
     ({"sample_rate": 8000}, "multiple values")])
 def test_a_parameter_a_stimulus_does_not_take_is_refused_by_name(parameters,

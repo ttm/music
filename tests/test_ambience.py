@@ -159,8 +159,24 @@ def test_a_tuning_is_one_or_more_frequencies(tuning):
 
 
 def test_what_was_given_for_a_tuning_is_named():
-    with pytest.raises(ValueError, match=r"got \[220, 0\]"):
+    with pytest.raises(ValueError) as refusal:
         music.tuning_ambience(iter([220, 0]))
+    assert str(refusal.value) == (
+        "tuning must be one or more positive and finite frequencies in "
+        "Hertz; got [220, 0]")
+    with pytest.raises(ValueError, match="'A4'"):
+        music.tuning_ambience(["A4"])
+
+
+def test_a_frequency_below_one_hertz_is_a_frequency():
+    slow = music.tuning_ambience([0.5], number_of_samples=8000, voices=1,
+                                 max_db_dev=0, noise_db=-np.inf,
+                                 fade_duration=0, seed=2, sample_rate=2000)
+    # Two periods, of a triangle: each half is the other, and each quarter
+    # the one two after it upside down.
+    first, second, third, fourth = slow.reshape(4, -1)
+    np.testing.assert_allclose([first, second], [third, fourth], atol=1e-9)
+    np.testing.assert_allclose(first, -second, atol=1e-9)
 
 
 @pytest.mark.parametrize("voices", [0, -1, 2.5, True, None])

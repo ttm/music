@@ -742,6 +742,21 @@ def _exponential_positions(start, end, curve):
     return start * (end / start) ** curve
 
 
+def _read_in_turn(tables, durations, freq, sample_rate):
+    """A note that reads each of `tables` for its duration, and the last on.
+
+    The phase runs from one to the next. It is counted in entries of the
+    first, and each is read as far along as that is, whatever its length.
+    """
+    length = len(tables[0])
+    phase = _integrate_phase(freq * length / sample_rate, length)
+    counts = [sample_count(durations[i], sample_rate)
+              for i in range(len(tables))]
+    return np.hstack([
+        _read(table, part * (len(table) / length)) for table, part
+        in zip(tables, np.split(phase, np.cumsum(counts)[:-1]))])
+
+
 def _fit_to_samples(sonic_vector, number_of_samples):
     """Truncate or zero-pad ``sonic_vector`` to ``number_of_samples``.
 
@@ -837,7 +852,6 @@ def note_with_vibrato_seq_localization(
     waveform_tables : list of lists of array_likes
         The tables with the waveforms to synthesize the sound
         and then for the oscillatory patterns of the vibratos.
-        All the tables for f should have the same size.
     stereo : boolean
         If True, returns a (2, nsamples) array representing
         a stereo sound. Else it returns a simple array
@@ -1051,57 +1065,26 @@ def note_with_vibrato_seq_localization(
     else:
         f_ = np.hstack((f_, np.ones(amax - len(f_))))
 
-    length = len(tables[0][0])
     if not stereo:
         # One more contribution, as `v_ + [f_[0]]` does per channel in the
         # stereo branch below; extend() spread f_ into its 600k scalars and
         # left v_ inhomogeneous for np.prod.
         f = np.prod(v_ + [f_], axis=0)
-        phase = _integrate_phase(f * length / sample_rate, length)
-        s_ = []
-        pointer = 0
-        for i, t in enumerate(tables[0]):
-            lambda_d = sample_count(durations[0][i], sample_rate)
-            s = _read(t, phase[pointer:pointer + lambda_d], length)
-            pointer += lambda_d
-            s_.append(s)
-        s = _read(t, phase[pointer:], length)
-        s_.append(s)
-        s = np.hstack(s_)
+        s = _read_in_turn(tables[0], durations[0], f, sample_rate)
         s[:len(iid_a)] *= iid_a
         s[len(iid_a):] *= iid[-1]
     else:
         # left channel
         Vl = v_ + [f_[0]]
         f = np.prod(Vl, axis=0)
-        phase = _integrate_phase(f * length / sample_rate, length)
-        s_ = []
-        pointer = 0
-        for i, t in enumerate(tables[0]):
-            lambda_d = sample_count(durations[0][i], sample_rate)
-            s = _read(t, phase[pointer:pointer + lambda_d], length)
-            pointer += lambda_d
-            s_.append(s)
-        s = _read(t, phase[pointer:], length)
-        s_.append(s)
-        tl = np.hstack(s_)
+        tl = _read_in_turn(tables[0], durations[0], f, sample_rate)
         tl[:len(iid_a[0])] *= iid_a[0]
         tl[len(iid_a[0]):] *= iid_al[-1]
 
         # right channel
         vr = v_ + [f_[1]]
         f = np.prod(vr, axis=0)
-        phase = _integrate_phase(f * length / sample_rate, length)
-        s_ = []
-        pointer = 0
-        for i, t in enumerate(tables[0]):
-            lambda_d = sample_count(durations[0][i], sample_rate)
-            s = _read(t, phase[pointer:pointer + lambda_d], length)
-            pointer += lambda_d
-            s_.append(s)
-        s = _read(t, phase[pointer:], length)
-        s_.append(s)
-        tr = np.hstack(s_)
+        tr = _read_in_turn(tables[0], durations[0], f, sample_rate)
         tr[:len(iid_a[1])] *= iid_a[1]
         tr[len(iid_a[1]):] *= iid_ar[-1]
 
@@ -1317,7 +1300,6 @@ def note_with_vibratos_glissandos(
     waveform_tables : list of lists of array_likes
         The tables with the waveforms to synthesize the sound
         and for the oscillatory patterns of the vibratos.
-        All the tables for f should have the same size.
     number_of_samples : scalar or None
         If given, truncate or zero-pad the complete render to this length.
     sample_rate : scalar or None
@@ -1420,18 +1402,7 @@ def note_with_vibratos_glissandos(
     v_[0] = np.hstack((v_[0], np.ones(amax - len(v_[0])) * freqs[-1]))
 
     f = np.prod(v_, axis=0)
-    length = len(tables[0][0])
-    phase = _integrate_phase(f * length / sample_rate, length)
-    s_ = []
-    pointer = 0
-    for i, t in enumerate(tables[0]):
-        lambda_2 = sample_count(durations[0][i], sample_rate)
-        s = _read(t, phase[pointer:pointer + lambda_2], length)
-        pointer += lambda_2
-        s_.append(s)
-    s = _read(t, phase[pointer:], length)
-    s_.append(s)
-    s = np.hstack(s_)
+    s = _read_in_turn(tables[0], durations[0], f, sample_rate)
     return _fit_to_samples(s, number_of_samples)
 
 

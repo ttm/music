@@ -1108,16 +1108,14 @@ def _entries(phase):
     return np.floor(phase).astype(np.int64)
 
 
-def _read(table, position, length=None):
+def _read(table, position):
     """`table` at `position`, counted in entries and round and round.
 
     Every oscillator here reads its tables with this, as
     :func:`music.set_table_reading` says: the entry before the position,
-    or the line between the two around it. `length` is the period to count
-    round, the table's own unless a routine reads several tables at one
-    position, as those of a sequence of notes are.
+    or the line between the two around it.
     """
-    length = len(table) if length is None else length
+    length = len(table)
     entries = _entries(position)
     if get_table_reading() == "floor":
         return table[entries % length]

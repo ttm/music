@@ -109,9 +109,10 @@ def test_a_millisecond_name_is_what_the_old_one_meant():
 def test_a_keyword_that_is_neither_name_is_still_a_type_error(routine):
     """Accepting the old names must not mean accepting any name."""
     required = RENAMED.get(routine, ({},))[0]
-    with pytest.raises(TypeError,
-                       match=rf"{routine}\(\) got an unexpected keyword "
-                             r"argument 'atack_ms'"):
+    # A mutation audit calls it by a name of its own, around the routine's.
+    with pytest.raises(TypeError, match=(
+            rf"^(x_)?{routine}(__mutmut_\w+)?\(\) got an unexpected keyword "
+            r"argument 'atack_ms'")):
         getattr(music, routine)(**required, atack_ms=5)
 
 

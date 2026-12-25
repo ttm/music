@@ -120,6 +120,14 @@ def test_a_table_reading_the_package_does_not_write_is_refused(readings,
         from_sstim_graph(graph)
 
 
+def test_the_table_reading_of_something_else_is_not_the_stimuluss():
+    """A graph can say things of other resources, which are left alone."""
+    graph = described()
+    graph.add((URIRef("https://example.org/another"), MUSIC.tableReading,
+               Literal("linear")))
+    assert from_sstim_graph(graph) == from_sstim_graph(described())
+
+
 def test_a_stimulus_in_sstims_terms_alone_is_read_as_the_caller_reads():
     """No term says how, so it is the caller's, as the rate is."""
     alone = described(carrier_freq=200, beat_freq=10)

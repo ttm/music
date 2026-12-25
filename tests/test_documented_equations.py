@@ -221,21 +221,30 @@ def _left_of(sound, freq, rate):
             *np.split(levels[1:], 2))
 
 
+@pytest.mark.parametrize("stiff, fall, asked", [
+    (0, 1, 340),
+    # The partials of a stiff string run sharp of its harmonics, so the
+    # pitch that leaves the least of them all is not that of the first few.
+    # Others run flat.
+    (1e-4, 0.3, 340), (4e-4, 0.3, 340), (1e-3, 0.3, 340), (-4e-4, 0.3, 340),
+    # Close to a semitone below the frequency asked for, and above it.
+    (1e-4, 0.3, 352.4), (-1e-4, 0.3, 313.1)])
 @pytest.mark.parametrize("rate, periods, size, most", [
     (8000, 5, 500, 4), (8000, 3, 16, 100), (11025, 12, 777, 9)])
 def test_a_waveform_is_the_harmonics_that_leave_the_least_of_a_recording(
-        rate, periods, size, most):
+        rate, periods, size, most, stiff, fall, asked):
     t = np.arange(count(0.1, rate)) / rate
     noise = np.random.default_rng(periods).normal(0.2, 0.05, len(t))
     recording = noise + sum(
-        np.sin(2 * np.pi * 331.7 * k * t + k ** 2) / k for k in range(1, 12))
-    samples = round(periods * rate / 340)
+        np.sin(2 * np.pi * 331.7 * k * (1 + stiff * k ** 2) ** 0.5 * t
+               + k ** 2) / k ** fall for k in range(1, 12))
+    samples = round(periods * rate / asked)
     first = round(0.06 * rate - samples / 2)
     stretch = recording[first:first + samples]
 
-    # The best of many frequencies in the semitones around 340 Hz, and then
-    # closer and closer to it.
-    freqs = 340 * 2 ** (np.linspace(-1, 1, 401) / 12)
+    # The best of many frequencies in the semitones around the one asked
+    # for, and then closer and closer to it.
+    freqs = asked * 2 ** (np.linspace(-1, 1, 401) / 12)
     for _ in range(6):
         best = np.argmin([_left_of(stretch, freq, rate)[0]
                           for freq in freqs])
@@ -249,7 +258,7 @@ def test_a_waveform_is_the_harmonics_that_leave_the_least_of_a_recording(
                    + sines[k - 1] * np.sin(k * angle)
                    for k in range(1, kept + 1))
     same(music.waveform_from_recording(
-        recording, 340, 0.06, periods, size, most, sample_rate=rate),
+        recording, asked, 0.06, periods, size, most, sample_rate=rate),
         expected / np.abs(expected).max(), 1e-5)
 
 
@@ -299,7 +308,7 @@ def test_lines_of_glissandi_and_vibratos_follow_one_another(rate):
     freqs = ((3.0, 9.0, 5.0), (7.0,))
     depths = ((1.0, 0.5, 2.0), (0.8,))
     alphas = ((1.5, 0.6), (1, 0.8, 1.7), (1.2,))
-    tables = ((TABLE, TABLE), (PATTERN, SECOND, PATTERN), (SECOND,))
+    tables = ((TABLE, SECOND), (PATTERN, SECOND, PATTERN), (SECOND,))
     counts = [[count(d, rate) for d in line] for line in durations]
     longest = max(map(sum, counts))
 
@@ -315,7 +324,10 @@ def test_lines_of_glissandi_and_vibratos_follow_one_another(rate):
             frequency[start:start + n] *= 2 ** bent(
                 pattern * depths[line][j] / 12, alphas[line + 1][j])
             start += n
-    expected = along(TABLE, frequency, rate)
+    # The phase runs on where the table changes, to one of another length.
+    turns = np.split(np.cumsum(frequency / rate), counts[0][:1])
+    expected = np.hstack([read(table, part * len(table))
+                          for table, part in zip(tables[0], turns)])
     same(music.note_with_vibratos_glissandos(
         (300, 500, 250), durations, freqs, depths, alphas, tables,
         sample_rate=rate), expected)

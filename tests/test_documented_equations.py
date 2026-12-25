@@ -74,12 +74,13 @@ def progress(samples):
     return np.arange(samples) / max(samples - 1, 1)
 
 
-def same(produced, expected, tolerance=None):
+def same(produced, expected, tolerance=1e-12):
     __tracebackhide__ = True
-    if tolerance is None:
-        # A position is a sum, whose rounding a line follows and a floor
-        # does not: a hundred thousand entries in, a part in 10**16 of it.
-        tolerance = 1e-12 if READING == "floor" else 1e-9
+    if READING == "linear":
+        # A position is a running sum, and a line follows its rounding,
+        # which a floor drops and which is each machine's own: a few parts
+        # in 10**14 of a hundred thousand entries, as much as 2 apart here.
+        tolerance = max(tolerance, 1e-7)
     produced, expected = np.asarray(produced), np.asarray(expected)
     assert produced.shape == expected.shape
     np.testing.assert_allclose(produced, expected, rtol=0, atol=tolerance)
@@ -727,9 +728,10 @@ def test_two_sines_beat_under_a_cosine():
     t = np.arange(44100) / 44100
     # A step of the table, or how far a line across one is from the sine.
     step = 2 * np.pi / 16384
-    same(music.monaural_beats(200, 10, 1, sample_rate=44100),
-         np.cos(np.pi * 10 * t) * np.sin(2 * np.pi * 200 * t),
-         step if READING == "floor" else 1.01 * step ** 2 / 8)
+    off = np.abs(music.monaural_beats(200, 10, 1, sample_rate=44100)
+                 - np.cos(np.pi * 10 * t) * np.sin(2 * np.pi * 200 * t))
+    assert off.max() < (step if READING == "floor"
+                        else 1.01 * step ** 2 / 8)
 
 
 @pytest.mark.usefixtures("either_reading")

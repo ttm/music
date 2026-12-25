@@ -67,7 +67,7 @@ def test_the_routines_with_tables_are_the_ones_held_to_this():
         "note_with_two_vibratos_glissando", "note_with_vibrato",
         "note_with_vibrato_seq_localization",
         "note_with_vibratos_glissandos", "spatial_motion", "tremolo",
-        "tremolos"}
+        "tremolos", "tuning_ambience"}
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.int16])

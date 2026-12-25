@@ -151,6 +151,11 @@ UNMEASURABLE = {
     "noise": "a random signal has no neighbourhood that explains anything",
     "gaussian_noise": "the same, from a Gaussian draw",
     "modulated_noise": "the same, under an envelope",
+    "tuning_ambience": (
+        "a dozen triangles beating from random phases: their slopes cancel "
+        "over one block and add over the next, so the steepest sample of "
+        "one stands out from its median, or not, from run to run. "
+        "tests/test_ambience.py measures its ends, where it could step"),
 }
 
 #: Renders that really do step, each for a reason worth knowing.  A step

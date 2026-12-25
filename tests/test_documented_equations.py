@@ -753,6 +753,39 @@ def test_a_reverberation_is_its_decay_over_incidences_and_then_noise():
                       seed=3), np.convolve(sound, room), 1e-9)
 
 
+@pytest.mark.usefixtures("either_reading")
+@pytest.mark.parametrize("rate, voices, fading", [
+    (44100, 1, 0.02), (48000, 2, 0.1), (8000, 5, 0.2)])
+def test_an_ambience_is_its_voices_with_a_noise_under_them(rate, voices,
+                                                           fading):
+    """The last one's fades overlap: they are longer than half of it."""
+    tuning, n = (331.7, 197.3), count(0.31, rate)
+    sine = np.sin(2 * np.pi * np.arange(2 ** 14) / 2 ** 14)
+
+    def from_a_phase(table, freq, phase):
+        return read(table, phase * len(table) / (2 * np.pi)
+                    + np.arange(n) * freq * len(table) / rate)
+
+    draw = np.random.default_rng(9)
+    together = np.zeros(n)
+    for freq in tuning:
+        for voice in range(voices):
+            cents = 17 * (2 * voice / (voices - 1) - 1) if voices > 1 else 0
+            phase, swell = draw.uniform(0, 2 * np.pi, 2)
+            together += (10 ** (4.5 / 20 * from_a_phase(sine, 3.1, swell))
+                         * from_a_phase(TABLE, freq * 2 ** (cents / 1200),
+                                        phase))
+    bed = music.noise("violet", number_of_samples=n, sample_rate=rate,
+                      seed=int(draw.integers(2 ** 63)))
+    below = 10 ** (-12 / 20) * np.sqrt(np.sum(together ** 2)
+                                       / np.sum(bed ** 2))
+    enters = np.minimum(1, np.arange(n) / (count(fading, rate) - 1))
+    expected = enters * enters[::-1] * (together + below * bed)
+    same(music.tuning_ambience(tuning, 0.31, voices, 17, 3.1, 4.5, "violet",
+                               -12, fading, TABLE, sample_rate=rate, seed=9),
+         expected / np.abs(expected).max(), 1e-9)
+
+
 # --- Stimuli ---------------------------------------------------------------
 
 @pytest.mark.usefixtures("either_reading")

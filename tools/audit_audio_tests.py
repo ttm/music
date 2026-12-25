@@ -52,7 +52,7 @@ RENDERERS = {
     "localize_linear", "reverb", "fir", "iir", "stretches",
     "binaural_beats", "monaural_beats", "isochronic_tones",
     "amplitude_modulation", "frequency_modulation", "modulated_noise",
-    "spatial_motion",
+    "spatial_motion", "tuning_ambience",
 }
 
 SHAPE = re.compile(r"\b(len|\.shape|\.size|\.ndim)\b")

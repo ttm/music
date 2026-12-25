@@ -48,6 +48,7 @@ NEEDS = {
     "noise": {"seed": 1},
     "gaussian_noise": {"seed": 1},
     "modulated_noise": {"seed": 1},
+    "tuning_ambience": {"seed": 1},
 }
 
 #: The routines that take a count for each part, and how to lay one out.
@@ -82,7 +83,8 @@ def test_the_routines_that_take_a_count_are_the_ones_held_to_it():
         "note_with_two_vibratos", "note_with_two_vibratos_glissando",
         "note_with_vibrato", "note_with_vibrato_seq_localization",
         "note_with_vibratos_glissandos", "render_oversampled", "silence",
-        "spatial_motion", "tremolo", "tremolos", "trill"}
+        "spatial_motion", "tremolo", "tremolos", "trill",
+        "tuning_ambience"}
 
 
 @pytest.mark.parametrize("name", COUNTED)

@@ -93,12 +93,12 @@ are settled by the tests and tools each row names.
 | Oversampling | `tools/attribute_aliasing.py`, `tools/benchmark_dynamic_aliasing.py` | at 48 kHz, 4x takes the folded power of a wide FM from **-19 to -123 dB** of its signal, and of an abrupt gate from **-15 to -30 dB**; predicted from each signal's closed-form lines to within **0.2 dB** of the package's renders |
 | Round-trip noise | `tests/test_artifacts.py` | **48 dB** at 8-bit, **121** at 16, **145** at 24, against what was written |
 | Filter stability | `tests/test_artifacts.py` | every design's poles inside the unit circle across its whole parameter range |
-| Degenerate parameters | `tests/test_degenerate.py` | **148** (routine, parameter) pairs set to zero, and below it: each works or is refused with a `ValueError` naming the parameter |
+| Degenerate parameters | `tests/test_degenerate.py` | **155** (routine, parameter) pairs set to zero, and below it: each works or is refused with a `ValueError` naming the parameter |
 | Parameter pairs | `tests/test_degenerate.py` | every two numeric parameters of a routine together, at zero or a thousandth of their defaults: each pair works or is refused with a `ValueError` naming one of them |
 | Methods | `tests/test_methods.py` | every public method taking arguments, called with ones that work and then with each at its edge -- zero, below, empty, stereo: each works or is refused with a `ValueError` naming the argument |
 | Zero durations | `tests/test_degenerate.py` | every routine that takes a duration renders nothing for a zero one, in the shape it would otherwise have |
 | Zero samples | `tests/test_degenerate.py` | every routine that takes a sample count renders nothing for a count of zero, likewise |
-| Length, rate and pitch | `tests/test_properties.py` | **24 of 26** timed routines render exactly `duration * sample_rate` at four rates; the other two are registered |
+| Length, rate and pitch | `tests/test_properties.py` | every timed routine renders exactly `duration * sample_rate` at four rates, but for two that are registered |
 | Composition | `tests/test_properties.py` | shapers commute, mixing associates, designed filters are linear; pieces survive a write and a read |
 | Theory and structures | `tests/test_theory_properties.py` | conversions invert, interval names round-trip, the modes are one pattern rotated, a peal on `n` bells is `n!` rows one adjacent swap apart |
 | Import cost | `import music`, warm, 3.12 | **~185-290 ms**, and no sympy in `sys.modules` |
@@ -275,16 +275,16 @@ either documented in the code or tracked in the issue list.
   registered, so the class has somewhere to be recorded.
 
 - **Mutation testing covers every module that defines anything, in
-  twenty areas.** The audits change each module, one operation at a
+  twenty-one areas.** The audits change each module, one operation at a
   time: the 36 that 1.10.0 had, in sixteen areas, the SSTIM package and
   the band-limited oscillators added since, in two more, the four
   modules 2.0.0 added, with `music/__main__.py`, in a nineteenth, and
   the MCP server, with the command that turns a CSV into a melody, in a
-  twentieth. All twenty areas are complete, with their surviving
-  mutants individually reviewed. The modules in none only re-export.
-  These tests exposed timing, gain, modulation, envelope-rate, phase,
-  padding, naming, permutation and refusal defects that line and branch
-  coverage had not revealed. `noises`, `stimuli` and `singing` were
+  twentieth, and a tuning's ambience in the last. All are complete, with
+  their surviving mutants individually reviewed. The modules in none only
+  re-export. These tests exposed timing, gain, modulation, envelope-rate,
+  phase, padding, naming, permutation and refusal defects that line and
+  branch coverage had not revealed. `noises`, `stimuli` and `singing` were
   measured again on 2026-10-14: for the `seed` the first two took, and
   for the singing that went into 1.10.0 after its area was first
   measured -- the slower syllables, the held vowels, the vibrato and the

@@ -54,6 +54,7 @@ def bell_tuning(n: int, tenor: float = 220.0) -> list[float]:
     pitch_to_freq : turns semitone counts into frequencies.
     scale : the major scale these bells are spaced by.
     PlainChanges : permutes a tuning like this one into a peal.
+    tuning_ambience : holds a tuning like this one as a drone.
 
     Notes
     -----

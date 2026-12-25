@@ -1,4 +1,4 @@
-:og:description: Change ringing in Python with music: peals as permutations acting on bells' frequencies, so the peal is the melody, with five bells tuned by the rule of Tintinnalogia (1668).
+:og:description: Change ringing in Python with music: peals as permutations acting on bells' frequencies, so the peal is the melody, with five bells tuned by the rule of Tintinnalogia (1668), rung and held as a drone.
 
 Change ringing in Python
 ========================
@@ -59,8 +59,38 @@ on the row it began with.
 :func:`music.bell_tuning`, in the releases after 2.3.2, writes the rule
 above for any number of bells, returning the frequencies from the treble to
 the tenor, so a peal is rung on a tuning rather than on numbers to hand.
-What `issue 1 <https://github.com/ttm/music/issues/1>`_ asks for beyond it,
-a tuning sounded as an ambience, is still open.
+
+The tuning, before the bells
+----------------------------
+
+A tuning can be held as well as rung: every bell's pitch at once, as a
+drone that gives the key before the peal begins.
+:func:`music.tuning_ambience`, in the releases after 2.4.0, gives each
+pitch three voices a few cents apart, so that they beat slowly against one
+another, swells each on its own, and lays them over a quiet noise.
+
+Five pitches rise out of silence, waver together for eight seconds, and
+fade under the bells, which ring rounds four times.
+
+.. sound:: ringing-ambience
+   :needs: structures
+
+   import music
+
+   bells = music.bell_tuning(5, tenor=329.63)
+   ambience = music.tuning_ambience(bells, duration=8, fade_duration=2,
+                                    seed=1668)
+   rounds = music.horizontal_stack(*[
+       music.adsr(sonic_vector=music.note(freq, duration=0.2),
+                  attack_ms=5, decay_ms=100, sustain_level=-12,
+                  release_ms=40)
+       for freq in bells * 4])
+   sound = music.mix_with_offset(ambience, rounds, duration=-2)
+
+The seed draws the same ambience again; two seeds, one for each ear, make
+it a wide one. Its voices, swells, noise and fades are parameters, and its
+waveform is any table, so :func:`music.waveform_from_recording` gives it an
+instrument's.
 
 Plain changes
 -------------

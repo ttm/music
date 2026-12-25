@@ -139,6 +139,19 @@ Envelopes and noise
    gaussian_noise
    silence
 
+Ambience
+~~~~~~~~
+
+``tuning_ambience`` holds every frequency of a tuning at once, over a bed
+of noise, for a section to begin or rest on. ``bell_tuning`` and
+``pitch_to_freq`` give it a tuning.
+
+.. autosummary::
+   :toctree: generated
+   :nosignatures:
+
+   tuning_ambience
+
 Filters
 -------
 

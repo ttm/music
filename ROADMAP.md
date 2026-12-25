@@ -34,20 +34,17 @@ so when it was written, and only the list below says what is still open.
    ([#3](https://github.com/ttm/music/issues/3)). A recording gives one
    since 2026-12-25, through `waveform_from_recording`; reading `.sf2`
    files, whose samples are already cut at their loops, is what is left.
-4. **A tuning sounded as an ambience**
-   ([#1](https://github.com/ttm/music/issues/1)), now that `bell_tuning`
-   gives the tuning.
-5. **Singing that asks espeak-ng only for the phonemes**
+4. **Singing that asks espeak-ng only for the phonemes**
    ([#5](https://github.com/ttm/music/issues/5)): vowels from their
    spectra, beside the speech engine rather than instead of it, since
    consonants are where it would be weak. Smaller, on the way: a
    pitch-synchronous overlap-add in NumPy, which would remove
    praat-parselmouth, a compiled dependency. Worth it only if it sounds
    as good.
-6. **Counterpoint, harmonic expansion and modulation,** which the
+5. **Counterpoint, harmonic expansion and modulation,** which the
    companion paper describes and `music.theory` does not have. No issue
    asks for them yet.
-7. **A head-related transfer function the package computes,** for the
+6. **A head-related transfer function the package computes,** for the
    directions nobody measured.
 
 ### Waiting on others

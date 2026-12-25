@@ -427,7 +427,20 @@ AREAS = {
             'tests/test_sample_counts.py',
         ),
         'dataclass_adapter': None,
-    },    # The note sequencer: scheduling, per-note rendering and mixing.
+    },
+    # A tuning held as a drone: its samples, and what they are for.
+    'ambience': {
+        'sources': (
+            'music/core/synths/ambience.py',
+        ),
+        'tests': (
+            'tests/test_documented_equations.py',
+            'tests/test_ambience.py',
+            'tests/test_sample_counts.py',
+        ),
+        'dataclass_adapter': None,
+    },
+    # The note sequencer: scheduling, per-note rendering and mixing.
     # Selected from full-suite per-test coverage.
     'sequencer': {
         'sources': (

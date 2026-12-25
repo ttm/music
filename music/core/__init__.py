@@ -64,7 +64,8 @@ from .synths import (
     silence,
     tremolo,
     tremolos,
-    trill
+    trill,
+    tuning_ambience
 )
 
 __all__ = [
@@ -128,6 +129,7 @@ __all__ = [
     'stretches',
     'tremolo',
     'tremolos',
+    'tuning_ambience',
     'trill',
     'write_audio',
     'write_wav_mono',

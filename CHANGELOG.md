@@ -28,6 +28,14 @@
   *Wavetables from a recording*, plays a melody with one and checks it.
   SoundFont files are still to be read
   ([#3](https://github.com/ttm/music/issues/3)).
+- **A tuning can be held as an ambience.** `music.tuning_ambience(tuning)`
+  sounds every frequency of a tuning at once, such as `bell_tuning`'s: each
+  is held by several voices a few cents apart, which beat, each swelling by
+  a slow tremolo of its own, over a noise as far below them as asked, and
+  the whole fades in and out. A `seed` draws the same one again. The
+  change-ringing recipe leads into the bells with one. This closes
+  [#1](https://github.com/ttm/music/issues/1), which asked for the bells'
+  tuning and for this.
 - **A mark for the package.** A trefoil knot, drawn from the first three
   partials of a tone. Two place the strand, `x = sin t + 2 sin 2t` and
   `y = 2 cos 2t - cos t`, and the third says which part passes over where

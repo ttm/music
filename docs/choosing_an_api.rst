@@ -76,6 +76,11 @@ line to a sound that has been measured.
      - ``act`` permutes any list: pitches, durations, places. Needs
        ``pip install 'music[structures]'``. See
        :doc:`recipes/change_ringing`.
+   * - Hold a tuning as a drone, or a bed for what follows
+     - :func:`music.tuning_ambience`
+     - Every frequency at once, each from several detuned voices that
+       swell on their own, over a noise. :func:`music.bell_tuning` and
+       :func:`music.pitch_to_freq` give it a tuning.
    * - Place notes in time
      - :class:`music.Sequencer`
      - Notes at start times, overlapping as they will, rather than

@@ -1,5 +1,6 @@
 """Synthesis primitives for envelopes, notes, and noises."""
 
+from .ambience import tuning_ambience
 from .bandlimited import bandlimited_note
 from .envelopes import am, tremolo, tremolos
 from .notes import (
@@ -32,4 +33,5 @@ __all__ = [
     'tremolo',
     'tremolos',
     'trill',
+    'tuning_ambience',
 ]

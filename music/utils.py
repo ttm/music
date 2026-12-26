@@ -1528,15 +1528,15 @@ def mix_many(sonic_vectors: Iterable[ArrayLike], end: bool = False,
 
     """
     sample_rate = resolve_rate(sample_rate)
-    sonic_vectors = [np.asarray(s, dtype=np.float64) for s in sonic_vectors]
-    if not sonic_vectors:
+    sounds = [np.asarray(s, dtype=np.float64) for s in sonic_vectors]
+    if not sounds:
         # Python's max() said its argument was empty.
         return np.zeros(0)
     # Each sound's length is its last axis. len() counted a stereo sound's
     # channels, so stereo sounds of different lengths, or one with a mono
     # sound, failed in numpy, and two of one length mixed by accident.
-    if any(s.ndim == 2 for s in sonic_vectors):
-        sonic_vectors = [convert_to_stereo(s) for s in sonic_vectors]
+    if any(s.ndim == 2 for s in sounds):
+        sounds = [convert_to_stereo(s) for s in sounds]
 
     # Read by its shape rather than its truth: an array of offsets has no
     # single truth value, and numpy refused to give it one.
@@ -1548,11 +1548,11 @@ def mix_many(sonic_vectors: Iterable[ArrayLike], end: bool = False,
         offsets = []
     else:
         offsets = np.asarray(offset).tolist()
-    if len(offsets) > len(sonic_vectors):
+    if len(offsets) > len(sounds):
         raise ValueError(
-            f"{len(offsets)} offsets for {len(sonic_vectors)} sounds; give "
+            f"{len(offsets)} offsets for {len(sounds)} sounds; give "
             f"one for each sound, or fewer, and the rest start at zero")
-    starts = [0] * len(sonic_vectors)
+    starts = [0] * len(sounds)
     for i, off in enumerate(offsets):
         if off < 0:
             raise ValueError(
@@ -1562,9 +1562,9 @@ def mix_many(sonic_vectors: Iterable[ArrayLike], end: bool = False,
             starts[i] = sample_count(off, sample_rate)
 
     max_len = max(start + s.shape[-1]
-                  for start, s in zip(starts, sonic_vectors))
-    mix = np.zeros(sonic_vectors[0].shape[:-1] + (max_len,))
-    for start, sound in zip(starts, sonic_vectors):
+                  for start, s in zip(starts, sounds))
+    mix = np.zeros(sounds[0].shape[:-1] + (max_len,))
+    for start, sound in zip(starts, sounds):
         # Aligned by its end, a sound's offset is silence before it, which
         # moves nothing but the start of the mix when it is the longest.
         first = max_len - sound.shape[-1] if end else start

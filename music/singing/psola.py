@@ -360,7 +360,7 @@ def sing(text: str, notes: Sequence[int], durs: Sequence[float | str],
     levels = accents(durs, M, L)
     lengths = [float(_note_length(duration) * unit) for duration in durs]
     edges = np.round(np.cumsum([0.0] + lengths) * RATE).astype(np.int64)
-    line = np.zeros(int(edges[-1]))
+    line: NDArray[np.float64] = np.zeros(int(edges[-1]))
     reverberant = effect in ("tremolo", "melt")
     program = shutil.which("flite") if effect == "flite" else speaker()
     assert program is not None  # require() found it

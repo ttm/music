@@ -50,12 +50,15 @@ so when it was written, and only the list below says what is still open.
   session can give; and isolation for reading untrusted Turtle.
 - **eCantorix's fixes upstream,** in
   [divVerent/ecantorix#11](https://github.com/divVerent/ecantorix/pull/11)
-  since 2026-09-30.
+  since 2026-09-30, and since 2026-12-26 in
+  [#12](https://github.com/divVerent/ecantorix/pull/12), the notes a
+  syllable is held over, and
+  [#13](https://github.com/divVerent/ecantorix/pull/13), abc2midi's labels.
 - **conda-forge,** in
-  [staged-recipes#36109](https://github.com/conda-forge/staged-recipes/pull/36109).
-  bioconda has a `music`, which is another program, and whether both can
-  have the name was asked there on 2026-12-13. Under a name of its own, such
-  as `music-synthesis`, this one would not have to wait for the answer.
+  [staged-recipes#36109](https://github.com/conda-forge/staged-recipes/pull/36109),
+  under the name `music-synthesis` since 2026-12-26. bioconda has a `music`,
+  which is another program, and nobody answered whether both could have the
+  name.
 - **The article's errata,** in
   [ttm/mass#3](https://github.com/ttm/mass/pull/3) since 2026-12-25: those
   `DISCREPANCIES.md` recorded in the article itself, for its author to
@@ -1571,6 +1574,16 @@ from their spectra, are worth having only if they sound as good, which
 takes listeners; SoundFont files, counterpoint and a computed head-related
 transfer function wait for a use.
 
+## Released: 2.5.0, 2026-12-26
+
+What the open tasks of the day before brought went out as 2.5.0, with the
+rule on how long a Python is supported. The release gate passed whole on
+commit `6229252`, as did every CI job, and GitHub built and uploaded the
+wheel and the source distribution from the tag. GEMET gave no answer again,
+and its subject was confirmed in Zenodo's copy. Zenodo archived the release
+as 10.5281/zenodo.25655814. The same day eCantorix's two latest fixes were
+offered to the original, and the conda-forge recipe took a name of its own.
+
 ## Open after the September 2026 audits
 
 What the audits found and did not fix, and why. Each is recorded where
@@ -1584,9 +1597,9 @@ the behaviour is, too.
   never sings a label abc2midi writes beside the words; `setup_engine`
   clones that tag and, run again, brings to it an engine cloned at an
   earlier one. divVerent/ecantorix#11 offers the general fixes to the
-  original, which still has the defects; the held notes' and the labels'
-  are not among them yet. `sing` keeps its workarounds, because an engine
-  stays what it was until `setup_engine` is run again.
+  original, which still has the defects, #12 that of the held notes and #13
+  that of the labels. `sing` keeps its workarounds, because an engine stays
+  what it was until `setup_engine` is run again.
 - **Singing is verified on macOS and in CI, not everywhere.** Both
   backends were run and measured on macOS, and the CI job sings with both
   on Ubuntu, with every effect. The engine's other extra voices (`poly`,

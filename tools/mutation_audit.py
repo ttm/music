@@ -802,6 +802,49 @@ def skip_trampolines(tree):
         ',)', f', {trampoline.__file__!r})')))
 
 
+#: What :func:`separate_temporary_folders` adds to the scratch copy's
+#: conftest.py.
+OWN_FOLDER = '''
+
+_OWN_FOLDER = {}
+
+
+def pytest_sessionstart(session):
+    import tempfile
+
+    parent = Path(__file__).resolve().parent / "temporary"
+    parent.mkdir(exist_ok=True)
+    _OWN_FOLDER[os.getpid()] = tempfile.mkdtemp(dir=parent)
+    os.environ["PYTEST_DEBUG_TEMPROOT"] = _OWN_FOLDER[os.getpid()]
+
+
+def pytest_unconfigure(config):
+    import shutil
+
+    shutil.rmtree(_OWN_FOLDER.pop(os.getpid(), ""), ignore_errors=True)
+'''
+
+
+def separate_temporary_folders(tree):
+    """Give the tests of each mutant a temporary folder of their own.
+
+    pytest keeps the temporary folders of all its runs in one, and as a
+    run ends it removes the links left there that lead nowhere. mutmut
+    runs the tests of many mutants side by side, and when two ended
+    together both removed the same link: the second failed with an error
+    of pytest's own, and its mutant was counted as detected, whatever its
+    tests had found. It happened to about one mutant in two thousand. This
+    changes only the scratch copy.
+    """
+    path = tree / 'conftest.py'
+    source = path.read_text()
+    if any(name in source for name in ('def pytest_sessionstart',
+                                       'def pytest_unconfigure')):
+        raise SystemExit('conftest.py has hooks of its own that the '
+                         'adapter for temporary folders would replace')
+    path.write_text(source + OWN_FOLDER)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--area', default='export', choices=sorted(AREAS),
@@ -862,6 +905,7 @@ def main():
     for relative in cached:
         expose_cached_functions(tree, relative)
     skip_trampolines(tree)
+    separate_temporary_folders(tree)
     config = {
         'source_paths': ['music/'],
         'only_mutate': list(sources),

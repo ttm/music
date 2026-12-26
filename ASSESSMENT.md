@@ -323,9 +323,17 @@ either documented in the code or tracked in the issue list.
   the new Nyquist frequency when it shortened a line; and tests too loose
   to see a change in much of what the release added -- refusals matched
   by their last words, a sweep that took any finite result for a render,
-  a count of zero nothing reached. Both are fixed. A second review, on
-  2026-10-31, changed code in ten areas, which were measured again; of
-  15,646 mutants, the 1,015 left are reviewed in MUTATION_AUDIT.md, which
+  a count of zero nothing reached. Both are fixed.
+
+  **And again on 2026-12-25,** over the code as it stood. The runs found
+  three defects: a line of notes that changed to a waveform table of
+  another length was read at the first one's; a stimulus of no samples
+  took arguments it refuses otherwise; and the search for a recording's
+  pitch, in no release yet, could stop short of the best one. They also
+  showed why a bulk run had now and then called detected a mutant that no
+  test detects: runs that ended together tidied pytest's temporary folders
+  at once, and one of them failed at it. Each run has its own now. Of
+  19,078 mutants, the 1,072 left are reviewed in MUTATION_AUDIT.md, which
   gives each area's IDs now and why each is accepted.
 
 - **The click measure is relative, so it is blind in fast passages.** A
@@ -717,5 +725,5 @@ documented, and clean under both the default lint set and the type
 checker. Until the review after 1.8.3 it also built its noise tail at
 44.1 kHz whatever rate it was given, and nothing measured that. Coverage
 says a line ran; it cannot say the line was right. The mutation audits
-come closest to asking, and they cover the synthesis in twenty areas,
+come closest to asking, and they cover the synthesis in twenty-one areas,
 each against its own tests: not a whole-package score.

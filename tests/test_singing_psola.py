@@ -698,7 +698,7 @@ def test_the_voiced_stretch_alone_is_lengthened(parselmouth):
 def test_a_note_held_from_an_even_voice_is_as_even(note):
     """Praat lays each pulse on a whole sample. At the 22,050 Hz espeak
     speaks at, a period of the G below middle C lasts 112.5, and its
-    periods were 112 and 113 samples by turns: 21 dB under any held note
+    periods were 112 and 113 samples by turns: 25 dB under any held note
     was a sound that is none of its harmonics."""
     parselmouth = pytest.importorskip("parselmouth")
     times = (np.arange(11025) + 0.5) / 22050
@@ -708,15 +708,12 @@ def test_a_note_held_from_an_even_voice_is_as_even(note):
         for k in range(1, 105)) / 10, 22050)
     frequency = 440 * 2 ** ((note - 69) / 12)
     held = psola._sung(spoken, frequency, 1.0, region=(0.2, 0.3))
-    # Two dozen periods from its middle, less the harmonics that fit best.
+    # Over two dozen of its periods, every 24th line is a harmonic.
     count = round(24 * 44100 / frequency)
     middle = held[22050 - count // 2:][:count]
-    angles = 2 * np.pi * frequency * np.arange(count) / 44100
-    harmonics = np.column_stack([np.ones(count)] + [
-        wave(k * angles) for k in range(1, int(20000 / frequency))
-        for wave in (np.cos, np.sin)])
-    left = middle - harmonics @ np.linalg.lstsq(harmonics, middle)[0]
-    assert np.sum(left ** 2) < 1e-3 * np.sum(middle ** 2)
+    power = np.abs(np.fft.rfft(middle * np.hanning(count))) ** 2
+    between = np.abs((np.arange(power.size) + 12) % 24 - 12) > 3
+    assert power[between].sum() < 1e-3 * power.sum()
 
 
 @pytest.mark.parametrize("times, frequencies, seconds", [

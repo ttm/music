@@ -11,70 +11,51 @@ output worth reading is the list of survivors rather than the percentage.
 `tools/mutation_audit.py --list-areas` lists the areas. Every module that
 defines anything is in one, and the others only re-export.
 
-**Every area was measured again for 2.0.0, on 2026-10-29,** over the
-code that release ships; the ten whose code a second review changed
-were measured again on 2026-10-31, the ten a review after the release
-changed on 2026-11-16, the areas two more readings of it changed the same
-day, the nine a fourth changed on 2026-11-17, and the three a fifth
-changed on 2026-11-18, and `singing`, which held syllables changed,
-on 2026-11-27. A twentieth area, `agents`, the MCP server 2.3.1
-adds, was measured first on 2026-12-10, and again on 2026-12-12 when
-its tools learned to refuse arguments of the wrong kind. `envelopes` and
-`singing` were measured again on 2026-12-22, when a linear `adsr`'s decay
-was corrected and a refusal of the singer's reworded, and ten areas on
-2026-12-23, when every option of every routine was compared with its
-equation, and the modules added since 2.3.2 joined an area. The table
-holds the latest run of each.
-[2.0.0 — every area again](#200--every-area-again-2026-10-29) says what
-they found and gives each area's surviving mutants now. The sections
-after it are each area's earlier audits, kept as the record of what
-those found; the survivor IDs in them are their own runs', since an
-edit to a function renumbers its mutants.
+**Every area was measured again on 2026-12-25,** over one state of the
+code, and the table holds those runs.
+[2.0.0 — every area again](#200--every-area-again-2026-10-29) tells what
+each round of runs since that release found, today's last, and gives each
+area's surviving mutants now. The sections after it are each area's
+earlier audits, kept as the record of what those found; the survivor IDs
+in them are their own runs', since an edit to a function renumbers its
+mutants.
 
 | Area | Sources | Measured | Mutations | Detected | Surviving | Reviewed |
 |---|---|---|---:|---:|---:|---|
-| `export` | `core/functions.py`, `core/io.py`, `stimulation/session.py` | 2026-11-18 | 891 | 824 | 67 | all |
-| `envelopes` | `synths/envelopes.py`, `filters/adsr.py`, `filters/fade.py` | 2026-12-23 | 828 | 800 | 28 | all |
-| `oscillators` | `synths/notes.py` | 2026-12-23 | 1680 | 1662 | 18 | all |
-| `stimuli` | `stimulation/stimuli.py` | 2026-12-23 | 501 | 495 | 6 | all |
-| `localization` | `filters/localization.py` | 2026-12-23 | 648 | 629 | 19 | all |
-| `utils` | `utils.py` | 2026-12-23 | 1152 | 1089 | 63 | all |
-| `filters` | `filters/design.py`, `impulse_response.py`, `loud.py`, `reverb.py`, `stretches.py` | 2026-11-17 | 697 | 670 | 27 | all |
-| `theory` | `theory/chords.py`, `intervals.py`, `scales.py` | 2026-12-23 | 214 | 213 | 1 | all |
-| `structures` | `structures/permutations.py`, `tuning.py`, `peals/base.py`, `peals.py`, `plain_changes.py` | 2026-12-23 | 739 | 724 | 15 | all |
-| `noises` | `synths/noises.py` | 2026-11-17 | 311 | 306 | 5 | all |
-| `sequencer` | `sequencer.py` | 2026-11-17 | 147 | 147 | 0 | all |
-| `bonds` | `bonds.py` | 2026-10-29 | 127 | 124 | 3 | all |
-| `tables` | `tables.py` | 2026-10-31 | 93 | 93 | 0 | all |
-| `hrtf` | `hrtf.py` | 2026-12-23 | 305 | 295 | 10 | all |
-| `singing` | `singing/bootstrap.py`, `paths.py`, `perform.py`, `psola.py` | 2026-12-22 | 2098 | 2054 | 44 | all |
-| `legacy` | `legacy/CanonicalSynth.py`, `IteratorSynth.py`, `classes.py`, `tables.py`, `pieces/testSong2.py` | 2026-11-16 | 1666 | 1175 | 491 | all |
-| `bandlimited` | `synths/bandlimited.py`, `frequency_path.py`, `mipmap.py`, `oversampling.py`, `polyblep.py` | 2026-11-17 | 987 | 912 | 75 | all |
-| `sstim` | `stimulation/sstim/`: `__init__.py`, `_capabilities.py`, `_others.py`, `_sessions.py`, `_stimuli.py`, `_vocabulary.py` | 2026-11-16 | 3015 | 2904 | 111 | all |
-| `foundations` | `_rate.py`, `_deprecation.py`, `_warn.py`, `__main__.py`, `structures/_sympy.py` | 2026-12-23 | 141 | 131 | 10 | all |
-| `agents` | `mcp.py`, `sonify.py` | 2026-12-23 | 1599 | 1567 | 32 | all |
+| `export` | `core/functions.py`, `core/io.py`, `stimulation/session.py` | 2026-12-25 | 1183 | 1103 | 80 | all |
+| `envelopes` | `synths/envelopes.py`, `filters/adsr.py`, `filters/fade.py` | 2026-12-25 | 830 | 802 | 28 | all |
+| `oscillators` | `synths/notes.py` | 2026-12-25 | 1643 | 1625 | 18 | all |
+| `ambience` | `synths/ambience.py` | 2026-12-25 | 168 | 167 | 1 | all |
+| `stimuli` | `stimulation/stimuli.py` | 2026-12-25 | 706 | 699 | 7 | all |
+| `localization` | `filters/localization.py` | 2026-12-25 | 687 | 668 | 19 | all |
+| `utils` | `utils.py` | 2026-12-25 | 1186 | 1121 | 65 | all |
+| `filters` | `filters/design.py`, `impulse_response.py`, `loud.py`, `reverb.py`, `stretches.py` | 2026-12-25 | 683 | 657 | 26 | all |
+| `theory` | `theory/chords.py`, `intervals.py`, `scales.py` | 2026-12-25 | 214 | 213 | 1 | all |
+| `structures` | `structures/permutations.py`, `tuning.py`, `peals/base.py`, `peals.py`, `plain_changes.py` | 2026-12-25 | 750 | 733 | 17 | all |
+| `noises` | `synths/noises.py` | 2026-12-25 | 311 | 306 | 5 | all |
+| `sequencer` | `sequencer.py` | 2026-12-25 | 149 | 149 | 0 | all |
+| `bonds` | `bonds.py` | 2026-12-25 | 127 | 124 | 3 | all |
+| `tables` | `tables.py` | 2026-12-25 | 502 | 476 | 26 | all |
+| `hrtf` | `hrtf.py` | 2026-12-25 | 305 | 295 | 10 | all |
+| `singing` | `singing/bootstrap.py`, `paths.py`, `perform.py`, `psola.py` | 2026-12-25 | 2188 | 2142 | 46 | all |
+| `legacy` | `legacy/CanonicalSynth.py`, `IteratorSynth.py`, `classes.py`, `tables.py`, `pieces/testSong2.py` | 2026-12-25 | 1666 | 1175 | 491 | all |
+| `bandlimited` | `synths/bandlimited.py`, `frequency_path.py`, `mipmap.py`, `oversampling.py`, `polyblep.py` | 2026-12-25 | 987 | 912 | 75 | all |
+| `sstim` | `stimulation/sstim/`: `__init__.py`, `_capabilities.py`, `_others.py`, `_sessions.py`, `_stimuli.py`, `_vocabulary.py` | 2026-12-25 | 3045 | 2933 | 112 | all |
+| `foundations` | `_rate.py`, `_reading.py`, `_setting.py`, `_deprecation.py`, `_warn.py`, `__main__.py`, `structures/_sympy.py` | 2026-12-25 | 149 | 139 | 10 | all |
+| `agents` | `mcp.py`, `sonify.py` | 2026-12-25 | 1599 | 1567 | 32 | all |
 
 Each area names the files it mutates and the tests that judge them, and the
 tests must cover every line and branch of those files between them, or
 mutmut reports mutants no test reaches. All areas report none.
 
-Every area ran with eight workers, those of 2026-12-23 with three to
-eight, and *Detected* includes the mutants that hang, which a suite that
-finishes never accepts -- 23 in `structures`' peals and permutations, 5 in
-`legacy`, 4 in `utils`' `mix_many_with_offsets`, 2 in `oscillators`'
-`trill`, one in `envelopes` and three in `singing`, one of which fails a
-test when it is run alone; and 2 in `agents`, which render a noise far
-longer than the limit they lift, and run out of time. The singing
-resampler's ten that crashed the interpreter, and counted as detected
-too, did not in the run of 2026-12-22, and four that it had counted so
-turned out to change nothing.
-A mutant that runs out of time because the machine slept through its run
-counts as detected too, which could hide a survivor, and on 2026-10-29
-the machine slept through several. The areas they hit were run again,
-and every run since, from 2026-10-31 to 2026-12-23, was awake. None took
-more than four and a half minutes but those of the last day, which shared
-the machine with other work and took up to thirteen; the mutants they
-counted so were run again alone.
+Every area ran with seven workers, on a machine kept awake. *Detected*
+includes the mutants that hang, which a suite that finishes never accepts:
+21 in `structures`' peals and permutations, 5 in `legacy`, 4 in `utils`'
+`mix_many_with_offsets`, 2 in `oscillators`' `trill`, 2 in `singing`, and
+one each in `envelopes` and `tables`. Each used up the processor time it
+was allowed. A mutant can also run out of time by the clock, as when the
+machine sleeps through its run, and counts as detected too, which could
+hide a survivor; none did.
 
 ## 2.0.0 — every area again, 2026-10-29
 
@@ -169,13 +150,14 @@ the six areas a second reading measured again the same day.
 a mutant this file accepts as equivalent was counted as detected in a
 run of eight workers, and survived every run of its own: `psola._warp`
 19 in the first run, alone three times, and `io._as_given` 10 in the
-second, alone twice. Both are counted as surviving. What failed their
-tests in the bulk runs was not found, and a spurious detection of a
-mutant nobody had accepted would hide a survivor. Until the cause is,
-an accepted survivor that a run calls detected is run again on its own
-before that is believed. 2.0.0's run said `MipmapOscillator.render` 41
-was detected, which no test could do -- it drops a `float64` that is
-NumPy's default -- and this one has it surviving.
+second, alone twice. Both are counted as surviving. 2.0.0's run said
+`MipmapOscillator.render` 41 was detected, which no test could do -- it
+drops a `float64` that is NumPy's default -- and this one has it
+surviving. A spurious detection of a mutant nobody had accepted would hide
+a survivor, so until the cause was found, on 2026-12-25, an accepted
+survivor that a run called detected was run again on its own before that
+was believed. It was pytest's temporary folders, which the last of these
+rounds describes.
 
 **Six areas again, after a second reading, 2026-11-16.** A second
 reading the same day changed code in `foundations`, `utils` and
@@ -288,28 +270,66 @@ seconds of processor time or more, or at a gigabyte of memory. Most fill
 memory as they go, and `adsr` 153 took two gigabytes in five seconds: with
 little memory to spare, give `--max-children` a small number.
 
+**Every area again, 2026-12-25.** Since 2.4.0 stimuli and sessions render
+in parts, an oscillator can read its table between the entries, a waveform
+can be taken from a recording, the singer lays its pulses finer, and every
+function names its types; and `ambience`, a new area, holds the ambience of
+a tuning. All twenty-one were measured over one state of that code, from a
+scratch clone. The runs found this:
+
+- **Three defects, each under mutants that survived.** The two routines
+  that play a line of notes read every waveform table as if it had the
+  first one's length, so of a longer one only the beginning was heard, and
+  a shorter one raised an `IndexError`: no test had given a line tables of
+  two lengths. `modulated_noise` and `isochronic_tones`, asked for no
+  samples, took arguments they refuse otherwise. And the search for a
+  recording's pitch, in no release yet, could stop short of the best one
+  where the partials are stretched, lose the last harmonic there is room
+  for, and divide zero by zero for a recording whose squares underflow.
+- **Tests that saw too little.** A stimulus of no samples was compared with
+  another of none, which any two are. A phase was never asked for first in
+  the middle, refusals were matched by less than they say, and nothing
+  made a `fetch` fail where the singing engine is brought to its pinned
+  revision. Four areas, `export`, `stimuli`, `localization` and `utils`,
+  did not select the tests of a session written in parts. Each is closed.
+- **Why bulk runs gave wrong verdicts.** pytest keeps the temporary folders
+  of all its runs in one, and as a run ends it removes the links there that
+  lead nowhere. mutmut runs the tests of several mutants at once, and where
+  two ended together both removed the same link: the second failed with a
+  `FileNotFoundError` of pytest's own, and its mutant was counted as
+  detected. The day's first runs, of fourteen areas, hold seven such
+  errors. Each mutant's tests have a temporary folder of their own now, by
+  a fourth adapter, and the runs in the table hold none.
+- **A test that crashed the interpreter.** NumPy solves least squares on
+  macOS through Apple's Accelerate, which crashed when a forked process, as
+  a mutant's tests are, asked it for a large one. The test that a note held
+  from an even voice is as even did, and the four mutants no test before it
+  detects, all accepted, came out with no verdict. It reads a spectrum now,
+  and the four survive as they did.
+
 | Area | Survivors now | What they are |
 |---|---:|---|
-| `foundations` | 10 | `combinatorics` 4, `exc.name or ""` → `or "XXXX"`: only an error naming no module reaches it, and it is raised again either way. Equivalent. `whole`, which `set_sample_rate` and the band-limited routines now read whole numbers by, has every mutant detected, and so has `sample_count`'s refusal of NaN and infinity, and so have `whole_count` and `render_length`, by which every routine now reads a count of samples. And nine of `about`, which `python -m music` prints: 6, 8, 9, the package's name or the header's in another case, which the metadata reads alike; 15, 16, 18, a link split elsewhere than at its first comma, of which each has one; 21, 24, the width of a column that has no rows; and 45, the article wrapped at 77 columns, where its lines break at the same words. |
-| `export` | 67 | The kinds its section accepts, renumbered: `normalize_mono` 10, 12–24, `normalize_stereo` 7, 9–11, `_audio_format` 5, 7, `_subtype` 1, 2, 4, 6, 7, `_wav_subtype` 4, `_scaled` 4, 6, `_quantize` 4, 6, 41, `read_audio` 8, 11, 25, `play_audio` 5, `write_wav_mono` 39, 42–44, 71, 76, `write_wav_stereo` 40, 43, 44, 46, 80, 85, `_ramp_shape` 1, `StimulationSession._layout` 83, `.render` 55, 61, 62, `.__repr__` 7, 17; and, as 2.0.0's run gave them, `_as_given` 3, 5, 9, 10, 12–17 and `StimulusPhase.__post_init__` 11, 13, 14, renumbered 25, 27, 28 by a fifth reading's refusal of a time or a gain that is no number, whose mutants are all detected. `_as_given` 10 the run counted as detected; see above. `read_audio`'s six that changed its debug logging went with the call. `_quantize`'s 9–15, the words of its refusal of NaN, are detected by a test that pins them, and were detected again alone. |
+| `foundations` | 10 | `combinatorics` 4, `exc.name or ""` → `or "XXXX"`: only an error naming no module reaches it, and it is raised again either way. Equivalent. `whole`, which `set_sample_rate` and the band-limited routines now read whole numbers by, has every mutant detected, and so has `sample_count`'s refusal of NaN and infinity, and so have `whole_count` and `render_length`, by which every routine now reads a count of samples, and `_setting.py` and `_reading.py`, which hold what `set_sample_rate` and `set_table_reading` set. And nine of `about`, which `python -m music` prints: 6, 8, 9, the package's name or the header's in another case, which the metadata reads alike; 15, 16, 18, a link split elsewhere than at its first comma, of which each has one; 21, 24, the width of a column that has no rows; and 45, the article wrapped at 77 columns, where its lines break at the same words. |
+| `export` | 80 | The kinds its section accepts, renumbered: `normalize_mono` 10, 12–24, `normalize_stereo` 7, 9–11, `_audio_format` 5, 7, `_subtype` 1, 2, 4, 6, 7, `_wav_subtype` 4, `_scaled` 4, 6, `_quantize` 4, 6, 33, `read_audio` 8, 11, 25, `play_audio` 5, `write_wav_mono` 39, 42–44, 71, 76, `write_wav_stereo` 40, 43, 44, 46, 80, 85, `_as_given` 3, 5, 9, 10, 12–17, `StimulusPhase.__post_init__` 25, 27, 28, `_ramp_shape` 2, and `StimulationSession._layout` 83 and `.__repr__` 7, 17. New, in a session written in parts: `_measured` 2 and `_parts` 2, where a run of exactly one part is cut in two, and summed the same; `_write_in_parts` 18, a peak that is measured before anything reads it, 30, the peak of a constant, which is silence either way, and 45 and 51, the format, which soundfile takes from the same name; `_envelope` 4 and 24, a ramp asked for none of its samples, and 34, `None` for `False`; `_phase_run` 6 and 8, the sound of a phase of no samples, which nothing reads, and 22 and 24, a cast that is made again where the phase is read; `_run` 77, a part no samples long; and `write` 20 and 25, the rate given with a refusal, which does not read it. |
 | `envelopes` | 28 | As 2026-10-31's run gave them, but for `adsr_stereo` 55–58, the falsy sentinels for no sound, renumbered 58–61 by the call that now takes its two channels; `adsr`'s boundary that cannot bind and its falsy sentinel, 151 and 164 now, after it reads a negative length as no samples and ends a linear decay on an amplitude; and `tremolos`' 49 and 63, its padding of a shorter line, which are detected now, by a test that asks it for lines of no samples, and were detected again alone. The fourth reading's counts, phases and float64 tables have every mutant detected, and so has the linear decay; `adsr` 153, which multiplies the stages where it divides them, is the area's hang. New: `cross_fade` 109 and 113, the rate given to `mix_with_offset` beside a count of samples, which makes it unread, as for the four given to `fade`. |
-| `oscillators` | 18 | As 2026-10-31's run gave them, renumbered where a fourth reading changed their functions: `note_with_vibrato_seq_localization` 43, 537, `note_with_doppler` 132, `_exponential_positions` 14, 17, 20–26, `_require_a_ratio` 8, 13, 14, `trill` 8, 41, and `_fit_to_samples` 11, its `<=` at a render exactly as long as the count, which pads by nothing. The reading's counts, its refusal of a phase that is no number and the float64 it reads each note's table as have every mutant detected, and so has the end of each of `trill`'s notes, counted as a duration is; its 53 and 54 never leave its loop. |
-| `stimuli` | 6 | As its section has them: `isochronic_tones` 57, 83, 86, and `spatial_motion` 48, its 43. New: `isochronic_tones` 55 and 63, which tell where a pulse ends to a ten-billionth of a period rather than a billionth. Of 3,000 random settings, those two rendered every one as the source does, and 83 and 86, the ramp's, to within 4e-14. A fifth reading's refusal of a carrier the rate cannot hold has every mutant detected. A fourth reading's count, phases and float64 tables have every mutant detected. |
+| `oscillators` | 18 | As 2026-10-31's run gave them, renumbered where a fourth reading changed their functions: `note_with_vibrato_seq_localization` 41, 478, `note_with_doppler` 134, `_exponential_positions` 14, 17, 20–26, `_require_a_ratio` 8, 13, 14, `trill` 8, 41, and `_fit_to_samples` 11, its `<=` at a render exactly as long as the count, which pads by nothing. The reading's counts, its refusal of a phase that is no number and the float64 it reads each note's table as have every mutant detected, and so has the end of each of `trill`'s notes, counted as a duration is; its 53 and 54 never leave its loop. `_read_in_turn`, by which a line reads each of its tables at its own length, has every mutant detected. |
+| `stimuli` | 7 | Each stimulus renders in parts now, by a routine of its own, which carries what was accepted of the whole. `_isochronic_tones` 56 and 64 tell where a pulse ends to a ten-billionth of a period rather than a billionth, 58 is `astype(None)`, which is `float64`, and 79 and 82 are the ramp's clip. Of 3,000 random settings, the first two rendered every one as the source does, and the last two to within 4e-14. `_spatial_motion` 37 is wording. New: `_defaults` 1, which runs as the package is imported, before mutmut turns a mutant on: its edit would fail every import. |
 | `localization` | 19 | The kinds its section accepts, renumbered: `localize2` 16, 17, 174, 175 (wording); `localize2` 160, 231, 241 and `localize` 64 (`>=` at zero); `localize2` 104 (`<=` at the cutoff); and `localize2` 24, 26, `localize` 14, 16 and `localize_hrtf` 3, 5, 16, 18, 37, 39 (casts). The three of the Nyquist branch nothing reached went with it. |
-| `utils` | 63 | As 2026-10-31's run gave them, but for `mix_with_offset`. Its 35 and 40 are 37 and 41, after the refusal of an offset past the first sound's start and the reading of its offset by `render_length`; the fourteen that changed its debug logging went with the call; and 66 and 69, which end the second sound's slice where the mix ends, are detected, by a test whose second sound ends inside the first: they were equivalent while every negative offset tested ended it at the end of the mix. And for `mix_stereo`: its casts to `float64`, 4, 6, 18 and 20, went with the code that cast, its 25 is 21, and its 15, which padded no second sound to one sample, is detected by a test of an empty sound. A third reading's `mix_many`, which makes its mix once, has its new mutants detected, the one that skipped the conversion to stereo by a test that puts a mono sound first; its 7 and 9 are the casts it always had. A fourth reading's `_entries` and `_frames_in_rows` have every mutant detected, the second's edge at two rows by a test that asks it; and `convert_to_stereo`'s 23–28, the words of its warning, are detected by a test that pins them, and were detected again alone. `_integrate_phase`'s 4 and 6, which left its increments in the type they came in, are detected by a float32 vibrato table, and were detected again alone; the default tables' being read-only has every mutant detected, and so has the floor `_entries` takes. |
-| `filters` | 27 | The kinds its section accepts, renumbered: `fir` 5, 7, 10, 12, `iir` 3, 5, 8, 10, 13, 15, 36, 42–44, 75, 92, `loud` 7, `louds` 1, 67, 75, `reverb` 5, 37, 38, `stretches` 33. New: `reverb` 94, the tail's seed drawn from 126 values rather than 2**63, which seeds it all the same; and, from the second pass, `_convolved` 11 and 12, the spectra padded to twice the power of two they need, or to the next one when the convolution is one short of it: the result is the same, to rounding, at up to twice the cost. `reverb`'s 102 and 104 went with the direct convolution they changed. The refusals readings after 2.0.0 added to `iir` and `louds` renumbered those after them, and have every mutant detected: the fourth's, of one number where `louds` takes a sequence, and its reading of each count, among them. |
+| `utils` | 65 | As 2026-10-31's run gave them, but for these. `mix_with_offset`'s are 37 and 41, `mix_stereo`'s 21 and `mix_many`'s 7 and 9, the casts it always had. What `_integrate_phase` did is `_phase_of`'s since stimuli render in parts: 1, 5, 17, 19 and 28 there are those accepted of the first, which keeps 1, the length of a block; and `_phase_of` 3 is detected, by a test that asks for the middle first. New: `rhythm_to_durations` 105 doubles every share of a rhythm, which the sum they are divided by takes out. |
+| `filters` | 26 | The kinds its section accepts, renumbered: `fir` 5, 7, 10, 12, `iir` 3, 5, 8, 10, 13, 15, 36, 42–44, 75, 92, `loud` 7, `louds` 1, 67, 75, `reverb` 5, 37, 38. New: `reverb` 94, the tail's seed drawn from 126 values rather than 2**63, which seeds it all the same; and, from the second pass, `_convolved` 11 and 12, the spectra padded to twice the power of two they need, or to the next one when the convolution is one short of it: the result is the same, to rounding, at up to twice the cost. `reverb`'s 102 and 104 went with the direct convolution they changed, and `stretches` 33 with the flag it did. The refusals readings after 2.0.0 added to `iir` and `louds` renumbered those after them, and have every mutant detected: the fourth's, of one number where `louds` takes a sequence, and its reading of each count, among them. |
 | `theory` | 1 | As its section has it: `interval_names` 31. |
-| `structures` | 15 | As 2.0.0's run gave them: `InterestingPermutations.even_odd` 25, 28, 29, `Peals.an_eight_and_forty` 35, 58, 63, 74, `PlainChanges.initialize_hunts` 11, 12, and `PlainChanges.perform_change` 51, 82, 84, 85, 106. New: `bell_tuning` 13, `None` for `False` where a tenor cannot be compared, which is refused the same way. |
+| `structures` | 17 | As 2.0.0's run gave them: `InterestingPermutations.even_odd` 25, 28, 29, `Peals.an_eight_and_forty` 35, 58, 63, 74, `PlainChanges.initialize_hunts` 11, 12, and `PlainChanges.perform_change` 51, 82, 84, 85, 106. `bell_tuning` 13, `None` for `False` where a tenor cannot be compared, which is refused the same way. New: `print_peal` 44 and 47, the width its numbers take in a peal with no rows, where there are none. |
 | `noises` | 5 | As its section has them: `_band` 9, 19, and `noise` 104, 130, 142, its 112, 138, 150 renumbered by the import it now reads `normalize_mono` by and the refusal that names `noise_type`. Its count, read by `render_length` now, has every mutant detected. |
 | `sequencer` | 0 | `add_note`'s refusal of a duration that is negative or not finite has its six mutants detected, and so has `render`, which makes its mix once, and `add_note`'s refusal of a pitch that is NaN or infinite. |
 | `bonds` | 3 | As its section has them: `Bonds.note` 41, 43 and `Bonds.render` 18, its 40, 42 and 14 renumbered. |
-| `tables` | 0 | |
+| `tables` | 26 | All in `waveform_from_recording` and what it calls, new since 2.4.0; `PrimaryTables` has every mutant detected. `waveform_from_recording` 126, 141 and 144 are equalities no measured pitch meets, and 178 a spectrum an entry longer than the inverse transform reads. `_harmonics` 42 and 43 sum more lags than are read. Twenty of `_nearest_pitch`, 4, 9, 21, 44, 54, 56, 58–60, 63, 70, 72, 76, 90, 96–98 and 122–124, climb to the same pitch by other steps: from a finer or a wider grid, through more stages, with more harmonics sooner, or past an equality between floats. Its 8, a grid of thousands of times as many pitches, is the area's hang. |
 | `hrtf` | 10 | As its section has them: `hrir` 1, 2, 53, the last now 61, and `setup_hrtf` 43, 44, 69, 70, renumbered 62, 63, 88, 89 by its refusals of a directory it would have deleted and of a `tarfile` that cannot filter, whose mutants are all detected. New: `setup_hrtf` 92 and 94, which unpack without naming the `data` filter, the default on Python 3.14, where the area ran; on 3.10 the test of an archive that writes outside its directory detects both. And `_at_rate` 11, which leaves the length of an interpolated response a fraction, of which `np.arange` counts the ceiling as well. |
-| `singing` | 44 | As its section has them, with four of `_at_the_default_rate`'s that earlier runs counted as detected, 39, 65, 76 and 92: `psola.sing`'s 39 and 177 renumbered 49 and 192, and `_said_for`'s 11 renumbered 12, by held syllables, which brought three more, `_glided` 3 and 5 and `sing` 170. `_trembling` 8 is detected, by a test at another rate; its `_warp` 19 the first of these runs counted as detected, see above. One hangs, `_at_the_default_rate` 48; `_nucleus_from_frames` 43, whose `right = 1` for `right += 1` never leaves its loop, failed a test before it hung in the latest run. |
+| `singing` | 46 | As its section has them, with their numbers now. New: `_bring_to_the_pin` 3 and 19, `GIT` for `git` and `head` for `HEAD`, which macOS, where the area ran, finds all the same. Two hang, `_at_the_default_rate` 48 and `_nucleus_from_frames` 43, whose `right = 1` for `right += 1` never leaves its loop. |
 | `legacy` | 491 | As its section has them: the piece's 444 and `Being.__init__`'s 38, `Being.stay` 24, `_fit` 1, and `CanonicalSynth.adsrApply` 9, 36, 38 and `adsrSetup` 36, 38, 53, 56, its 6, 33, 35 and 30, 32, 47, 50 renumbered. `rawRender` and `tremoloEnvelope`, which now count a duration by `sample_count`, have every mutant detected. |
 | `bandlimited` | 75 | As 2026-10-31's run gave them, renumbered where `whole` replaced four checks and `bandlimited_note` checks its waveform with its other arguments: `bandlimited_frequency_path` 13, 25, 36, 48, 58, 59, 72, 73, 77, 79, 95, 111, 113, 129, 158, 163, 175, 180, 204, 205, `bandlimited_note` 12, 24, 33, 43, 51, 70, 72, and `render_oversampled` 11, 23, 31, 39, 51, 53, 59, 62–65, 69, 71, 88, 89, 91, 92, 96, 114, 116, the last two lists renumbered again by a fourth reading, which reads their counts by `whole_count`; with `MipmapOscillator.render` 41, as its section accepts it. |
-| `sstim` | 111 | As its section has them, `checked`'s 25 renumbered 26 by its reading of the rate as a whole number, and `render_sstim`'s 27, 29 and 30 renumbered 30, 32 and 33 by the count of its samples and of its limit. |
+| `sstim` | 112 | As its section has them, `checked`'s 25 renumbered 26 by its reading of the rate as a whole number, and `render_sstim`'s 27, 29 and 30 renumbered 30, 32 and 33 by the count of its samples and of its limit. New: `read_stimulus` 82, the words of its refusal of two table readings. |
 | `agents` | 32 | As its section has them. |
+| `ambience` | 1 | `tuning_ambience` 147, `None` for `False` where a fade is told which way it goes. |
 
 ## `export` — normalization, export and session envelopes
 
@@ -1136,9 +1156,9 @@ than leaving this routine marked exact from its default-duration case.
 ## Tool limitation and adapter
 
 The dataclass adapter applies to the `export`, `sequencer` and `sstim`
-areas, the cache adapter to `bandlimited`, and the trampoline adapter to
-every area; the other modules define plain functions or undecorated
-classes.
+areas, the cache adapter to `bandlimited`, and those for trampolines and
+for temporary folders to every area; the other modules define plain
+functions or undecorated classes.
 
 `mutmut` 3.7.0 skips decorated classes and property-decorated methods.
 Without an adapter, the session file contributes only `_ramp_shape`:
@@ -1174,6 +1194,12 @@ mutant ran. In the temporary copy only, the trampolines' file joins the
 package among the frames a warning walks past, so those tests judge the
 mutants as they judge the package.
 
+A fourth applies to every area too. pytest keeps the temporary folders of
+all its runs in one, which every run tidies as it ends, and two that end
+together can fail at it, which mutmut counts as a detection. In the
+temporary copy only, hooks added to `conftest.py` give each mutant's tests
+a folder of their own and remove it as they end.
+
 The `duration` property, `SstimCapability.can_render` and generated
 dataclass methods remain outside mutation scope, though normal tests
 exercise them. Code outside an area's
@@ -1208,6 +1234,8 @@ python tools/mutation_audit.py --area legacy --revision HEAD
 python tools/mutation_audit.py --area sstim --revision HEAD --max-children 8
 python tools/mutation_audit.py --area bandlimited --revision HEAD --max-children 8
 python tools/mutation_audit.py --area foundations --revision HEAD
+python tools/mutation_audit.py --area agents --revision HEAD
+python tools/mutation_audit.py --area ambience --revision HEAD
 python tools/mutation_audit.py --area export --revision ef03962 --max-children 2
 ```
 
@@ -1231,8 +1259,13 @@ eight. For 2.0.0, every area with eight, awake: `tables` 10 seconds,
 `theory` 16, `sequencer` 22, `bonds` 23, `foundations` 27, `filters` 51,
 `noises` 53, `export` 58, `stimuli` 74, `hrtf` 77, `bandlimited` 78,
 `utils` 112, `singing` 146, `localization` 168, `structures` 205,
-`envelopes` 217, `oscillators` and `sstim` 243, and `legacy` 335. None
-is a candidate for CI at that cost — these are things to run
+`envelopes` 217, `oscillators` and `sstim` 243, and `legacy` 335.
+On 2026-12-25, with seven, in seconds: `theory` 7, `sequencer` 12, `bonds`
+13, `ambience` 16, `foundations` 16, `noises` 45, `filters` 53,
+`bandlimited` 54, `export` 56, `agents` 56, `stimuli` 72, `singing` 104,
+`utils` 106, `sstim` 111, `hrtf` 116, `localization` 117, `structures`
+149, `envelopes` 155, `tables` 158, `oscillators` 169 and `legacy` 174.
+None is a candidate for CI at that cost — these are things to run
 deliberately, read, and act on.
 
 ## `filters` — design, FIR/IIR, loudness, reverb and stretching
@@ -1819,8 +1852,17 @@ interpreter this time. Three hung: `_at_the_default_rate` 48,
 `_nucleus_from_frames` 43, and `perform.sing` 42, which fails a test in
 four seconds when it is run alone.
 
+Measured again on 2026-12-25, after `setup_engine` learned to bring an
+engine to its pinned revision, eCantorix to sing a held syllable in tune,
+and the psola backend to lay its pulses on a grid eight times finer: the
+first run left three mutants alive in `_bring_to_the_pin` that dropped the
+check of its `fetch`, which no test had made fail; one does now. Of the
+final run's 46 survivors, 44 are those of 2026-12-22, two of
+`psola.sing`'s renumbered, and two are new, below.
+
 | Function | IDs | Why accepted |
 |---|---|---|
+| `bootstrap._bring_to_the_pin` | 3, 19 | `GIT` for `git` and `head` for `HEAD`: macOS's file system finds either, and Linux's does not. |
 | `psola._flite_voices` | 15 | `rpartition(":")` for `partition`: flite's voice line has one colon. |
 | `Notes.make_dict` | 8, 29, 46, 49, 57 | As above: the `XX` the pattern ignores, the octave above 96, and `strict` on equal lengths. |
 | `psola._fit` | 21 | `endpoint=None` is false, as `False` is. |
@@ -1828,8 +1870,8 @@ four seconds when it is run alone.
 | `psola._sung` | 34 | Starting an unvoiced syllable's voiced stretch at 1 s: its end, 0, is before its start, so the stretch is not used either way. |
 | `psola._convolved` | 6, 11, 12 | A transform longer than the convolution needs: the padding is zeros, and the convolution the same. |
 | `psola.sing` | 49 | Note edges left as floats: each is taken `int()` before use. |
-| `psola.sing` | 192 | The peak of an empty line taken as 1 rather than 0: nothing divided is nothing. |
-| `psola.sing` | 170 | A held syllable handed its note edges one past its last: `_glided` reads none after its last note's end. |
+| `psola.sing` | 194 | The peak of an empty line taken as 1 rather than 0: nothing divided is nothing. |
+| `psola.sing` | 172 | A held syllable handed its note edges one past its last: `_glided` reads none after its last note's end. |
 | `perform._at_the_default_rate` | 39, 92 | `axis=-1` left out of the two FFTs, whose default it is. |
 | `perform._at_the_default_rate` | 65, 76 | `>=` for `>` and `<=` for `<` between the two rates: where they are equal it has returned already. |
 | `perform._meter` | 4 | `rpartition` for `partition`: a meter has one slash, and one with two is refused either way, in the same words. |
@@ -2241,11 +2283,11 @@ band open below, and two bands of one noise. The run after them detected
 | `sonify.main` | 63, 89, 100, 113 | `default=None` dropped from an option, which is `argparse`'s default. |
 | `Tools.render_noise`, `Tools.render_notes`, `Tools.sonify` | 58, 59, 64; 179, 180, 182, 185; 170, 185 | An envelope's `attack_ms=20` or `release_ms=50` dropped, which are `adsr`'s defaults; and its `decay_ms` dropped or made 1, which changes nothing at a sustain of 0 dB: the decay falls from full level to full level. |
 
-**Expand to another bounded area when changing it.** All twenty
-areas now have reviewed survivors. Pick later areas by measuring which tests reach
-their modules with per-test coverage contexts, then add a separate entry to
-`AREAS` rather than widening an existing area. These bounded measurements
-are not a whole-package mutation score.
+**Expand to another bounded area when changing it.** All twenty-one areas
+now have reviewed survivors. Pick later areas by measuring which tests
+reach their modules with per-test coverage contexts, then add a separate
+entry to `AREAS` rather than widening an existing area. These bounded
+measurements are not a whole-package mutation score.
 
 What the areas have taught, worth carrying:
 
@@ -2317,6 +2359,12 @@ What the areas have taught, worth carrying:
   as a hertz and as moving at its own frequency. The survivors in the
   window and in the analytic signal's gain at 0 Hz were where to look;
   an offset was the input that showed it.
+- **Where a routine takes several, give it several that differ.** Every
+  test of a line of notes gave it waveform tables of one length, so nothing
+  showed that it read them all at the first one's.
+- **Read the errors, not only the counts.** The seven detections that were
+  pytest's own had printed their tracebacks in every run's log. A detection
+  looks like good news, so nobody had asked what it was made of.
 
 Keep the sample-based assertions when refactoring these paths. Resolve the
 property/decorator coverage limitation before interpreting any future

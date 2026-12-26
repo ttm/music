@@ -59,7 +59,6 @@
   the row 1, 0, 10, 11 printed as `101011`, which is also a row of six. A
   space now parts the bells of such a peal, and its numbers line up from
   row to row. A peal on ten bells or fewer prints as it did.
-
 - **The MCP server's `sing` asks an agent for whole semitones.** Its
   schema said numbers, and half a semitone was refused by the singer
   after the call, as outside the notes it knows.
@@ -100,7 +99,6 @@
 - **A rhythm given as a generator of `freqs` had no durations.**
   `rhythm_to_durations` read it to check its entries, and found nothing
   left to convert.
-
 - **`sing` warns where flite's rms voice would lose the melody.** With
   `backend="ecantorix"`, `effect="flite"` and `lang="rms"` every note comes
   out near one pitch, whatever pitch is asked of flite. The default backend
@@ -119,6 +117,11 @@
   examples import, and `docs` the ones the documentation renders with.
 - **Every function names its types,** the package's own helpers included,
   and `mypy` fails on one that does not, but in `legacy/`.
+- **Every mutation audit was run again,** in twenty-one areas, `ambience`
+  the newest. Three of the defects above came out of them. Each mutant's
+  tests have a temporary folder of their own now: two that ended together
+  tidied pytest's at once, one failed at it, and its mutant was counted as
+  detected whatever its tests had found.
 
 ### Documentation
 

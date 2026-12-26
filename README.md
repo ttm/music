@@ -658,11 +658,12 @@ These checks run on every push to master and on every pull request; a branch
 pushed on its own runs none of them until a pull request is opened from it.
 Lint, types and tests run on **Python 3.10 through 3.15 on Linux**; a further
 Linux job installs the exact lower bounds `pyproject.toml` declares and runs
-the tests against those, so the floors cannot drift into fiction, and another
-sings with both backends and measures them against the score. The docs build,
-examples and figures run once each. Installed wheels are checked on **Linux,
-macOS and Windows with Python 3.12**. Sphinx treats documentation warnings as
-errors.
+the tests against those, so the floors cannot drift into fiction, another
+sings with both backends and measures them against the score, and a third has
+SSTIM's own client validate the descriptions of stimuli the package writes. The
+docs build, examples and figures run once each. Installed wheels are checked on
+**Linux, macOS and Windows with Python 3.12**. Sphinx treats documentation
+warnings as errors.
 
 `run_examples.py` exercises the code readers copy. A change that broke
 three examples once passed every package check. `assessment_figures.py`

@@ -122,6 +122,9 @@
   tests have a temporary folder of their own now: two that ended together
   tidied pytest's at once, one failed at it, and its mutant was counted as
   detected whatever its tests had found.
+- **CI answers in a third of the time.** The validations by SSTIM's own
+  client have a job of their own, without the coverage measurement that made
+  one job take eighteen minutes where the others took three.
 
 ### Documentation
 

@@ -41,9 +41,28 @@ jobs:
         # --cov-branch, because 100% of lines is not 100% of branches:
         # the gate read 100 while twelve conditions had only ever gone
         # one way, and three defects were sitting in them.
-        env:
-          SSTIM_LIVE: ${{ matrix.python-version == '3.12' && '1' || '0' }}
         run: pytest -q --cov=music --cov-branch --cov-report=term-missing --cov-fail-under=100
+
+  sstim:
+    name: SSTIM's own validator
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install the package and its dev extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e '.[dev]'
+      - name: Validate what the package writes
+        # Not with the suite: the validator is written in Python, and
+        # measuring coverage slowed it until these tests took fifteen
+        # minutes, where the rest of the suite takes two.
+        env:
+          SSTIM_LIVE: '1'
+        run: pytest -q -m network
 
   examples:
     name: Examples

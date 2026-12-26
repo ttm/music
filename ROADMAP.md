@@ -1,27 +1,15 @@
 # Repository findings and roadmap
 
-What is open comes first, in order of priority, as of 2026-12-25. The
+What is open comes first, in order of priority, as of 2026-12-26. The
 rest is the record, in the order it happened, of what each review and
 release since 1.8.1 found and did. A section of the record says what was
 so when it was written, and only the list below says what is still open.
 
 ## Open tasks
 
-### First
-
-1. **Decide how long a Python is supported, and drop 3.10 or keep it.**
-   3.10 had its last release on 2026-10-01, and the newest NumPy, SciPy and
-   MCP SDK need a later Python, so there CI tests older ones. Nothing says
-   how long the package supports a Python. One rule to choose from: as long
-   as the Python project does, and dropped in the first minor release
-   after. Whatever is decided is worth writing in the README, beside the
-   version it requires. The newest one, 3.15, is supported since
-   2026-12-25, but for singing: praat-parselmouth had no wheel for it on
-   that day.
-
 ### For the ear
 
-2. **Run the listening tests**
+1. **Run the listening tests**
    ([#125](https://github.com/ttm/music/issues/125)). The tools prepare
    blinded pairs and a blank form. No claim about what a listener hears
    rests on them yet, and no default changes until one does. Nobody has
@@ -32,21 +20,21 @@ so when it was written, and only the list below says what is still open.
 
 ### Features, by the next real use
 
-3. **Waveform tables from SoundFonts**
+2. **Waveform tables from SoundFonts**
    ([#3](https://github.com/ttm/music/issues/3)). A recording gives one
    since 2026-12-25, through `waveform_from_recording`; reading `.sf2`
    files, whose samples are already cut at their loops, is what is left.
-4. **Singing that asks espeak-ng only for the phonemes**
+3. **Singing that asks espeak-ng only for the phonemes**
    ([#5](https://github.com/ttm/music/issues/5)): vowels from their
    spectra, beside the speech engine rather than instead of it, since
    consonants are where it would be weak. Smaller, on the way: a
    pitch-synchronous overlap-add in NumPy, which would remove
    praat-parselmouth, a compiled dependency. Worth it only if it sounds
    as good.
-5. **Counterpoint, harmonic expansion and modulation,** which the
+4. **Counterpoint, harmonic expansion and modulation,** which the
    companion paper describes and `music.theory` does not have. No issue
    asks for them yet.
-6. **A head-related transfer function the package computes,** for the
+5. **A head-related transfer function the package computes,** for the
    directions nobody measured.
 
 ### Waiting on others
@@ -1571,6 +1559,12 @@ account. `CHANGELOG.md` has an entry for each that changed the package:
 - **CI answers in a third of the time.** The validations by SSTIM's own
   client ran under coverage, in one job that took eighteen minutes where the
   others took three; they have a job of their own, without it.
+- **How long a Python is supported,** decided on 2026-12-26 and written in
+  the README: until keeping it holds something back, and then to the next
+  minor release. 3.10 stays. It had its last release on 2026-10-01, but
+  without it a few lines of the tests and of one example would be simpler,
+  and none of the package's; and the newest NumPy and SciPy need 3.12, so CI
+  would still test older ones on 3.11.
 
 Left, with the reason: a pitch-synchronous overlap-add in NumPy, and vowels
 from their spectra, are worth having only if they sound as good, which

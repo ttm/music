@@ -1,7 +1,7 @@
 {
   "name": "music",
   "displayName": "music: sound synthesis",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Render notes, noise, auditory stimuli, sessions, SSTIM descriptions, songs and sonifications with the music Python package, and measure each render.",
   "author": {
     "name": "Renato Fabbri",

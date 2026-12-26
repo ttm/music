@@ -44,7 +44,7 @@ does is not a figure. Everything collected that runs, passes.
 ## Figures
 
 <!-- BEGIN FIGURES: written by `python tools/assessment_figures.py --write`; change the script, not the table. -->
-Measured **2026-12-25**, at `music` 2.4.0.
+Measured **2026-12-26**, at `music` 2.5.0.
 
 | Figure | Value |
 |---|---|

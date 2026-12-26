@@ -181,8 +181,10 @@ gives you both, formatted.
 pip install music
 ```
 
-Requires Python 3.10 or newer. Everything needed to synthesise, filter and
-write audio comes with it; the dependencies are declared in
+Requires Python 3.10 or newer. An old Python is dropped only when keeping it
+holds something back, and in a minor release, never in a patch. Everything
+needed to synthesise, filter and write audio comes with the package; its
+dependencies are declared in
 [pyproject.toml](https://github.com/ttm/music/blob/master/pyproject.toml).
 `python -m music` then prints the version installed, where to read about
 it, how to cite it and who supports its development.

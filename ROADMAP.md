@@ -26,7 +26,9 @@ so when it was written, and only the list below says what is still open.
    blinded pairs and a blank form. No claim about what a listener hears
    rests on them yet, and no default changes until one does. Nobody has
    listened, either, to how `sing` holds a syllable over several notes,
-   which was chosen from measurements on 2026-11-27.
+   which was chosen from measurements on 2026-11-27, nor to its pulses
+   laid down finer, on 2026-12-25, which leave less under a held note that
+   is none of its harmonics.
 
 ### Features, by the next real use
 
@@ -63,25 +65,20 @@ so when it was written, and only the list below says what is still open.
   since 2026-09-30.
 - **conda-forge,** in
   [staged-recipes#36109](https://github.com/conda-forge/staged-recipes/pull/36109).
+  bioconda has a `music`, which is another program, and whether both can
+  have the name was asked there on 2026-12-13. Under a name of its own, such
+  as `music-synthesis`, this one would not have to wait for the answer.
+- **The article's errata,** in
+  [ttm/mass#3](https://github.com/ttm/mass/pull/3) since 2026-12-25: those
+  `DISCREPANCIES.md` recorded in the article itself, for its author to
+  read. Two more are only the author's to settle, since the article and its
+  code differ: the sign of `eq:square`, and whether the release of
+  `eq:adsr` ends at its floor or at the sustain's share of it.
 - **The open calls** ([#135](https://github.com/ttm/music/issues/135)): a
   published stimulus reproduced, a pitch tracker tested, a piece made.
 
 ### Smaller
 
-- **More errata for the article.** `doc/errata.md` in `ttm/mass` has four.
-  `DISCREPANCIES.md` has since recorded the period of `eq:sawTooth`, the
-  phases in `eq:specAM`, the direct sound and two samples missing from the
-  equations of the reverberation, the clock of `eq:specAM` and
-  `eq:fmEsp`, and four more a step out in an index or a range; and, for the
-  author to settle, the sign of `eq:square`, which is not its code's.
-- **Two defects in the fork of eCantorix:** the notes a syllable is held
-  over, and flite's rms voice. Each is described
-  [below](#open-after-the-september-2026-audits), and needs a new pin.
-- **Two voices to try:** eCantorix's `melt` with espeak-ng, and German
-  "Ent", which the psola backend sings with its period doubled when
-  espeak 1.48 says it, as `ASSESSMENT.md` describes.
-- **Annotations inside the package.** Every exported function has them
-  since 2026-12-25. `ASSESSMENT.md`'s table has the share of the others.
 - **An article describing the package,** as a companion to the MASS one.
 
 ### Left as they are, with reasons
@@ -1527,38 +1524,80 @@ installed, and `verify_subjects.py` alone did not use certifi's; it does
 now. GEMET gave no answer, and its subject was confirmed in Zenodo's copy.
 Zenodo archived the release as 10.5281/zenodo.25614157.
 
+## Completed: the open tasks that needed nobody else, 2026-12-25
+
+What the list above asked for that needed no decision, no listener and no
+account. `CHANGELOG.md` has an entry for each that changed the package:
+
+- **The old site leads here.** `pythonmusic.github.io`, which search
+  engines still gave for the package, redirects to the documentation.
+- **Tables read between their entries, when asked.**
+  `set_table_reading("linear")`, off by default, takes what a sine strays
+  from its frequency from 79 dB below it to 165.
+- **A waveform from a recording,** the first half of
+  [#3](https://github.com/ttm/music/issues/3): `waveform_from_recording`.
+- **A tuning held as an ambience,** `tuning_ambience`, which closed
+  [#1](https://github.com/ttm/music/issues/1).
+- **Types on every function,** which `mypy` requires now, and one name,
+  `sonic_vector`, for a sound in every signature.
+- **Python 3.15,** and one line, `pip install -e '.[dev,docs]'`, for all
+  that the checks need.
+- **Bells of two digits told apart** by `print_peal`. Ringers write 0, E
+  and T for the tenth to the twelfth, which the numbers here, counted from
+  0, would clash with, so a space parts them instead.
+- **The singer's voices.** Praat's overlap-add starts each pulse on a whole
+  sample, and at the 22,050 Hz espeak speaks at, a period of the G below
+  middle C lasts 112.5: the "period-doubled" German "Ent" was that, and
+  every held note had some of it. The pulses are laid down at 176,400 Hz,
+  which takes what is none of the note's harmonics from about 21 dB under
+  it to 34 or lower. Whisper hears the word lists as it did, 69 words of 192
+  against 68 with its small model, and 101 against 103 with its
+  large-v3-turbo. In eCantorix, the notes a syllable is held over are in
+  tune, `melt` sings with espeak-ng, and flite's rms voice is warned of.
+- **The article's errata,** offered in
+  [ttm/mass#3](https://github.com/ttm/mass/pull/3).
+- **All twenty-one mutation audits.** They found three defects, all
+  mended: a line of notes read each of its waveform tables at the first
+  one's length, a stimulus of no samples did not check its arguments, and
+  the search for a recording's pitch could stop short. And they gave the
+  reason why a bulk run had now and then called detected a mutant that no
+  test detects, which `MUTATION_AUDIT.md` tells.
+- **CI answers in a third of the time.** The validations by SSTIM's own
+  client ran under coverage, in one job that took eighteen minutes where the
+  others took three; they have a job of their own, without it.
+
+Left, with the reason: a pitch-synchronous overlap-add in NumPy, and vowels
+from their spectra, are worth having only if they sound as good, which
+takes listeners; SoundFont files, counterpoint and a computed head-related
+transfer function wait for a use.
+
 ## Open after the September 2026 audits
 
 What the audits found and did not fix, and why. Each is recorded where
 the behaviour is, too.
 
 - **eCantorix's defects are fixed in the fork, and offered upstream.**
-  `ttm/ecantorix` at `music-2` reads its control files on Perl 5.26 and
+  `ttm/ecantorix` at `music-3` reads its control files on Perl 5.26 and
   later, runs with the `perl` on PATH, finds espeak's data where espeak
-  says it is, reports a failed render, and keeps flite's renders out of
-  espeak's cache; `setup_engine` clones that tag. divVerent/ecantorix#11
-  offers the general fixes to the original, which still has them. `sing`
-  keeps its workarounds, because an engine cloned before the pin stays
-  what it was until its directory is removed.
+  says it is, reports a failed render, keeps flite's renders out of
+  espeak's cache, and sings in tune the notes a syllable is held over;
+  `setup_engine` clones that tag and, run again, brings to it an engine
+  cloned at an earlier one. divVerent/ecantorix#11 offers the general fixes
+  to the original, which still has the defects; the held notes' is not
+  among them yet. `sing` keeps its workarounds, because an engine stays
+  what it was until `setup_engine` is run again.
 - **Singing is verified on macOS and in CI, not everywhere.** Both
   backends were run and measured on macOS, and the CI job sings with both
-  on Ubuntu, with every effect. The `melt` effect has not been tried with espeak-ng, whose
-  data directory is laid out differently, and the engine's other extra
-  voices (`poly`, `rubberband`, `mb-en1`, the last needing mbrola) are not
-  offered through `effect`.
+  on Ubuntu, with every effect. The engine's other extra voices (`poly`,
+  `rubberband`, `mb-en1`, the last needing mbrola) are not offered through
+  `effect`.
 - **eCantorix's flite effect ignores the melody in flite's rms voice,**
   the one its own flite example sings with: every note comes out near
   90 Hz, 6.5 semitones flat at C3 and 18.5 at C4, measured 2026-10-01.
   In kal and slt it sings in tune, and the psola backend's flite effect
-  sings in tune in all three. Not fixed: it is the engine's, in the
-  fork, and would need its own measurement of how rms takes a pitch.
-- **eCantorix misses the notes a syllable is held over.** It sings a
-  held syllable as one saying bent from note to note, which its own
-  documentation calls poor, and writes each note's bend from the
-  syllable's average pitch, where sox reads each from where the last
-  left it: the second note of "zing", 213 cents sharp. The syllables
-  land on their notes. Not fixed: it is the engine's, in the fork, and
-  needs a new pin.
+  sings in tune in all three. It is flite's own: rms says a syllable near
+  one pitch, whatever pitch it is asked for. `sing` warns of it since
+  2026-12-25.
 - **The two backends are compared by pitch, length and time, not by
   ear.** `tools/compare_singing.py` measures what can be measured. On
   2026-09-30 eCantorix sang every note within five cents on macOS and ten
@@ -1576,10 +1615,6 @@ the behaviour is, too.
   its steps run from 10 dB to half a decibel; `range(1, 20)` stops at
   10/19 dB. Whether 20 was meant is not clear enough to change a table
   someone may read.
-- **`print_peal` ran two-digit bells together,** from eleven bells on: a
-  row such as `1011` could be four bells or three. A space parts them since
-  2026-12-25. Ringers write 0, E and T for the tenth to the twelfth bell,
-  which the numbers here, counted from 0, would clash with.
 - **`interval("dim1")` is -1**, as the article's rule gives it, where the
   routines that measure upward refuse a negative interval.
 - **`PlainChanges` does not read `hunts`.** It now warns. Laying hunts out

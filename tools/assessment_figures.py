@@ -36,7 +36,8 @@ Usage
 
 ``--fast`` measures nothing: it checks the quoted figures, which is what CI
 runs on every push. The table needs the whole suite to run under coverage,
-and ruff, which take a few minutes between them.
+and ruff, which take a few minutes between them, or one or two where
+pytest-xdist is installed, which splits the suite.
 
 What is deliberately not checked: the measurement date, which is written
 rather than checked, since a date that is not today is not drift but a
@@ -50,6 +51,7 @@ from __future__ import annotations
 import argparse
 import ast
 import datetime
+import importlib.util
 import pathlib
 import re
 import subprocess
@@ -158,6 +160,14 @@ def scan():
     }
 
 
+def _split():
+    """What has pytest split the suite, where pytest-xdist can: into six
+    parts at most, each with a NumPy, a SciPy and an RDFLib of its own."""
+    if importlib.util.find_spec("xdist") is None:
+        return []
+    return ["-n", "auto", "--maxprocesses", "6"]
+
+
 def measured_by_running():
     """The figures that need pytest, coverage and ruff to answer."""
     # Collected rather than passed. Some tests skip when an optional
@@ -177,7 +187,7 @@ def measured_by_running():
 
     tests = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "--cov=music", "--cov-branch",
-         "--cov-report=term"],
+         "--cov-report=term", *_split()],
         cwd=ROOT, capture_output=True, text=True)
     passed = re.search(r"(\d+) passed", tests.stdout)
     total_line = re.search(r"^TOTAL\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)%",
@@ -190,13 +200,15 @@ def measured_by_running():
         [sys.executable, "-m", "ruff", "check", "--select", "ALL", "music"],
         cwd=ROOT, capture_output=True, text=True)
     found = re.search(r"Found (\d+) error", lint.stdout)
-    # The three largest kinds, which the table names beside the total.
+    # The three largest kinds, which the table names beside the total: ruff
+    # lists the largest first.
     statistics = subprocess.run(
         [sys.executable, "-m", "ruff", "check", "--select", "ALL",
          "--statistics", "music"],
         cwd=ROOT, capture_output=True, text=True).stdout
-    kinds = {code: int(number) for number, code in re.findall(
-        r"^\s*(\d+)\s+([A-Z]+\d+)\b", statistics, re.M)}
+    kinds = [f"{thousands(int(number))} `{kind}`" for number, kind
+             in re.findall(r"^\s*(\d+)\s+[A-Z]+\d+\s+(?:\[.\]\s+)?(\S+)$",
+                           statistics, re.M)[:3]]
 
     return {
         "tests": int(count.group(1)),
@@ -208,9 +220,7 @@ def measured_by_running():
         "partial": int(total_line.group(4)),
         "coverage_pct": int(total_line.group(5)),
         "ruff_all": int(found.group(1)) if found else 0,
-        "ruff_quotes": kinds.get("Q000", 0),
-        "ruff_untyped_arguments": kinds.get("ANN001", 0),
-        "ruff_untyped_returns": kinds.get("ANN201", 0),
+        "ruff_kinds": ", ".join(kinds),
     }
 
 
@@ -243,9 +253,7 @@ def table(figures, version, date):
          f"({f['documented_pct']} %)"),
         ("Extended lint, `ruff check --select ALL music`",
          f"{t(f['ruff_all'])} findings, the largest kinds "
-         f"{t(f['ruff_quotes'])} quote-style, "
-         f"{t(f['ruff_untyped_arguments'])} missing argument annotations "
-         f"and {t(f['ruff_untyped_returns'])} missing return annotations"),
+         f"{f['ruff_kinds']}"),
         ("`legacy/`", f"{t(f['legacy_loc'])} lines"),
     ]
     return "\n".join(

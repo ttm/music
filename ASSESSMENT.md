@@ -44,19 +44,19 @@ does is not a figure. Everything collected that runs, passes.
 ## Figures
 
 <!-- BEGIN FIGURES: written by `python tools/assessment_figures.py --write`; change the script, not the table. -->
-Measured **2026-12-24**, at `music` 2.4.0.
+Measured **2026-12-25**, at `music` 2.4.0.
 
 | Figure | Value |
 |---|---|
-| Package | 67 modules, 21,887 lines |
-| Public API | 133 names |
-| Tests | 10,372 collected by `pytest`, in 36,584 lines |
-| Docstring examples | 143 docstrings, each run as a doctest |
+| Package | 70 modules, 22,631 lines |
+| Public API | 137 names |
+| Tests | 10,998 collected by `pytest`, in 38,236 lines |
+| Docstring examples | 147 docstrings, each run as a doctest |
 | Examples | 20 scripts, every one run by `tools/run_examples.py` |
-| Line and branch coverage | 100 % of 5,491 statements and 1,880 branches: 0 statements missed, 0 branches taken only one way |
-| Annotation coverage | 233 / 444 functions (52 %); 70 / 104 exported (67 %) |
-| Docstring coverage | 262 / 284 public definitions (92 %) |
-| Extended lint, `ruff check --select ALL music` | 3,791 findings, the largest kinds 827 quote-style, 570 missing argument annotations and 87 missing return annotations |
+| Line and branch coverage | 100 % of 5,635 statements and 1,908 branches: 0 statements missed, 0 branches taken only one way |
+| Annotation coverage | 429 / 459 functions (93 %); 108 / 108 exported (100 %) |
+| Docstring coverage | 269 / 294 public definitions (91 %) |
+| Extended lint, `ruff check --select ALL music` | 3,220 findings, the largest kinds 836 `bad-quotes-inline-string`, 383 `raise-exception-with-message`, 256 `f-string-in-exception` |
 | `legacy/` | 1,255 lines |
 <!-- END FIGURES -->
 
@@ -550,8 +550,9 @@ either documented in the code or tracked in the issue list.
   two to five notes none was more than 12 cents off, where one had been
   926. An engine an earlier version cloned is as it was until
   `setup_engine()` is run again.
-- **Waveform tables are synthetic only.** No SoundFont or WAV-derived
-  tables; issue #3.
+- **SoundFont files are not read.** Since 2026-12-25
+  `waveform_from_recording` takes a table from a recorded note; issue #3
+  stays open for the `.sf2` files.
 - **matplotlib is an extra**, needed only by `PrimaryTables.draw_tables()`,
   which imports it when it runs.
 - **The structures need sympy, which is an extra.** The permutation and
@@ -568,10 +569,9 @@ either documented in the code or tracked in the issue list.
 ### Debt that is not breakage
 
 - **The extended lint set reports thousands of findings** on `music/`,
-  almost all stylistic; **Figures** counts them and their three largest
-  kinds, quote style and missing argument and return annotations. The
-  configured set — `E`, `W`, `F` — is clean. The
-  gap between the two is a deliberate choice about which rules earn their
+  almost all stylistic; **Figures** counts them and names their three
+  largest kinds. The configured set — `E`, `W`, `F` — is clean. The gap
+  between the two is a deliberate choice about which rules earn their
   noise, not an oversight.
 - **`legacy/`**, whose size **Figures** gives, is kept for
   `CanonicalSynth`, `IteratorSynth` and the `Being` class. It is covered

@@ -1553,7 +1553,13 @@ account. `CHANGELOG.md` has an entry for each that changed the package:
   it to 34 or lower. Whisper hears the word lists as it did, 69 words of 192
   against 68 with its small model, and 101 against 103 with its
   large-v3-turbo. In eCantorix, the notes a syllable is held over are in
-  tune, `melt` sings with espeak-ng, and flite's rms voice is warned of.
+  tune, `melt` sings with espeak-ng, and flite's rms voice is warned of; and
+  it sings the word of a line of one syllable, where it had sung the words
+  "note track", a label abc2midi writes in the score's MIDI. CI's Ubuntu
+  showed that one, by a note with no pitch in the middle of a held syllable,
+  and what each singer says for a lyric was then compared mark by mark: a
+  vowel that stands alone, as in "é-toi-le", is sung and not named, a pasted
+  "I’ll" is not "ill", and Hindi keeps its vowels.
 - **The article's errata,** offered in
   [ttm/mass#3](https://github.com/ttm/mass/pull/3).
 - **All twenty-one mutation audits.** They found three defects, all
@@ -1577,15 +1583,16 @@ What the audits found and did not fix, and why. Each is recorded where
 the behaviour is, too.
 
 - **eCantorix's defects are fixed in the fork, and offered upstream.**
-  `ttm/ecantorix` at `music-3` reads its control files on Perl 5.26 and
+  `ttm/ecantorix` at `music-4` reads its control files on Perl 5.26 and
   later, runs with the `perl` on PATH, finds espeak's data where espeak
   says it is, reports a failed render, keeps flite's renders out of
-  espeak's cache, and sings in tune the notes a syllable is held over;
-  `setup_engine` clones that tag and, run again, brings to it an engine
-  cloned at an earlier one. divVerent/ecantorix#11 offers the general fixes
-  to the original, which still has the defects; the held notes' is not
-  among them yet. `sing` keeps its workarounds, because an engine stays
-  what it was until `setup_engine` is run again.
+  espeak's cache, sings in tune the notes a syllable is held over, and
+  never sings a label abc2midi writes beside the words; `setup_engine`
+  clones that tag and, run again, brings to it an engine cloned at an
+  earlier one. divVerent/ecantorix#11 offers the general fixes to the
+  original, which still has the defects; the held notes' and the labels'
+  are not among them yet. `sing` keeps its workarounds, because an engine
+  stays what it was until `setup_engine` is run again.
 - **Singing is verified on macOS and in CI, not everywhere.** Both
   backends were run and measured on macOS, and the CI job sings with both
   on Ubuntu, with every effect. The engine's other extra voices (`poly`,

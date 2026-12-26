@@ -128,7 +128,7 @@ def test_setup_engine_clones_when_absent(monkeypatch, tmp_path):
 
     run.assert_called_once()
     argv = run.call_args[0][0]
-    assert argv[:4] == ["git", "clone", "--branch", "music-3"]
+    assert argv[:4] == ["git", "clone", "--branch", "music-4"]
     assert argv[4] == bootstrap.REPO_URLS["http"]
     assert argv[5] == str(target)
     assert returned == str(target)

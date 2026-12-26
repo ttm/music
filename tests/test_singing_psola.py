@@ -105,7 +105,10 @@ def test_a_lyric_splits_at_spaces_and_hyphens(text, expected):
 
 @pytest.mark.parametrize("word, said", [
     ("bro,", "bro"), ("dive?", "dive"), ("don't", "don't"), ("—", ""),
-    ("Ent", "Ent")])
+    ("Ent", "Ent"), ("in~the,", "in the"), ("la~", "la"), ("~*", ""),
+    # "I’ll" was said "ill", the vowel signs of Hindi and Tamil were lost,
+    # and an accent typed after its letter was too: "ça" was said "ca".
+    ("I’ll,", "I'll"), ("ते", "ते"), ("மி", "மி"), ("c\u0327a!", "ça")])
 def test_a_syllable_is_said_without_its_punctuation(word, said):
     assert psola._clean(word) == said
 

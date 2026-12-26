@@ -207,7 +207,7 @@ def test_an_empty_directory_is_cloned_into(tmp_path, monkeypatch):
     monkeypatch.setattr(bootstrap.subprocess, "run",
                         lambda *a, **k: cloned.append((a, k)))
     assert bootstrap.setup_engine() == str(target)
-    assert cloned == [((["git", "clone", "--branch", "music-3",
+    assert cloned == [((["git", "clone", "--branch", "music-4",
                          "https://github.com/ttm/ecantorix", str(target)],),
                        {"check": True})]
 
@@ -338,6 +338,39 @@ def test_the_engine_looks_up_a_held_syllable_as_abc2midi_writes_it(
     assert asked == [("espeak", "fr", ["Jac", "ques,", "Si", "lent"])]
     score = (engine / "cache" / "achant.abc").read_text()
     assert score.endswith("\nw: Jac-ques,_ Si-_lent")
+
+
+def test_the_engine_looks_up_a_syllable_without_the_tilde_it_is_written_with(
+        engine, recorded, monkeypatch):
+    """A syllable that begins with a mark is written after a tilde, which
+    abc2midi hands to eCantorix as a space: the "É" of a quoted "É-toi-le"
+    was named if it was looked up with the tilde."""
+    asked = []
+    monkeypatch.setattr(perform, "sung_phonemes", lambda *args: (
+        asked.append(args) or {}))
+    perform.sing(text="“É-toi-le dans~le ciel”", notes=(0, 2, 4, 5, 7),
+                 durs=(1, 1, 1, 1, 1), lang="fr", backend="ecantorix")
+    score = (engine / "cache" / "achant.abc").read_text(encoding="utf-8")
+    assert score.endswith("\nw: ~“É-toi-le dans~le ciel”")
+    assert asked == [("espeak", "fr", ["“É", "toi", "le", "dans le",
+                                       "ciel”"])]
+
+
+def test_the_engine_reads_an_accent_whatever_the_locale(engine, recorded,
+                                                        monkeypatch):
+    """The score and the configuration are written in UTF-8, which espeak
+    reads, where the system's own encoding is another."""
+    def open_in_latin_1(*args, encoding=None, **kwargs):
+        return open(*args, encoding=encoding or "latin-1", **kwargs)
+
+    monkeypatch.setattr(perform, "open", open_in_latin_1, raising=False)
+    monkeypatch.setattr(perform, "sung_phonemes",
+                        lambda *args: {"é": "[['e]]"})
+    perform.sing(text="é-té", notes=(0, 2), durs=(1, 1), lang="fr",
+                 backend="ecantorix")
+    cache = engine / "cache"
+    assert (cache / "achant.abc").read_bytes().endswith("é-té".encode())
+    assert "'é' => ".encode() in (cache / "achant.conf").read_bytes()
 
 
 def test_a_lyric_with_a_vowel_in_every_syllable_edits_none(engine, recorded,
@@ -831,6 +864,55 @@ def test_a_syllable_with_a_vowel_or_a_syllabic_consonant_is_left(
 def test_a_syllable_said_as_nothing_is_left(monkeypatch, ipa, phonemes):
     _transcriber(monkeypatch, {("--ipa", "-"): ipa, ("-x", "-"): phonemes})
     assert perform.sung_phonemes("espeak", "fr", ["-"]) == {}
+
+
+def test_a_letter_espeak_names_is_sung_as_it_sounds(monkeypatch):
+    """Alone, the "é" of "é-toi-le" is "e accent aigu"."""
+    ran = _transcriber(monkeypatch, {
+        ("--ipa", "É,"): "ˌəaksɑ̃tɛɡˈy\n", ("--ipa", "toi"): "twˈa\n",
+        ("--ipa", "pé"): "pˈe\n", ("-x", "pé"): " p'e\n",
+        ("--ipa", "y"): "iɡʁˈɛk\n", ("--ipa", "py"): "pˈi\n",
+        ("-x", "py"): " p'i\n"})
+    assert perform.sung_phonemes("/bin/espeak", "fr", ["É,", "toi", "y"]) == {
+        "É,": "[['e]]", "y": "[['i]]"}
+    assert ran[:4] == [
+        ["/bin/espeak", "-q", "--ipa", "-v", "fr", "É,"],
+        ["/bin/espeak", "-q", "--ipa", "-v", "fr", "pé"],
+        ["/bin/espeak", "-q", "-x", "-v", "fr", "pé"],
+        ["/bin/espeak", "-q", "--ipa", "-v", "fr", "toi"]]
+
+
+def test_a_letter_is_sounded_after_a_p_of_its_own_alphabet(monkeypatch):
+    """Greek's voice says a Latin P in English, and then names the letter."""
+    ran = _transcriber(monkeypatch, {
+        ("--ipa", "έ"): "ˌepsilontˈonos", ("--ipa", "πέ"): "pˈe",
+        ("--ipa", "pέ"): "pˈiːˌepsilontˈonos", ("-x", "πέ"): "p'e",
+        ("-x", "pέ"): "p'i:,epsilont'onos"})
+    assert perform.sung_phonemes("espeak", "el", ["έ"]) == {"έ": "[['e]]"}
+    assert [command[-1] for command in ran] == ["έ", "pέ", "πέ", "πέ"]
+
+
+@pytest.mark.parametrize("syllable, ipa, sounded", [
+    ("Y", "iɡʁˈɛk", "pˈi"),        # a capital's name, as in the alphabet
+    ("a", "ˈeɪ", "pˈɑː"),          # one vowel, a diphthong: said, not named
+    ("ea", "ˈiːˈeɪ", "pˈiːeɪ"),    # two letters
+    ("w", "dˈʌbəljˌuː", "pˌiːdˈʌbəljˌuː"),  # named after a P too
+    ("ß", "ɛstsˈɛt", "ps"),        # no vowel after one
+])
+def test_a_syllable_said_as_it_is_sung_is_left(monkeypatch, syllable, ipa,
+                                               sounded):
+    _transcriber(monkeypatch, {
+        ("--ipa", syllable): ipa,
+        **{(notation, consonant + syllable.lower()): sounded
+           for notation in ("--ipa", "-x") for consonant in "pπп"}})
+    assert perform.sung_phonemes("espeak", "xx", [syllable]) == {}
+
+
+def test_a_letter_with_no_mnemonics_keeps_its_name(monkeypatch):
+    ran = _transcriber(monkeypatch, {
+        ("--ipa", "é"): "ˌəaksɑ̃tɛɡˈy", ("--ipa", "pé"): "pˈe"})
+    assert perform.sung_phonemes("espeak", "fr", ["é"]) == {}
+    assert [command[-1] for command in ran] == ["é", "pé", "pé", "πé", "пé"]
 
 
 def test_a_voice_espeak_lacks_edits_nothing(monkeypatch):

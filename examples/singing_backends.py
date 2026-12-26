@@ -23,8 +23,7 @@ slowest, is where they differ most: on a long note eCantorix holds what
 espeak said at its slowest, and PSOLA holds a vowel. A held syllable,
 PSOLA sings as a singer does, its vowel gliding from note to note;
 eCantorix bends one saying of it, which its own documentation calls
-poor, and bends each note after the first from where the last left the
-pitch, so those come out up to two semitones off.
+poor.
 
 The psola backend needs espeak-ng (``sudo apt install espeak-ng``, or
 ``brew install espeak-ng``) and ``pip install 'music[singing]'``.

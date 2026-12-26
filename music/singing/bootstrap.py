@@ -21,7 +21,8 @@ REPO_URLS = {
 #: espeak's data where espeak says it is, and keeps flite's renders out of
 #: espeak's cache. ``music-3`` sings in tune the notes a syllable is held
 #: over, and gives espeak-ng its data under the name it looks for.
-ENGINE_REVISION = "music-3"
+#: ``music-4`` never sings the labels abc2midi writes beside the words.
+ENGINE_REVISION = "music-4"
 
 
 def get_engine() -> str:

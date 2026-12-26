@@ -97,16 +97,32 @@ def test_write_abc_writes_the_lyric_for_abc2midi_to_align(cache):
     ("A-ma-zing_ , grace", "A-ma-zing_ ~, grace"),
     ("peace,_ , Sleep", "peace,_ ~, Sleep"),
     ("la-, la", "la-~, la"),
-    ("la — la, !? la", "la ~— la, ~!? la"),
+    ("la — la, !? la", "la ~, la, ~, la"),
     ("la ,_ la", "la ~,_ la"),
     # A hyphen after an underscore is an empty syllable to abc2midi, a
     # note more; before it, the same hold as the psola backend reads.
     ("Si_-lent night", "Si-_lent night"),
     ("zing__-a", "zing-__a"),
-    # Syllables with letters, and ABC's own marks, are left as they are.
+    # eCantorix held the syllable before over the note of a "*", which ABC
+    # reads as a blank, and said a sign aloud; and abc2midi put no syllable
+    # after a "|" on its note, waiting for a bar the score does not have.
+    ("* la * la", "~, la ~, la"), ("la | la", "la ~, la"),
+    ("la & la + la", "la ~, la ~, la"), ("la_* la", "la_~, la"),
+    ("la ~ la \\- la", "la ~, la ~,- la"),
+    ("la* la| la\\ well\\-known 50% la", "la la la well-known ~50 la"),
+    # abc2midi drops a syllable's beginning up to its first letter, the
+    # whole of a number, after a hyphen or a held syllable.
+    ("la_ 2 'tis-'t", "la_ ~2 ~'tis-~'t"), ("“Oh” la", "~“Oh” la"),
+    # It pairs a byte from 0xA1 up with the next, so the last of "la…", or
+    # of "न", would take the space or the hyphen after it: it has one to take.
+    # The last of "ड" is 0xA1 itself.
+    ("la… la…", "la…  la… "), ("न-मस्-ते", "न -मस्-ते"),
+    ("खंड ते", "खंड  ते"),
+    # Other syllables are left as they are, but for an accent typed after
+    # its letter, and so are two words a tilde has sung on one note.
     ("Jac-ques, dor-mez vous?", "Jac-ques, dor-mez vous?"),
-    ("'ncop-pa jam-me jà", "'ncop-pa jam-me jà"),
-    ("la * la | la~la \\- la", "la * la | la~la \\- la"),
+    ("cop-pa jam-me jà", "cop-pa jam-me jà"), ("e\u0301-te\u0301", "é-té"),
+    ("in~the la", "in~the la"),
     ("", ""),
 ])
 def test_the_lyric_is_written_as_abc2midi_aligns_what_psola_sings(text,

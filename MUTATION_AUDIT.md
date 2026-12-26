@@ -12,7 +12,8 @@ output worth reading is the list of survivors rather than the percentage.
 defines anything is in one, and the others only re-export.
 
 **Every area was measured again on 2026-12-25,** over one state of the
-code, and the table holds those runs.
+code, and `singing` once more that day, when its reading of a lyric had
+changed; the table holds those runs.
 [2.0.0 — every area again](#200--every-area-again-2026-10-29) tells what
 each round of runs since that release found, today's last, and gives each
 area's surviving mutants now. The sections after it are each area's
@@ -37,7 +38,7 @@ mutants.
 | `bonds` | `bonds.py` | 2026-12-25 | 127 | 124 | 3 | all |
 | `tables` | `tables.py` | 2026-12-25 | 502 | 476 | 26 | all |
 | `hrtf` | `hrtf.py` | 2026-12-25 | 305 | 295 | 10 | all |
-| `singing` | `singing/bootstrap.py`, `paths.py`, `perform.py`, `psola.py` | 2026-12-25 | 2188 | 2142 | 46 | all |
+| `singing` | `singing/bootstrap.py`, `paths.py`, `perform.py`, `psola.py` | 2026-12-25 | 2310 | 2259 | 51 | all |
 | `legacy` | `legacy/CanonicalSynth.py`, `IteratorSynth.py`, `classes.py`, `tables.py`, `pieces/testSong2.py` | 2026-12-25 | 1666 | 1175 | 491 | all |
 | `bandlimited` | `synths/bandlimited.py`, `frequency_path.py`, `mipmap.py`, `oversampling.py`, `polyblep.py` | 2026-12-25 | 987 | 912 | 75 | all |
 | `sstim` | `stimulation/sstim/`: `__init__.py`, `_capabilities.py`, `_others.py`, `_sessions.py`, `_stimuli.py`, `_vocabulary.py` | 2026-12-25 | 3045 | 2933 | 112 | all |
@@ -306,6 +307,14 @@ scratch clone. The runs found this:
   from an even voice is as even did, and the four mutants no test before it
   detects, all accepted, came out with no verdict. It reads a spectrum now,
   and the four survive as they did.
+- **What no mutant shows.** CI's Ubuntu then found eCantorix singing "note
+  track", a label in the score's MIDI, for the word of a short line. The
+  tests measured the pitch and the length of a note, and not what was said
+  on it; and no edit of this package changes what abc2midi writes. A test
+  reads that MIDI now, and `singing` was measured again over the code that
+  reads a lyric since. Its first run asked for three cases more: a letter
+  whose last byte is the least that abc2midi pairs, a vowel to be sung
+  after a quotation mark, and a system whose own encoding is not UTF-8.
 
 | Area | Survivors now | What they are |
 |---|---:|---|
@@ -324,7 +333,7 @@ scratch clone. The runs found this:
 | `bonds` | 3 | As its section has them: `Bonds.note` 41, 43 and `Bonds.render` 18, its 40, 42 and 14 renumbered. |
 | `tables` | 26 | All in `waveform_from_recording` and what it calls, new since 2.4.0; `PrimaryTables` has every mutant detected. `waveform_from_recording` 126, 141 and 144 are equalities no measured pitch meets, and 178 a spectrum an entry longer than the inverse transform reads. `_harmonics` 42 and 43 sum more lags than are read. Twenty of `_nearest_pitch`, 4, 9, 21, 44, 54, 56, 58–60, 63, 70, 72, 76, 90, 96–98 and 122–124, climb to the same pitch by other steps: from a finer or a wider grid, through more stages, with more harmonics sooner, or past an equality between floats. Its 8, a grid of thousands of times as many pitches, is the area's hang. |
 | `hrtf` | 10 | As its section has them: `hrir` 1, 2, 53, the last now 61, and `setup_hrtf` 43, 44, 69, 70, renumbered 62, 63, 88, 89 by its refusals of a directory it would have deleted and of a `tarfile` that cannot filter, whose mutants are all detected. New: `setup_hrtf` 92 and 94, which unpack without naming the `data` filter, the default on Python 3.14, where the area ran; on 3.10 the test of an archive that writes outside its directory detects both. And `_at_rate` 11, which leaves the length of an interpolated response a fraction, of which `np.arange` counts the ceiling as well. |
-| `singing` | 46 | As its section has them, with their numbers now. New: `_bring_to_the_pin` 3 and 19, `GIT` for `git` and `head` for `HEAD`, which macOS, where the area ran, finds all the same. Two hang, `_at_the_default_rate` 48 and `_nucleus_from_frames` 43, whose `right = 1` for `right += 1` never leaves its loop. |
+| `singing` | 51 | As its section has them, with their numbers now. New: `_bring_to_the_pin` 3 and 19, `GIT` for `git` and `head` for `HEAD`, which macOS, where the area ran, finds all the same. New in the reading of a lyric: `sing` 166 and `write_abc` 70, the same encoding by its name in capitals; `_abc_syllable` 18, `None` for `False`; `_letter_sound` 32, what follows the last P rather than the first, where a vowel said after a P has one; and `_clean` 26, which keeps an X twice over, a letter. Two hang, `_at_the_default_rate` 48 and `_nucleus_from_frames` 43, whose `right = 1` for `right += 1` never leaves its loop. |
 | `legacy` | 491 | As its section has them: the piece's 444 and `Being.__init__`'s 38, `Being.stay` 24, `_fit` 1, and `CanonicalSynth.adsrApply` 9, 36, 38 and `adsrSetup` 36, 38, 53, 56, its 6, 33, 35 and 30, 32, 47, 50 renumbered. `rawRender` and `tremoloEnvelope`, which now count a duration by `sample_count`, have every mutant detected. |
 | `bandlimited` | 75 | As 2026-10-31's run gave them, renumbered where `whole` replaced four checks and `bandlimited_note` checks its waveform with its other arguments: `bandlimited_frequency_path` 13, 25, 36, 48, 58, 59, 72, 73, 77, 79, 95, 111, 113, 129, 158, 163, 175, 180, 204, 205, `bandlimited_note` 12, 24, 33, 43, 51, 70, 72, and `render_oversampled` 11, 23, 31, 39, 51, 53, 59, 62–65, 69, 71, 88, 89, 91, 92, 96, 114, 116, the last two lists renumbered again by a fourth reading, which reads their counts by `whole_count`; with `MipmapOscillator.render` 41, as its section accepts it. |
 | `sstim` | 112 | As its section has them, `checked`'s 25 renumbered 26 by its reading of the rate as a whole number, and `render_sstim`'s 27, 29 and 30 renumbered 30, 32 and 33 by the count of its samples and of its limit. New: `read_stimulus` 82, the words of its refusal of two table readings. |

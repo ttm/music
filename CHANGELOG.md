@@ -75,14 +75,38 @@
   34 dB under the voice or lower. Each note is nearer the pitch of its
   vibrato and its glides, too. A note of two seconds takes some 60 ms more
   to sing, and one of four seconds a third of a second.
-- **eCantorix sings in tune the notes a syllable is held over.** With
-  `backend="ecantorix"` the first of them was right and those after it were
-  not: in Amazing Grace the second note of "zing" came 213 cents sharp, and
-  one of a syllable held over five notes nine semitones. The default
-  backend sang them right. The engine is fixed at `music-3`, the revision
-  this version is pinned to. `setup_engine()` clones it and, run again, now
-  brings to it an engine that an earlier version cloned, which it used to
-  leave as it was.
+- **`sing` sings a vowel that stands alone, and does not name it.** espeak
+  spells out an accented letter that is a syllable by itself, so the "é" of
+  "é-toi-le" was sung "e accent aigu", and the Portuguese word "é" was sung
+  "é agudo", and so in Spanish, Czech, Greek and others. Both backends sing
+  the vowel now. A capital without an accent keeps its name, for the song
+  of the alphabet.
+- **`sing` keeps the apostrophes and the accents of a pasted lyric.** The
+  default backend dropped a curly apostrophe, and sang "I’ll" as "ill" and
+  "we’re" as "were". It dropped the signs that write the vowels of Hindi,
+  Bengali, Tamil and other scripts, and sang another vowel. And an accent
+  that a text keeps apart from its letter was lost to both backends, which
+  sang "ça" as "ka".
+- **eCantorix sings the word of a short line, not "note track".** That is
+  a label abc2midi writes in the score's MIDI, the way it writes the words,
+  and with `backend="ecantorix"` the engine took it for the lyric of a line
+  of one syllable, and on Ubuntu for the first of two. The length and the
+  pitch were right, so no test had noticed. The engine is fixed at
+  `music-4`, the revision this version is pinned to. `setup_engine()` clones
+  it and, run again, now brings to it an engine that an earlier version
+  cloned, which it used to leave as it was.
+- **eCantorix sings in tune the notes a syllable is held over.** The first
+  of them was right and those after it were not: in Amazing Grace the second
+  note of "zing" came 213 cents sharp, and one of a syllable held over five
+  notes nine semitones. The default backend sang them right. This is fixed
+  at `music-4` too.
+- **Both singers read a lyric's marks alike.** A syllable of punctuation
+  alone is a rest, and eCantorix kept to it for a comma, but held the
+  syllable before over the note of a `*`, said "and" for an `&`, and put
+  every syllable after a `|` at the end. It lost what followed a `%`, or a
+  number after a hyphen, and sang two syllables on one note after a "…" and
+  in Hindi. The default backend read a tilde, with which ABC joins two words
+  on one note, as nothing: "in~the" was sung "inth".
 - **`effect="melt"` sings with espeak-ng in the eCantorix backend.** The
   melted voice is found in a copy of espeak's data, which was made under
   the name that espeak 1.48 looks for; espeak-ng looks for another, found

@@ -15,7 +15,8 @@ import pytest
 from music.singing import bootstrap, paths, psola
 import music.singing.perform as perform
 from tools.compare_singing import (SCORES, cents, expected_pitches,
-                                   expected_seconds, note_pitches)
+                                   expected_seconds, fundamental,
+                                   note_pitches)
 
 
 def _ecantorix_ready():
@@ -150,6 +151,40 @@ def test_a_syllable_is_in_tune_on_every_note_it_is_held_over(backend, notes,
     assert None not in pitches
     assert all(abs(cents(p, e)) < 35
                for p, e in zip(pitches, expected_pitches(score)))
+
+
+@pytest.mark.parametrize("backend", [PINNED, PSOLA])
+@pytest.mark.parametrize("text, notes, lang", [
+    ("la", (0,), "en"), ("la__", (0, 7, 5), "en"),
+    ("la_ la", (4, 0, 2), "en"), ("é", (0,), "fr"), ("É,", (0,), "pt-br"),
+    ("έ-λα", (0, 4), "el")])
+def test_a_syllable_with_a_voice_throughout_is_sung_with_one(backend, text,
+                                                             notes, lang):
+    """abc2midi writes "note track" in the score's MIDI, as it writes the
+    lyric, and eCantorix sang it for the first syllable of a line with fewer
+    syllables than labels: a stop, a hiss and a click where "la" has a voice
+    from end to end. And espeak names an accented letter that stands alone,
+    so both backends sang "e accent aigu" for "é"."""
+    sound = perform.sing(text=text, notes=notes, durs=(2,) * len(notes),
+                         lang=lang, backend=backend)
+    second = 44100
+    windows = [sound[at:at + second // 10]
+               for note in range(len(notes))
+               for at in range(note * second + second // 10,
+                               note * second + 4 * second // 5,
+                               second // 20)]
+    assert None not in [fundamental(window) for window in windows]
+
+
+@pytest.mark.parametrize("backend", BACKENDS)
+def test_a_blank_note_is_silent_first_and_between_syllables(backend):
+    """ABC writes one as "*", and eCantorix held the syllable before over
+    it, or said "X:1", the number of the tune, where there was none."""
+    sound = perform.sing(text="* la * la", notes=(0, 2, 4, 5),
+                         durs=(1, 1, 1, 1), backend=backend)
+    first, la, between, last = [
+        np.sqrt(np.mean(note ** 2)) for note in np.array_split(sound, 4)]
+    assert max(first, between) < min(la, last) / 100
 
 
 @pytest.mark.parametrize("backend", BACKENDS)
@@ -289,8 +324,9 @@ def test_psola_holds_the_loud_voiced_middle_of_a_real_sound():
     assert 0.6 < end < 0.7
 
 
-def _velocities(midi):
-    """The velocity of each note a standard MIDI file starts, in order."""
+def _texts_and_notes(midi):
+    """The texts of a standard MIDI file, and the velocity of each note it
+    starts, in order."""
     data, found = midi.read_bytes(), []
     at = 8 + int.from_bytes(data[4:8], "big")
     while at < len(data):
@@ -303,11 +339,15 @@ def _velocities(midi):
             if body[i] & 0x80:
                 status, i = body[i], i + 1
             if status in (0xFF, 0xF0, 0xF7):
+                is_text = status == 0xFF and body[i] == 1
                 i += status == 0xFF
                 length = 0
                 while body[i] & 0x80:
                     length, i = (length << 7) | (body[i] & 0x7F), i + 1
-                i += 1 + ((length << 7) | body[i])
+                length, i = (length << 7) | body[i], i + 1
+                if is_text:
+                    found.append(body[i:i + length].decode())
+                i += length
             else:
                 if status & 0xF0 == 0x90 and body[i + 1]:
                     found.append(body[i + 1])
@@ -336,8 +376,37 @@ def test_psola_accents_the_notes_abc2midi_does(tmp_path, M, L, durs):
     velocity = {105: perform.ACCENTS[0], 95: perform.ACCENTS[1],
                 80: perform.ACCENTS[2]}
     levels = [velocity[v] / perform.ACCENTS[0]
-              for v in _velocities(tmp_path / "achant.mid")]
+              for v in _texts_and_notes(tmp_path / "achant.mid")
+              if not isinstance(v, str)]
     assert perform.accents(durs, M, L) == pytest.approx(levels)
+
+
+@pytest.mark.skipif(not psola.shutil.which("abc2midi"),
+                    reason="abc2midi puts the syllables on the notes")
+@pytest.mark.parametrize("text", [
+    "A-ma-zing_ grace,_ , how sweet the sound", "Si_-lent_ night,_ — ,_ all",
+    "* la * la_ *", "la | la| & la", "la% 2 la_ 3-'n la-4 % la",
+    "la… la… , la…", "न-मस्-ते, खंड ते", "é-toi-le, ça_ e\u0301-té",
+    "in~the_ la ~ la", "\\la la\\-la* * “Oh”-“oh”", "J’ai I’ll-’tis"])
+def test_abc2midi_puts_a_syllable_on_the_notes_psola_sings_it_on(
+        tmp_path, monkeypatch, text):
+    """Read from the MIDI it makes of the score sing() writes for
+    eCantorix: the syllables, a rest an empty one, and the notes of each."""
+    monkeypatch.setattr(perform, "cache_dir", lambda: tmp_path)
+    held = psola.held_syllables(text)
+    count = sum(notes for _, notes in held)
+    perform.write_abc(text, [0] * count, [1] * count)
+    subprocess.run(["abc2midi", "achant.abc", "-o", "achant.mid"],
+                   cwd=tmp_path, capture_output=True, check=True)
+    sung = []
+    for found in _texts_and_notes(tmp_path / "achant.mid"):
+        if isinstance(found, str):
+            sung.append([psola._clean(found), 0])
+        else:
+            sung[-1][1] += 1
+    # The labels ahead of the words have no notes.
+    assert [syllable for syllable in sung if syllable[1]] == [
+        [psola._clean(syllable), notes] for syllable, notes in held]
 
 
 @pytest.mark.skipif(not (_ecantorix_ready()

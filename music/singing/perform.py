@@ -6,7 +6,9 @@ import re
 import math
 import os
 import shutil
+import string
 import subprocess
+import unicodedata
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from fractions import Fraction
@@ -18,7 +20,7 @@ from numpy.typing import NDArray
 from music.core import normalize_mono, normalize_stereo
 from .._rate import get_sample_rate
 from .._warn import warn
-from .psola import held_syllables, syllables
+from .psola import _clean, held_syllables, syllables
 from .paths import (ENGINE_MARKER, cache_dir, engine_dir, is_engine,
                     require_system_dependencies)
 
@@ -76,11 +78,14 @@ def sing(text: str = "Joy-ful, joy-ful, we a-dore thee, "
         syllable before it over one more note, as ABC writes a melisma:
         ``"A-ma-zing_ grace"`` sings "zing" over two notes, gliding from
         the first to the second, and ``"Si-_lent"`` (or ``"Si_-lent"``)
-        holds "Si". A syllable of punctuation alone, such as ``","``, is
-        a rest. A syllable espeak says without a vowel is sung with a
+        holds "Si". A tilde joins two words on one note, ``"in~the"``. A
+        syllable of punctuation alone, such as ``","`` or ``"*"``, is a
+        rest. A syllable espeak says without a vowel is sung with a
         schwa after it, as a singer sings the e that spoken French leaves
         silent: alone, the "ques" of "Jac-ques" is a bare /k/, which gives
-        its note nothing to sing.
+        its note nothing to sing. A vowel that espeak names when it stands
+        alone, as it says "e accent aigu" for the "é" of ``"é-toi-le"``, is
+        sung as it sounds.
     notes : sequence of int
         Each note's pitch, in semitones above ``reference``.
     durs : sequence
@@ -255,10 +260,12 @@ def sing(text: str = "Joy-ful, joy-ful, we a-dore thee, "
             conf_text += f"\ndo 'extravoices/{EFFECTS[effect]}.inc';"
         if not (effect and EFFECTS[effect] == 'flite'):
             # flite reads no espeak phonemes, and lang names a flite voice.
-            sung = sung_phonemes('espeak', lang, syllables(text))
+            sung = sung_phonemes('espeak', lang, [
+                syllable.replace('~', ' ').strip()
+                for syllable in syllables(abc_lyric(text))])
             if sung:
                 conf_text += '\n' + _edit_syllables(sung)
-        with open(cache / 'achant.conf', 'w') as f:
+        with open(cache / 'achant.conf', 'w', encoding='utf-8') as f:
             f.write(conf_text)
         try:
             _prepare_cache(engine, cache)
@@ -446,7 +453,7 @@ def write_abc(text: str, notes: Sequence[int], durs: Sequence[float | str],
     melody = translate_to_abc(notes, durs, reference)
     text_ += melody + "\nw: " + abc_lyric(text)
     fname = cache_dir() / "achant.abc"
-    with open(fname, 'w') as f:
+    with open(fname, 'w', encoding='utf-8') as f:
         f.write(text_)
 
 
@@ -464,13 +471,6 @@ def _abc_tempo(L: str, Q: str | float) -> str:
     return str(Q)
 
 
-#: A rest, a syllable of punctuation alone, as the psola backend reads it:
-#: no letter, digit or apostrophe, and none of the marks ABC reads in a
-#: lyric rather than writes, between the start or end of the lyric, spaces,
-#: hyphens and underscores.
-_REST = re.compile(r"(?<![^\s_-])[^\w'\s~*|\\-]+(?![^\s_-])")
-
-
 def abc_lyric(text: str) -> str:
     """`text` as ABC's ``w:`` line, for abc2midi to align as it is sung.
 
@@ -479,12 +479,20 @@ def abc_lyric(text: str) -> str:
     that one, so a rest after a held syllable, such as the comma in
     ``"A-ma-zing_ , grace"``, would be dropped whole, and every syllable
     after it sung a note early. A tilde, which ABC reads as a space within
-    a syllable, goes before each rest. And ABC reads a hyphen right after
-    an underscore as a syllable of its own, with nothing in it, which
-    eCantorix would hold the syllable before over too: the "Si" of
-    ``"Si_-lent"`` over two notes more, not one. The hyphen is moved before
-    the underscores, ``"Si-_lent"``, which ABC reads as the psola backend
-    reads either.
+    a syllable, goes before each syllable that begins with no letter.
+
+    Every rest is written with a comma, for which eCantorix says nothing,
+    where it says "and" for an ``&`` and holds the syllable before over the
+    note of a ``*``, which ABC reads as a blank. The marks ABC reads are
+    taken out of a syllable: a ``*`` is a note more to it, and a backslash
+    before a hyphen a note less; after a ``|`` every syllable waits for a
+    bar line, and the score has none; and after a ``%`` all is a comment.
+
+    And ABC reads a hyphen right after an underscore as a syllable of its
+    own, with nothing in it, which eCantorix would hold the syllable before
+    over too: the "Si" of ``"Si_-lent"`` over two notes more, not one. The
+    hyphen is moved before the underscores, ``"Si-_lent"``, which ABC reads
+    as the psola backend reads either.
 
     Parameters
     ----------
@@ -494,16 +502,38 @@ def abc_lyric(text: str) -> str:
     Returns
     -------
     str
-        The lyric, with each rest after a tilde and each hyphen before the
-        underscores it followed.
+        The lyric, with each syllable on the note the psola backend sings
+        it on.
 
     Examples
     --------
     >>> abc_lyric("A-ma-zing_ , grace, Si_-lent night")
     'A-ma-zing_ ~, grace, Si-_lent night'
+    >>> abc_lyric("* la la")
+    '~, la la'
     """
+    text = unicodedata.normalize('NFC', text)
     text = re.sub(r'(_+)-', r'-\1', text)
-    return _REST.sub(lambda rest: '~' + rest.group(), text)
+    return re.sub(r'[^\s_-]+', _abc_syllable, text)
+
+
+def _abc_syllable(written: re.Match[str]) -> str:
+    """A syllable of the lyric as :func:`abc_lyric` writes it.
+
+    abc2midi takes a byte from 0xA1 up for half of a Chinese character, and
+    the next byte, whatever it is, for the other half. Where the last of a
+    syllable would take the space or the hyphen that ends it, as in "la… la"
+    or in Hindi, it is given a space to take.
+    """
+    syllable = re.sub(r'[*|\\%]', '', written.group())
+    if not _clean(syllable):
+        return '~,'
+    if not syllable[0].isalpha():
+        syllable = '~' + syllable
+    half = False
+    for byte in syllable.encode():
+        half = byte >= 0xA1 and not half
+    return syllable + ' ' if half else syllable
 
 
 def translate_to_abc(notes: Sequence[int], durs: Sequence[float | str],
@@ -546,20 +576,29 @@ def translate_to_abc(notes: Sequence[int], durs: Sequence[float | str],
     return ''.join([i + j for i, j in zip(names, lengths)])
 
 
-#: What a syllable is sung on: a vowel of the IPA, as espeak writes them,
-#: or the mark of a consonant that makes a syllable of itself.
-_NUCLEUS = re.compile('[aeiouyæøœɐɑɒɔəɘɛɜɞɤɪɨɯɵɶʉʊʌʏᵻɚɝ̩]')
+#: The vowels of the IPA, as espeak writes them, and the mark of a consonant
+#: that makes a syllable of itself.
+_VOWELS = 'aeiouyæøœɐɑɒɔəɘɛɜɞɤɪɨɯɵɶʉʊʌʏᵻɚɝ\u0329'
+
+#: What a syllable is sung on: a vowel, or several in a row, long or nasal.
+_NUCLEUS = re.compile(f'[{_VOWELS}][{_VOWELS}ː\u0303]*')
 
 
 def sung_phonemes(program: str, voice: str, syllables: Iterable[str]
                   ) -> dict[str, str]:
-    """The phonemes to sing each syllable espeak says without a vowel.
+    """The phonemes to sing each syllable espeak says as no singer would.
 
     espeak says a syllable as it is spoken, and spoken French leaves the e
     of "Jacques" silent: "ques" alone is a bare /k/, 41 ms long, with
     nothing to hold a note on. A singer gives that e its note, as a
     schwa, and so do both backends of :func:`sing`: the phonemes espeak
     says, then a schwa.
+
+    And espeak names some letters that stand alone: the "é" of "é-toi-le"
+    is "e accent aigu" in French, and the word "é" is "é agudo" in
+    Portuguese. A singer sings the vowel, and so do both backends: what
+    espeak says for it after a P, without the P. A capital without an
+    accent keeps its name, as in the song of the alphabet.
 
     Parameters
     ----------
@@ -574,19 +613,45 @@ def sung_phonemes(program: str, voice: str, syllables: Iterable[str]
     -------
     dict
         Each syllable espeak says without a vowel, mapped to espeak's
-        phoneme input for it with a schwa after, such as ``"[[k@]]"``. A
-        syllable said with a vowel, or said as nothing, is left out; so is
+        phoneme input for it with a schwa after, such as ``"[[k@]]"``, and
+        each letter it names, mapped to its sound, such as ``"[['e]]"``. A
+        syllable said as it is sung, or said as nothing, is left out; so is
         every one if `program` cannot be run or speak in `voice`.
     """
     sung = {}
     for syllable in dict.fromkeys(syllables):
         ipa = _transcribe(program, voice, syllable, '--ipa')
-        if not ipa or _NUCLEUS.search(ipa):
+        if not ipa:
             continue
-        phonemes = _transcribe(program, voice, syllable, '-x')
-        if phonemes:
-            sung[syllable] = f'[[{phonemes}@]]'
+        vowels = len(_NUCLEUS.findall(ipa))
+        letter = _clean(syllable)
+        if not vowels:
+            phonemes = _transcribe(program, voice, syllable, '-x')
+            if phonemes:
+                sung[syllable] = f'[[{phonemes}@]]'
+        elif (vowels > 1 and len(letter) == 1
+              and letter not in string.ascii_uppercase):
+            sound = _letter_sound(program, voice, letter)
+            if sound:
+                sung[syllable] = f'[[{sound}]]'
     return sung
+
+
+def _letter_sound(program: str, voice: str, letter: str) -> str | None:
+    """The phonemes of a vowel that `program` names when it stands alone.
+
+    They are what it says after a P, of the Latin alphabet, the Greek or
+    the Cyrillic, for espeak says a letter of another alphabet in another
+    voice; None if it names the letter after each, or says no vowel.
+    """
+    for consonant in 'pπп':
+        word = consonant + letter.lower()
+        ipa = _transcribe(program, voice, word, '--ipa')
+        if ipa and len(_NUCLEUS.findall(ipa)) == 1:
+            phonemes = _transcribe(program, voice, word, '-x')
+            if phonemes:
+                return phonemes.partition('p')[2]
+    return None
 
 
 def _transcribe(program: str, voice: str, text: str, notation: str

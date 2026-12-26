@@ -48,15 +48,15 @@ Measured **2026-12-25**, at `music` 2.4.0.
 
 | Figure | Value |
 |---|---|
-| Package | 70 modules, 22,631 lines |
+| Package | 70 modules, 22,709 lines |
 | Public API | 137 names |
-| Tests | 10,998 collected by `pytest`, in 38,236 lines |
+| Tests | 11,060 collected by `pytest`, in 38,406 lines |
 | Docstring examples | 147 docstrings, each run as a doctest |
 | Examples | 20 scripts, every one run by `tools/run_examples.py` |
-| Line and branch coverage | 100 % of 5,635 statements and 1,908 branches: 0 statements missed, 0 branches taken only one way |
-| Annotation coverage | 429 / 459 functions (93 %); 108 / 108 exported (100 %) |
+| Line and branch coverage | 100 % of 5,666 statements and 1,926 branches: 0 statements missed, 0 branches taken only one way |
+| Annotation coverage | 431 / 461 functions (93 %); 108 / 108 exported (100 %) |
 | Docstring coverage | 269 / 294 public definitions (91 %) |
-| Extended lint, `ruff check --select ALL music` | 3,220 findings, the largest kinds 836 `bad-quotes-inline-string`, 383 `raise-exception-with-message`, 256 `f-string-in-exception` |
+| Extended lint, `ruff check --select ALL music` | 3,242 findings, the largest kinds 852 `bad-quotes-inline-string`, 383 `raise-exception-with-message`, 256 `f-string-in-exception` |
 | `legacy/` | 1,255 lines |
 <!-- END FIGURES -->
 
@@ -333,7 +333,7 @@ either documented in the code or tracked in the issue list.
   showed why a bulk run had now and then called detected a mutant that no
   test detects: runs that ended together tidied pytest's temporary folders
   at once, and one of them failed at it. Each run has its own now. Of
-  19,078 mutants, the 1,072 left are reviewed in MUTATION_AUDIT.md, which
+  19,200 mutants, the 1,077 left are reviewed in MUTATION_AUDIT.md, which
   gives each area's IDs now and why each is accepted.
 
 - **The click measure is relative, so it is blind in fast passages.** A
@@ -546,10 +546,12 @@ either documented in the code or tracked in the issue list.
   on 2026-11-27, and no one has listened to it yet.
 - **eCantorix bends one saying of a held syllable from note to note,**
   which its own documentation calls poor quality. Since 2026-12-25, with
-  the engine at `music-3`, those notes are in tune: in syllables held over
+  the engine at `music-4`, those notes are in tune: in syllables held over
   two to five notes none was more than 12 cents off, where one had been
   926. An engine an earlier version cloned is as it was until
-  `setup_engine()` is run again.
+  `setup_engine()` is run again, and until then it sings a line of one
+  syllable, and of two on Ubuntu, with the words "note track" for the first:
+  a label in the score's MIDI. No test of a pitch or a length had noticed.
 - **SoundFont files are not read.** Since 2026-12-25
   `waveform_from_recording` takes a table from a recorded note; issue #3
   stays open for the `.sf2` files.

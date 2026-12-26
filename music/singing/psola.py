@@ -35,10 +35,10 @@ References
 from __future__ import annotations
 
 import importlib.util
-import re
 import shutil
 import subprocess
 import tempfile
+import unicodedata
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -410,8 +410,20 @@ def _melted(lang: str) -> str:
 
 
 def _clean(word: str) -> str:
-    """A syllable with its punctuation taken off, as it is said."""
-    return re.sub(r"[^\w']", "", word)
+    """A syllable with its punctuation taken off, as it is said.
+
+    A curly apostrophe is an apostrophe, without which "I’ll" is "ill". An
+    accent typed after its letter is written with it, as espeak reads one,
+    and the marks that write the vowels of Hindi or Tamil are kept, without
+    which "ते" is "त". A tilde is the space between two words sung on one
+    note, as ABC writes it.
+    """
+    word = unicodedata.normalize("NFC", word)
+    word = word.replace("’", "'").replace("~", " ")
+    return "".join(
+        character for character in word
+        if character.isalnum() or character in "' "
+        or unicodedata.category(character).startswith("M")).strip()
 
 
 def _speak(program: str, syllable: str, voice: str, path: Path,

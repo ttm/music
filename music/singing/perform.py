@@ -324,8 +324,8 @@ def _at_the_default_rate(line: NDArray[np.float64]) -> NDArray[np.float64]:
     blocks = -(-(line.shape[-1] + 4096) // step)
     length, scaled_length = blocks * step, blocks * scaled_step
     spectrum = np.fft.rfft(line, length, axis=-1)
-    resized = np.zeros(line.shape[:-1] + (scaled_length // 2 + 1,),
-                       dtype=complex)
+    resized: NDArray[np.complex128] = np.zeros(
+        line.shape[:-1] + (scaled_length // 2 + 1,), dtype=complex)
     kept = min(spectrum.shape[-1], resized.shape[-1])
     resized[..., :kept] = spectrum[..., :kept]
     # The last bin of a spectrum of even length is its Nyquist frequency,

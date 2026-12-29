@@ -1075,7 +1075,8 @@ def note_with_vibrato_seq_localization(
         # One more contribution, as `v_ + [f_[0]]` does per channel in the
         # stereo branch below; extend() spread f_ into its 600k scalars and
         # left v_ inhomogeneous for np.prod.
-        f = np.prod(v_ + [f_], axis=0)
+        Vm: list = v_ + [f_]
+        f = np.prod(Vm, axis=0)
         s = _read_in_turn(tables[0], durations[0], f, sample_rate)
         s[:len(iid_a)] *= iid_a
         s[len(iid_a):] *= iid[-1]

@@ -583,6 +583,7 @@ def localize2(sonic_vector: ArrayLike | None = None,
         return np.zeros((2, 0))
     # None, not zero, selects the position: zero is straight ahead, and
     # reading it as "not given" put the source at x and y.
+    theta_: float
     if theta is None:
         theta_ = np.arctan2(-x, y)
     else:

@@ -339,8 +339,7 @@ class CanonicalSynth:
         ii = n.arange(Lambda)
         Lv = len(self.vibrato_table)
         Gammav_i = n.floor(ii * self.vibrato_frequency * Lv /
-                           self.samplerate)
-        Gammav_i = n.array(Gammav_i, n.int64)
+                           self.samplerate).astype(n.int64)
         Tv_i = self.vibrato_table[Gammav_i % Lv]
         F_i = self.fundamental_frequency * (2. **
                                             (Tv_i * self.vibrato_depth / 12.))

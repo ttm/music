@@ -98,7 +98,7 @@ def _fade_pair(fades: Sequence[int] | int) -> tuple[int, int]:
 
 def _refuse_no_number(samples: ArrayLike) -> None:
     """Refuse NaN and infinity, which no integer encoding holds."""
-    if not np.isfinite(samples).all():
+    if not np.isfinite(np.asarray(samples)).all():
         raise ValueError(
             "sonic_vector contains NaN or infinity, which cannot be written "
             "as PCM samples"

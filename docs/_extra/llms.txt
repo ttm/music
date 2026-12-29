@@ -11,6 +11,7 @@ An AI agent can use it through its MCP server, `music-mcp` (`pip install 'music[
 - [Overview](https://ttm.github.io/music/index.html): what it is for, what it does, how to install it and where things live
 - [Tutorial](https://ttm.github.io/music/tutorial.html): from a single note to a short stereo piece, every block runnable
 - [Listen](https://ttm.github.io/music/listen.html): every kind of sound the package makes, with the code that makes it
+- [Playground](https://ttm.github.io/music/playground.html): a glide with a vibrato computed in the browser by the package, with its code, its WAV file and its pitch at every sample
 - [Choosing an API](https://ttm.github.io/music/choosing_an_api.html): which of the package's layers to use for a task
 - [Band-limited synthesis](https://ttm.github.io/music/bandlimited_synthesis.html): notes and oscillators that keep partials from folding back past Nyquist, and how well each does
 - [Stimuli in SSTIM](https://ttm.github.io/music/sstim.html): describing stimuli and sessions in the SSTIM vocabulary, and rendering descriptions

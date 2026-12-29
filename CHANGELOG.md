@@ -1,3 +1,15 @@
+## [Unreleased]
+
+### Documentation
+
+- **A playground computes a sound in the browser.** On its own page of the
+  documentation, a glide and a vibrato are set with sliders and computed by
+  the package itself, run by Pyodide. The page plays the sound, plots its
+  pitch and its spectrum, and gives the WAV file and the pitch at every
+  sample. What runs is the code the page shows, with the numbers set, so a
+  copy of it computes the same sound elsewhere. Nothing is fetched until a
+  sound is asked for.
+
 ## [2.5.0] - 2026-12-26
 
 ### Added

@@ -4,3 +4,70 @@ audio.sound {
   width: 100%;
   margin: -0.5rem 0 1.5rem;
 }
+
+/* The playground: its controls, and the sound and plots it returns. */
+.playground {
+  --playground-line: #257de0;
+  margin: 1.5rem 0;
+}
+body[data-theme="dark"] .playground {
+  --playground-line: #338ced;
+}
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme="light"]) .playground {
+    --playground-line: #338ced;
+  }
+}
+.playground-controls {
+  display: grid;
+  gap: 1rem 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+.playground-controls output {
+  color: var(--color-foreground-secondary);
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+.playground-controls input,
+.playground-controls select {
+  accent-color: var(--color-brand-primary);
+  display: block;
+  font: inherit;
+  margin: 0.25rem 0 0;
+  width: 100%;
+}
+.playground button {
+  background: none;
+  border: 1px solid var(--color-brand-primary);
+  border-radius: 0.25rem;
+  color: var(--color-brand-primary);
+  cursor: pointer;
+  font: inherit;
+  margin: 0 0.5rem 0.5rem 0;
+  padding: 0.35rem 0.9rem;
+}
+.playground button[type="submit"] {
+  background: var(--color-brand-primary);
+  color: var(--color-background-primary);
+}
+.playground button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.playground-status {
+  color: var(--color-foreground-secondary);
+}
+.playground audio.sound {
+  margin: 1rem 0;
+}
+.playground figure {
+  margin: 1rem 0;
+}
+.playground figcaption {
+  text-align: left;
+}
+.playground canvas {
+  display: block;
+  height: 11rem;
+  width: 100%;
+}

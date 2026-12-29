@@ -307,6 +307,7 @@ consultancy, help in projects and companies, and commissioned features:
 
    tutorial
    listen
+   playground
    choosing_an_api
    bandlimited_synthesis
    sstim

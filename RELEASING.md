@@ -9,7 +9,7 @@ python tools/release.py verify     # verify/build during development too
 ```
 
 `check` refuses to go on unless the version in `pyproject.toml`,
-`CITATION.cff` and `CHANGELOG.md` agree, every entry in the version's
+`CITATION.cff`, `server.json` and `CHANGELOG.md` agree, every entry in the version's
 changelog section opens with a bold headline, master is clean and in sync with
 origin, the tag does not exist, PyPI does not already have that version,
 lint, types, tests, docs and examples all pass, `ASSESSMENT.md` still
@@ -120,8 +120,8 @@ that tag and uploads it to PyPI, which never releases a version number back.
 And, once that is done, it creates the GitHub release, which is what triggers
 Zenodo.
 
-Before `check` or `publish`, bump `version` in `pyproject.toml` and in
-`CITATION.cff`,
+Before `check` or `publish`, bump `version` in `pyproject.toml`, in
+`CITATION.cff` and, twice, in `server.json`,
 set `date-released` in `CITATION.cff`, and move the changelog's entries under
 the new heading. Each entry opens with a bold headline, `- **Like this.**`:
 the Zenodo record summarises a release by those headlines alone, so an
@@ -142,6 +142,13 @@ lists owner `ttm`, repository `music`, workflow `publish.yml` and environment
 `pypi`, which have to stay as they are in the file. Each file goes up with an
 attestation of the commit and the workflow it came from. The tag and the
 GitHub release need `gh` logged in.
+
+The GitHub release also starts
+[`mcp-registry.yml`](.github/workflows/mcp-registry.yml), which lists the
+version in the [MCP Registry](https://registry.modelcontextprotocol.io),
+where clients of AI agents look for servers, from `server.json` and with no
+key either. If it fails, the release stands: `gh workflow run
+mcp-registry.yml` tries again.
 
 If the upload fails, no release has been made, and the script says which run
 to look at. When the cause is outside the code, `gh run rerun ID --failed`

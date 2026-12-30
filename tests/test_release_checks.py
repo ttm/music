@@ -14,9 +14,22 @@ def checkout(tmp_path, monkeypatch):
     (tmp_path / 'pyproject.toml').write_text("version = '1.8.1'\n")
     (tmp_path / 'CITATION.cff').write_text('version: 1.8.1\n')
     (tmp_path / 'CHANGELOG.md').write_text('## [1.8.1] - 2026-09-16\n')
+    (tmp_path / 'server.json').write_text(
+        '{"version": "1.8.1", "packages": [{"version": "1.8.1"}]}')
     monkeypatch.setattr(release, 'check_repository_state', lambda _: None)
     monkeypatch.setattr(release, 'check_not_on_pypi', lambda _: None)
     return tmp_path
+
+
+@pytest.mark.parametrize('server', [
+    '{"version": "1.8.0", "packages": [{"version": "1.8.1"}]}',
+    '{"version": "1.8.1", "packages": [{"version": "1.8.0"}]}',
+])
+def test_the_registry_s_file_must_name_the_version_twice(checkout, server):
+    release.check_versions_agree('1.8.1')
+    (checkout / 'server.json').write_text(server)
+    with pytest.raises(release.ReleaseError, match='server.json does not'):
+        release.check_versions_agree('1.8.1')
 
 
 def forbid(*args, **kwargs):

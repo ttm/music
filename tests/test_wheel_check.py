@@ -92,7 +92,7 @@ def test_the_quickstart_pypi_shows_must_run_and_be_heard(
 
 
 @pytest.mark.parametrize('commands, server, failure', [
-    ((), None, r"declares the commands \[\], not \[\('music-mcp'"),
+    ((), None, r"declares the commands \[\], not \[\('music', "),
     ((('music-mcp', 'music.mcp:serve'),), None,
      r"declares the commands \[\('music-mcp', 'music.mcp:serve'\)\]"),
     (COMMANDS, 'def main(argv):\n    print("music-mcp 0.0.0")\n',

@@ -1,7 +1,14 @@
-"""``python -m music``: what is installed, where to read about it, how to
-cite it, and who supports its development."""
+"""``music``, or ``python -m music``: what is installed, where to read about
+it, how to cite it, and who supports its development. ``music mcp`` starts
+the MCP server, as ``music-mcp`` does: a client that takes its servers from
+the MCP Registry runs the command that has the package's own name."""
 
+from __future__ import annotations
+
+import argparse
+import sys
 import textwrap
+from collections.abc import Sequence
 from importlib.metadata import PackageNotFoundError, metadata
 
 from . import __credits__, __version__
@@ -32,5 +39,31 @@ def about() -> str:
     return "\n".join(lines)
 
 
-if __name__ == "__main__":
+def main(argv: Sequence[str] | None = None) -> None:
+    """Say what is installed, or start the MCP server.
+
+    Parameters
+    ----------
+    argv : list of str, optional
+        The command line's arguments, as ``sys.argv[1:]`` holds them. Those
+        after ``mcp`` are the server's.
+    """
+    arguments = sys.argv[1:] if argv is None else list(argv)
+    if arguments[:1] == ["mcp"]:
+        from .mcp import main as serve
+        serve(arguments[1:])
+        return
+    parser = argparse.ArgumentParser(
+        prog="music", usage="music [-h] [--version] [mcp ...]",
+        description="Say what is installed, where to read about it and how "
+                    "to cite it.",
+        epilog="music mcp starts the MCP server, for AI agents: "
+               "music mcp --help says what it takes.")
+    parser.add_argument("--version", action="version",
+                        version=f"music {__version__}")
+    parser.parse_args(arguments)
     print(about())
+
+
+if __name__ == "__main__":
+    main()

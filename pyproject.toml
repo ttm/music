@@ -123,6 +123,7 @@ keywords = [
 ]
 
 [project.scripts]
+music = 'music.__main__:main'
 music-mcp = 'music.mcp:main'
 music-sonify = 'music.sonify:main'
 

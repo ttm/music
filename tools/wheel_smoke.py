@@ -21,7 +21,8 @@ QUICKSTART_SECONDS = QUICKSTART_NOTES * 0.25
 
 #: The commands ``[project.scripts]`` in pyproject.toml declares, which a
 #: test holds this to.
-COMMANDS = [('music-mcp', 'music.mcp:main'),
+COMMANDS = [('music', 'music.__main__:main'),
+            ('music-mcp', 'music.mcp:main'),
             ('music-sonify', 'music.sonify:main')]
 
 
@@ -97,15 +98,18 @@ def _run_the_command(distribution: metadata.Distribution,
     declared = [(entry.name, entry.value) for entry in commands]
     _require(declared == COMMANDS,
              f'the wheel declares the commands {declared}, not {COMMANDS}')
-    answer = io.StringIO()
-    with contextlib.redirect_stdout(answer):
-        try:
-            commands[0].load()(['--version'])
-        except SystemExit as stop:
-            _require(stop.code in (0, None),
-                     f'music-mcp --version exited with {stop.code}')
-    _require(answer.getvalue().strip() == f'music-mcp {version}',
-             f'music-mcp --version said {answer.getvalue()!r}')
+    named = {entry.name: entry for entry in commands}
+    # The MCP Registry's clients start the server by the second.
+    for name, before in (('music-mcp', []), ('music', ['mcp'])):
+        answer = io.StringIO()
+        with contextlib.redirect_stdout(answer):
+            try:
+                named[name].load()([*before, '--version'])
+            except SystemExit as stop:
+                _require(stop.code in (0, None),
+                         f'{name} --version exited with {stop.code}')
+        _require(answer.getvalue().strip() == f'music-mcp {version}',
+                 f'{name} --version said {answer.getvalue()!r}')
 
 
 def smoke(target: Path, version: str) -> None:

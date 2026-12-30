@@ -435,8 +435,8 @@ each.
 Commands
 --------
 
-The package has three commands. ``music-sonify`` and ``music-mcp`` say
-what they take with ``--help``:
+The package has three commands, and each says what it takes with
+``--help``:
 
 .. list-table::
    :header-rows: 1
@@ -444,8 +444,10 @@ what they take with ``--help``:
 
    * - Command
      - What it does
-   * - ``python -m music``
-     - Prints the version, the package's addresses and how to cite it
+   * - ``music``
+     - Prints the version, the package's addresses and how to cite it, as
+       ``python -m music`` does. ``music mcp`` is ``music-mcp``, under the
+       name that clients of the MCP Registry run. In releases after 2.5.0
    * - ``music-sonify``
      - Turns a column of a CSV file into a melody, and prints the mapping
        it used: :doc:`recipes/sonification`. In releases after 2.3.2

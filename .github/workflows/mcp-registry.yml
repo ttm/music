@@ -1,0 +1,47 @@
+name: MCP Registry
+
+# Lists a release in the MCP Registry, where the programs that run AI agents
+# look for servers. It needs no key: the registry takes GitHub's word that
+# the run belongs to ttm/music, and finds the server's name in the README
+# that PyPI shows. It runs apart from publish.yml, whose upload must not
+# wait for a registry or fail with it. By hand, it lists what server.json
+# says: `gh workflow run mcp-registry.yml`.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  list:
+    name: List the server
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # What proves to the registry which repository asks.
+      id-token: write
+    env:
+      RELEASE: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.61
+      SHA256: 039c203f359a4546175ff29586e998707c988c74d8dc50e632259abf8dd82be5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the release is the version server.json names
+        if: github.event_name == 'release'
+        run: test "v$(jq -r .version server.json)" = "$GITHUB_REF_NAME"
+      - name: Fetch the registry's publisher, at the version and hash above
+        run: |
+          curl -fsSL -o publisher.tar.gz "$RELEASE/mcp-publisher_linux_amd64.tar.gz"
+          echo "$SHA256  publisher.tar.gz" | sha256sum --check --strict
+          tar xzf publisher.tar.gz mcp-publisher
+      - name: Wait for PyPI to show the version
+        timeout-minutes: 10
+        run: |
+          until curl -fsS -o /dev/null "https://pypi.org/pypi/music/$(jq -r .version server.json)/json"
+          do sleep 15; done
+      - name: Prove who asks, and list it
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

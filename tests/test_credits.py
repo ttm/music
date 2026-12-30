@@ -12,6 +12,7 @@ import json
 import pathlib
 import re
 import runpy
+import sys
 from importlib.metadata import PackageNotFoundError, metadata
 
 import pytest
@@ -115,7 +116,9 @@ def test_help_names_the_authors_and_the_credit():
     assert SITE in music.__doc__
 
 
-def test_python_m_music_prints_links_article_and_credit(capsys):
+def test_python_m_music_prints_links_article_and_credit(
+        capsys, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["music"])
     runpy.run_module("music", run_name="__main__")
     shown = capsys.readouterr().out
     assert shown.startswith(f"music {music.__version__}: ")
@@ -166,6 +169,35 @@ def test_python_m_music_works_in_a_checkout_that_is_not_installed(
         "elements", "If you use it, please cite the article it implements:"]
     assert " ".join(line.strip() for line in shown[2:-1]) == entry.ARTICLE
     assert shown[-1] == f"{music.__credits__}."
+
+
+def test_music_mcp_starts_the_server_with_what_follows(monkeypatch):
+    import music.mcp
+    from music.__main__ import main
+
+    given = []
+    monkeypatch.setattr(music.mcp, "main", given.append)
+    main(["mcp", "--out", "renders"])
+    monkeypatch.setattr(sys, "argv", ["music", "mcp"])
+    main()
+    assert given == [["--out", "renders"], []]
+
+
+def test_the_command_says_its_version_and_how_the_server_starts(capsys):
+    from music.__main__ import main
+
+    with pytest.raises(SystemExit) as raised:
+        main(["--version"])
+    assert raised.value.code == 0
+    assert capsys.readouterr().out == f"music {music.__version__}\n"
+    with pytest.raises(SystemExit):
+        main(["--help"])
+    shown = " ".join(capsys.readouterr().out.split())
+    assert shown.startswith("usage: music [-h] [--version] [mcp ...]")
+    assert "music mcp starts the MCP server" in shown
+    with pytest.raises(SystemExit) as raised:
+        main(["sing"])
+    assert raised.value.code == 2
 
 
 def test_importing_the_entry_point_prints_nothing(capsys):

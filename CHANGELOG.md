@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+### Added
+
+- **The package has a command of its own name.** `music` prints what
+  `python -m music` does, and `music mcp` starts the MCP server, so a client
+  that takes its servers from the MCP Registry can run it. Each release is
+  listed there from now on, by a workflow that needs no key.
+
 ### Fixed
 
 - **A whole-number frequency no longer turns into another sound where

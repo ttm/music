@@ -114,6 +114,57 @@ def test_the_plugin_starts_the_server_the_package_installs():
     assert "], mcp = [" in pyproject
 
 
+# --- The MCP Registry --------------------------------------------------------
+
+def test_the_registry_s_entry_is_this_package():
+    entry = json.loads((ROOT / "server.json").read_text())
+    pyproject = (ROOT / "pyproject.toml").read_text()
+    version = re.search(r"^version = '([^']+)'", pyproject, re.M).group(1)
+    (package,) = entry["packages"]
+    assert entry["version"] == package["version"] == version
+    assert (package["registryType"], package["identifier"]) == (
+        "pypi", "music")
+    assert package["transport"] == {"type": "stdio"}
+    assert 0 < len(entry["description"]) <= 100
+    page = entry["websiteUrl"].removeprefix(SITE).replace(".html", ".rst")
+    assert (DOCS / page).is_file()
+
+
+def test_the_registry_finds_the_server_s_name_in_the_readme():
+    """It reads the README on PyPI for the name, alone in its comment, to
+    know that the package's owner is the one who lists it."""
+    name = json.loads((ROOT / "server.json").read_text())["name"]
+    assert name == "io.github.ttm/music"
+    readme = (ROOT / "README.md").read_text()
+    assert readme.count("mcp-name:") == 1
+    assert f"<!-- mcp-name: {name} -->\n" in readme
+
+
+def test_the_registry_s_clients_run_a_command_that_exists():
+    """`uvx --with 'music[mcp]' music mcp`: uvx runs the command that has
+    the package's name, and the first argument starts the server."""
+    (package,) = json.loads((ROOT / "server.json").read_text())["packages"]
+    assert package["runtimeHint"] == "uvx"
+    (extra,) = package["runtimeArguments"]
+    assert (extra["name"], extra["value"]) == ("--with", "music[mcp]")
+    first, out = package["packageArguments"]
+    assert (first["type"], first["value"]) == ("positional", "mcp")
+    assert out["name"] == "--out" and not out["isRequired"]
+    pyproject = (ROOT / "pyproject.toml").read_text()
+    assert "\nmusic = 'music.__main__:main'\n" in pyproject
+
+
+def test_the_registry_s_workflow_asks_for_no_more_than_it_needs():
+    path = ROOT / ".github" / "workflows" / "mcp-registry.yml"
+    if not path.exists():
+        pytest.skip("the source distribution does not carry .github/")
+    text = path.read_text()
+    assert "secrets." not in text
+    assert re.search(r"SHA256: [0-9a-f]{64}\n", text)
+    assert "sha256sum --check --strict" in text
+    assert "contents: write" not in text
+
+
 def test_the_skill_names_itself_as_its_folder_does():
     meta = _frontmatter(SKILL.read_text())
     assert meta["name"] == SKILL.parent.name

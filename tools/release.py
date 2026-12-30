@@ -27,6 +27,7 @@ and creates a GitHub release, which is what triggers Zenodo.
 from __future__ import annotations
 
 import argparse
+import json
 import pathlib
 import re
 import shutil
@@ -91,7 +92,16 @@ def check_versions_agree(version):
                      re.MULTILINE):
         raise ReleaseError(
             f"CHANGELOG.md has no section for {version}")
-    step(f"pyproject, CITATION.cff and CHANGELOG all say {version}")
+
+    server = json.loads((ROOT / "server.json").read_text())
+    stated = {server["version"], *(package["version"]
+                                   for package in server["packages"])}
+    if stated != {version}:
+        raise ReleaseError(
+            f"server.json does not say {version} in both places: "
+            f"{', '.join(sorted(stated))}")
+    step(f"pyproject, CITATION.cff, CHANGELOG and server.json all say "
+         f"{version}")
 
 
 def check_release_notes(version):

@@ -571,6 +571,7 @@ The modules are:
 * **sequencer** for scheduling notes into a timeline and exporting audio.
 * **mcp** for the MCP server, `music-mcp`, and the `Tools` it offers AI
   agents, which the `mcp` extra installs.
+  <!-- mcp-name: io.github.ttm/music -->
 * **sonify** for `music-sonify`, the command that turns a column of a CSV
   file into a melody and prints the mapping it used, which needs nothing
   extra.

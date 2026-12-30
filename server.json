@@ -1,0 +1,44 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ttm/music",
+  "title": "music: sound synthesis",
+  "description": "Render notes, noise, auditory stimuli, songs and sonified data as sound files, and measure them.",
+  "version": "2.5.0",
+  "websiteUrl": "https://ttm.github.io/music/agents.html",
+  "repository": {
+    "url": "https://github.com/ttm/music",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "music",
+      "version": "2.5.0",
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {
+          "type": "named",
+          "name": "--with",
+          "value": "music[mcp]",
+          "description": "The extra that brings the MCP library"
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        },
+        {
+          "type": "named",
+          "name": "--out",
+          "description": "The folder the sounds are written to; ./music-renders if not given",
+          "format": "filepath",
+          "isRequired": false
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

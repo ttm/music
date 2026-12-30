@@ -184,8 +184,10 @@ def test_music_mcp_starts_the_server_with_what_follows(monkeypatch):
 
 
 def test_the_command_says_its_version_and_how_the_server_starts(capsys):
-    from music.__main__ import main
+    from music.__main__ import about, main
 
+    main([])
+    assert capsys.readouterr().out == f"{about()}\n"
     with pytest.raises(SystemExit) as raised:
         main(["--version"])
     assert raised.value.code == 0
@@ -194,10 +196,15 @@ def test_the_command_says_its_version_and_how_the_server_starts(capsys):
         main(["--help"])
     shown = " ".join(capsys.readouterr().out.split())
     assert shown.startswith("usage: music [-h] [--version] [mcp ...]")
-    assert "music mcp starts the MCP server" in shown
+    assert (" Say what is installed, where to read about it and how to cite "
+            "it. options: ") in shown
+    assert shown.endswith(" music mcp starts the MCP server, for AI agents: "
+                          "music mcp --help says what it takes.")
     with pytest.raises(SystemExit) as raised:
         main(["sing"])
     assert raised.value.code == 2
+    assert capsys.readouterr().err.endswith(
+        "\nmusic: error: unrecognized arguments: sing\n")
 
 
 def test_importing_the_entry_point_prints_nothing(capsys):

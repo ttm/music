@@ -23,7 +23,7 @@ _arange = np.arange
 def _arange_of_32_bits(*args, **options):
     """`np.arange` where the platform's integer has 32 bits."""
     counted = _arange(*args, **options)
-    if counted.dtype == np.int64 and "dtype" not in options:
+    if counted.dtype == np.int64 and options.get("dtype") is None:
         return counted.astype(np.int32)
     return counted
 

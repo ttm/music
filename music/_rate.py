@@ -31,6 +31,9 @@ from contextvars import ContextVar
 from numbers import Integral, Real
 from typing import Any
 
+import numpy as np
+from numpy.typing import NDArray
+
 from ._setting import Setting
 
 #: The rate every routine used before the default could be changed, and
@@ -173,6 +176,20 @@ def sample_count(duration: Any, sample_rate: Any) -> int:
             f"got {duration!r} s at {sample_rate!r} Hz, which is no number "
             f"of samples")
     return math.floor(round(product, 6))
+
+
+def sample_numbers(stop: int, start: int = 0) -> NDArray[np.int64]:
+    """The numbers of the samples, or of a spectrum's bins, from `start` up
+    to `stop`, in 64 bits.
+
+    ``np.arange`` counts in the platform's own integer, which has 32 bits
+    in a browser, and on Windows under NumPy 1. The phase of a tone is its
+    sample's number times its frequency times the length of its table, and
+    where the frequency is a whole number that product is one too: past
+    2 ** 31 it wrapped round without a word, and ``note(880)`` turned into
+    another sound after 149 samples. In 64 bits that takes months of it.
+    """
+    return np.arange(start, stop, dtype=np.int64)
 
 
 def whole_count(value: Any, name: str = "number_of_samples") -> int:

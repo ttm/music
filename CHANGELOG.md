@@ -1,5 +1,18 @@
 ## [Unreleased]
 
+### Fixed
+
+- **A whole-number frequency no longer turns into another sound where
+  integers have 32 bits.** That is in a browser, through Pyodide, and on
+  Windows with NumPy 1. The number of a sample times the frequency times the
+  length of the table passed 2 ** 31 and wrapped round, with no error:
+  `note(880)` was right for 149 samples and wrong after them, while
+  `note(880.0)` was right throughout. The notes, vibratos, FM, AM, tremolos,
+  the stimuli and the legacy synthesizer are affected, 19 of the 34 routines
+  that render for a duration. Samples are now numbered in 64 bits
+  everywhere, in the first example of the fidelity page too, which failed
+  there. On other platforms nothing changes, to the last bit.
+
 ### Documentation
 
 - **A playground computes a sound in the browser.** On its own page of the

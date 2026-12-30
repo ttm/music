@@ -53,7 +53,8 @@ def _oscillation(rate, count, table):
 
     The pattern of a vibrato, a tremolo, an FM and an AM alike.
     """
-    gamma = np.floor(np.arange(count) * rate * len(table)
+    index = np.arange(count, dtype=np.int64)
+    gamma = np.floor(index * rate * len(table)
                      / SAMPLE_RATE).astype(np.int64)
     return table[gamma % len(table)]
 

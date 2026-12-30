@@ -6,7 +6,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from music.utils import (WAVEFORM_SINE, WAVEFORM_TRIANGULAR,
                          as_sonic_vector, _Lines, _read, _signed_power)
-from ..._rate import render_length, resolve_rate
+from ..._rate import render_length, resolve_rate, sample_numbers
 
 
 def am(duration: float = 2, fm: float = 50, max_amplitude: float = .4,
@@ -105,7 +105,7 @@ def am(duration: float = 2, fm: float = 50, max_amplitude: float = .4,
         lambda_am = sonic_vector.shape[-1]
     else:
         lambda_am = render_length(duration, sample_rate, number_of_samples)
-    samples = np.arange(lambda_am)
+    samples = sample_numbers(lambda_am)
 
     length = len(waveform_table)
     # amplitude variation at each sample
@@ -222,7 +222,7 @@ def tremolo(duration: float = 2, tremolo_freq: float = 2,
     else:
         lambda_tremolo = render_length(duration, sample_rate,
                                        number_of_samples)
-    samples = np.arange(lambda_tremolo)
+    samples = sample_numbers(lambda_tremolo)
 
     length = len(waveform_table)
     # amplitude variation at each sample

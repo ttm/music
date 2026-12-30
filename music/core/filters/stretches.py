@@ -5,7 +5,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from music.utils import horizontal_stack
 from ..._deprecation import under_old_names
-from ..._rate import resolve_rate, sample_count
+from ..._rate import resolve_rate, sample_count, sample_numbers
 
 
 def stretches(sonic_vector: ArrayLike,
@@ -106,7 +106,7 @@ def stretches(sonic_vector: ArrayLike,
         # short by half a fragment sample's worth of output: a ten-sample
         # fragment stretched to twelve seconds lost more than half of one.
         count = sample_count(ss, sample_rate)
-        indexes = np.minimum(np.round(np.arange(count) * length / count),
+        indexes = np.minimum(np.round(sample_numbers(count) * length / count),
                              length - 1).astype(np.int64)
         sound.append(fragment[..., indexes])
     return horizontal_stack(*sound)

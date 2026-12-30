@@ -6,7 +6,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from ..._rate import (render_length, resolve_rate, sample_count,
-                      whole_count)
+                      sample_numbers, whole_count)
 from ...utils import _bent, _transition_is_linear, as_sonic_vector
 
 
@@ -128,7 +128,7 @@ def loud(duration: float = 2, trans_dev: float = 10, alpha: float = 1,
     else:
         n = render_length(duration, sample_rate, number_of_samples)
     linear = _transition_is_linear(method)
-    samples = np.arange(n)
+    samples = sample_numbers(n)
     # A single-sample transition has no span to interpolate across; keeping
     # the divisor at 1 yields its start value instead of 0/0 -> NaN.
     n_ = max(n - 1, 1)

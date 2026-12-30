@@ -66,7 +66,7 @@ def test_the_response_is_render_oversampled_s_filter():
     gain = response(factor, rate)
     for hz in (1000, 21000, 21600, 23000, 24000, 30000, 95000):
         def tone(*, number_of_samples, sample_rate, hz=hz):
-            n = np.arange(number_of_samples)
+            n = np.arange(number_of_samples, dtype=np.int64)
             return np.cos(2 * np.pi * (n * hz % sample_rate) / sample_rate)
         out = music.render_oversampled(tone, sample_rate=rate,
                                        number_of_samples=rate + 256,

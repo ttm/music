@@ -35,7 +35,7 @@ from numpy.typing import ArrayLike, NDArray
 
 from ..core.io import _parts, _write_in_parts, write_audio
 from .stimuli import Run, _run_of
-from .._rate import get_sample_rate
+from .._rate import get_sample_rate, sample_numbers
 from .._reading import (get_table_reading, known_reading,
                         set_table_reading)
 
@@ -141,7 +141,7 @@ def _ramp_shape(count: int, shape: str, rising: bool, start: int = 0,
     """
     if count <= 0:
         return np.ones(0)
-    progress = np.arange(start, count if stop is None else stop) / count
+    progress = sample_numbers(count if stop is None else stop, start) / count
     if not rising:
         progress = 1 - progress
     if shape == 'linear':

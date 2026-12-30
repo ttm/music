@@ -57,7 +57,8 @@ def read(table, position):
 
 def tone(table, freq, samples, rate):
     """A table read at a steady frequency."""
-    return read(table, np.arange(samples) * freq * len(table) / rate)
+    index = np.arange(samples, dtype=np.int64)
+    return read(table, index * freq * len(table) / rate)
 
 
 def along(table, freqs, rate):

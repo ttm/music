@@ -4,7 +4,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from music.core.synths.notes import note, note_with_phase
 from music.utils import WAVEFORM_SINE, _require_ears
-from ..._rate import resolve_rate
+from ..._rate import resolve_rate, sample_numbers
 from ..._warn import warn
 
 
@@ -189,7 +189,7 @@ def _delayed(signal: NDArray[np.float64], delay: NDArray[np.float64],
         The delayed signal, the same length as `delay`.
     """
     count = len(signal) if count is None else count
-    position = np.arange(start, start + len(delay)) - delay
+    position = sample_numbers(start + len(delay), start) - delay
     index = np.floor(position).astype(np.int64)
     fraction = position - index
 
@@ -437,7 +437,7 @@ def localize_linear(sonic_vector: ArrayLike | None = None,
     # The position at each sample, moving in a straight line. The divisor
     # is guarded so a single-sample input stays at its starting point.
     span = max(lambda_l - 1, 1)
-    progress = np.arange(lambda_l) / span
+    progress = sample_numbers(lambda_l) / span
     xpos = x1 + (x2 - x1) * progress
     ypos = y1 + (y2 - y1) * progress
 
@@ -609,7 +609,7 @@ def localize2(sonic_vector: ArrayLike | None = None,
     # was the shadow of a tone an octave up, and the 4000 Hz crossover
     # between the two delay coefficients fired at a true 2000 Hz.
     df = sample_rate / lambda_l
-    freqs = np.arange(max_coef) * df
+    freqs = sample_numbers(max_coef) * df
     if method == "ifft":
         normsl = np.copy(norms)
         anglesl = np.copy(angles)

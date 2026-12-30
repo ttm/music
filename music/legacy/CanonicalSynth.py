@@ -4,7 +4,7 @@ from typing import Any
 
 import numpy as n
 import music as M
-from .._rate import sample_count
+from .._rate import sample_count, sample_numbers
 
 
 def _fit(stage, count):
@@ -292,7 +292,7 @@ class CanonicalSynth:
             Lambda = n.shape(sonic_vector)[-1]
         else:
             Lambda = sample_count(self.duration, self.samplerate)
-        ii = n.arange(Lambda)
+        ii = sample_numbers(Lambda)
         Lt = len(self.tremolo_table)
         Gammaa_i = n.floor(ii * self.tremolo_frequency * Lt /
                            self.samplerate)
@@ -336,7 +336,7 @@ class CanonicalSynth:
         # which put a note of 0.35 s at 44.1 kHz a sample short of the
         # 15,435 that note() renders for it.
         Lambda = sample_count(self.duration, self.samplerate)
-        ii = n.arange(Lambda)
+        ii = sample_numbers(Lambda)
         Lv = len(self.vibrato_table)
         Gammav_i = n.floor(ii * self.vibrato_frequency * Lv /
                            self.samplerate).astype(n.int64)

@@ -17,7 +17,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ...utils import WAVEFORMS, waveform_table
-from ..._rate import render_length, resolve_rate, whole_count
+from ..._rate import render_length, resolve_rate, sample_numbers, whole_count
 
 
 @lru_cache(maxsize=128)
@@ -25,7 +25,7 @@ def _filtered_table(kind: str, freq: float, sample_rate: int,
                     table_size: int, rolloff_hz: float) -> NDArray[np.float64]:
     """FFT-low-pass one periodic primary waveform, cached by pitch."""
     spectrum = np.fft.rfft(waveform_table(kind, table_size))
-    harmonic_hz = np.arange(len(spectrum)) * freq
+    harmonic_hz = sample_numbers(len(spectrum)) * freq
     nyquist = sample_rate / 2
     if rolloff_hz:
         gain = np.clip((nyquist - harmonic_hz) / rolloff_hz, 0, 1)
@@ -145,7 +145,7 @@ def bandlimited_note(
 
     table = _filtered_table(waveform, float(freq), sample_rate,
                             table_size, float(rolloff_hz))
-    position = (np.remainder(np.arange(count) * freq / sample_rate, 1)
+    position = (np.remainder(sample_numbers(count) * freq / sample_rate, 1)
                 * table_size)
     index = np.floor(position).astype(np.intp)
     fraction = position - index

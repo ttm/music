@@ -10,7 +10,7 @@ from ...utils import (WAVEFORM_SINE, WAVEFORM_TRIANGULAR,
 from ..filters.adsr import adsr
 from ..._deprecation import renamed_arguments
 from ..._rate import (render_length, resolve_rate, sample_count,
-                      whole_count)
+                      sample_numbers, whole_count)
 
 
 def _require_a_ratio(start_freq: float, end_freq: float,
@@ -126,7 +126,7 @@ def note(freq: float = 220, duration: float = 2,
     waveform_table = np.asarray(waveform_table, dtype=np.float64)
     number_of_samples = render_length(duration, sample_rate,
                                       number_of_samples)
-    samples = np.arange(number_of_samples)
+    samples = sample_numbers(number_of_samples)
     waveform_table_length = len(waveform_table)
 
     return _read(waveform_table,
@@ -243,9 +243,9 @@ def note_with_doppler(freq: float = 220, duration: float = 2,
     length = len(waveform_table)
     speed = 331.3 + .606 * air_temp
 
-    xs = x[0] + (x[1] - x[0]) * np.arange(number_of_samples + 1) / \
+    xs = x[0] + (x[1] - x[0]) * sample_numbers(number_of_samples + 1) / \
         number_of_samples
-    ys = y[0] + (y[1] - y[0]) * np.arange(number_of_samples + 1) / \
+    ys = y[0] + (y[1] - y[0]) * sample_numbers(number_of_samples + 1) / \
         number_of_samples
     if stereo:
         dl = np.sqrt((xs + zeta / 2) ** 2 + ys ** 2)
@@ -379,7 +379,7 @@ def note_with_fm(freq: float = 220, duration: float = 2, fm: float = 100,
     waveform_table = np.asarray(waveform_table, dtype=np.float64)
     fm_waveform_table = np.array(fm_waveform_table)
     lambda_fm = render_length(duration, sample_rate, number_of_samples)
-    samples = np.arange(lambda_fm)
+    samples = sample_numbers(lambda_fm)
 
     fm_waveform_table_length = len(fm_waveform_table)
     # values of the oscillatory pattern at each sample
@@ -467,7 +467,7 @@ def note_with_phase(freq: float = 220, duration: float = 2,
     waveform_table = np.asarray(waveform_table, dtype=np.float64)
     number_of_samples = render_length(duration, sample_rate,
                                       number_of_samples)
-    samples = np.arange(number_of_samples)
+    samples = sample_numbers(number_of_samples)
     waveform_table_length = len(waveform_table)
     i0 = phase * waveform_table_length / (2 * np.pi)
     return _read(waveform_table, i0 + samples * freq *
@@ -580,7 +580,7 @@ def note_with_glissando(start_freq: float = 220, end_freq: float = 440,
     sample_rate = resolve_rate(sample_rate)
     waveform_table = np.asarray(waveform_table, dtype=np.float64)
     lambda_p = render_length(duration, sample_rate, number_of_samples)
-    samples = np.arange(lambda_p)
+    samples = sample_numbers(lambda_p)
     # A single sample sits at the start; it has no interval to divide by.
     intervals = max(lambda_p - 1, 1)
     if not _transition_is_linear(method):
@@ -691,7 +691,7 @@ def note_with_glissando_vibrato(
     waveform_table = np.asarray(waveform_table, dtype=np.float64)
     vibrato_waveform_table = np.array(vibrato_waveform_table)
     lambda_pv = render_length(duration, sample_rate, number_of_samples)
-    samples = np.arange(lambda_pv)
+    samples = sample_numbers(lambda_pv)
 
     lv = len(vibrato_waveform_table)
     # values of the oscillatory pattern at each sample
@@ -958,7 +958,7 @@ def note_with_vibrato_seq_localization(
     pitch_parts = []
     for i, dur in enumerate(durations[0]):
         lambda_ = sample_count(dur, sample_rate)
-        samples = np.arange(lambda_)
+        samples = sample_numbers(lambda_)
         f1, f2 = freqs[i:i + 2]
         _require_a_ratio(f1, f2)
         # A single sample sits at the start; it has no interval to divide by.
@@ -976,7 +976,7 @@ def note_with_vibrato_seq_localization(
     for i, vib in enumerate(durations[1:-1]):
         segments = []
         for j, dur in enumerate(vib):
-            samples = np.arange(sample_count(dur, sample_rate))
+            samples = sample_numbers(sample_count(dur, sample_rate))
             lv = len(tables[i + 1][j])
             # values of the oscillatory pattern at each sample
             tv = _read(tables[i + 1][j],
@@ -1003,16 +1003,16 @@ def note_with_vibrato_seq_localization(
             lambda_d = sample_count(durations[-1][i], sample_rate)
             if not linear[i]:
                 if a == 1:
-                    foo = np.arange(lambda_d + 1) / lambda_d
+                    foo = sample_numbers(lambda_d + 1) / lambda_d
                 else:
-                    foo = (np.arange(lambda_d + 1) / lambda_d) ** a
+                    foo = (sample_numbers(lambda_d + 1) / lambda_d) ** a
                 xi = _exponential_positions(x[i], x[i + 1], foo)
                 yi = _exponential_positions(y[i], y[i + 1], foo)
             else:
-                xi = x[i] + (x[i + 1] - x[i]) * np.arange(lambda_d + 1) / \
-                    lambda_d
-                yi = y[i] + (y[i + 1] - y[i]) * np.arange(lambda_d + 1) / \
-                    lambda_d
+                xi = (x[i] + (x[i + 1] - x[i])
+                      * sample_numbers(lambda_d + 1) / lambda_d)
+                yi = (y[i] + (y[i + 1] - y[i])
+                      * sample_numbers(lambda_d + 1) / lambda_d)
             dl = np.sqrt((xi + zeta / 2) ** 2 + yi ** 2)
             dr = np.sqrt((xi - zeta / 2) ** 2 + yi ** 2)
             if len(f_parts) == 0:
@@ -1034,16 +1034,16 @@ def note_with_vibrato_seq_localization(
             lambda_d = sample_count(durations[-1][i], sample_rate)
             if not linear[i]:
                 if a == 1:
-                    foo = np.arange(lambda_d + 1) / lambda_d
+                    foo = sample_numbers(lambda_d + 1) / lambda_d
                 else:
-                    foo = (np.arange(lambda_d + 1) / lambda_d) ** a
+                    foo = (sample_numbers(lambda_d + 1) / lambda_d) ** a
                 xi = _exponential_positions(x[i], x[i + 1], foo)
                 yi = _exponential_positions(y[i], y[i + 1], foo)
             else:
-                xi = x[i] + (x[i + 1] - x[i]) * np.arange(lambda_d + 1) / \
-                    lambda_d
-                yi = y[i] + (y[i + 1] - y[i]) * np.arange(lambda_d + 1) / \
-                    lambda_d
+                xi = (x[i] + (x[i + 1] - x[i])
+                      * sample_numbers(lambda_d + 1) / lambda_d)
+                yi = (y[i] + (y[i + 1] - y[i])
+                      * sample_numbers(lambda_d + 1) / lambda_d)
             # The distance to the listener, as dl and dr are in the stereo
             # branch above. Naming it `durations` clobbered the parameter
             # that the next iteration reads lambda_d from.
@@ -1233,7 +1233,7 @@ def note_with_two_vibratos_glissando(
     _require_a_ratio(start_freq, end_freq)
     waveform_table = np.asarray(waveform_table, dtype=np.float64)
     lambda_pvv = render_length(duration, sample_rate, number_of_samples)
-    samples = np.arange(lambda_pvv)
+    samples = sample_numbers(lambda_pvv)
 
     # values of each oscillatory pattern at each sample
     lv1 = len(vibrato_waveform_table)
@@ -1369,7 +1369,7 @@ def note_with_vibratos_glissandos(
     f_ = []
     for i, dur in enumerate(durations[0]):
         lambda_ = sample_count(dur, sample_rate)
-        samples = np.arange(lambda_)
+        samples = sample_numbers(lambda_)
         f1, f2 = freqs[i:i + 2]
         _require_a_ratio(f1, f2)
         intervals = max(lambda_ - 1, 1)
@@ -1386,7 +1386,7 @@ def note_with_vibratos_glissandos(
     for i, vib in enumerate(durations[1:]):
         segments = []
         for j, dur in enumerate(vib):
-            samples = np.arange(sample_count(dur, sample_rate))
+            samples = sample_numbers(sample_count(dur, sample_rate))
             lv = len(tables[i + 1][j])
             # values of the oscillatory pattern at each sample
             tv = _read(tables[i + 1][j],
@@ -1516,7 +1516,7 @@ def note_with_vibrato(
     waveform_table = np.asarray(waveform_table, dtype=np.float64)
     vibrato_waveform_table = np.array(vibrato_waveform_table)
     lambda_v = render_length(duration, sample_rate, number_of_samples)
-    samples = np.arange(lambda_v)
+    samples = sample_numbers(lambda_v)
 
     vibrato_waveform_table_length = len(vibrato_waveform_table)
     # values of the oscillatory pattern at each sample
@@ -1656,7 +1656,7 @@ def note_with_two_vibratos(
     secondary_vibrato_waveform_table = np.array(
         secondary_vibrato_waveform_table)
     lambda_vv = render_length(duration, sample_rate, number_of_samples)
-    samples = np.arange(lambda_vv)
+    samples = sample_numbers(lambda_vv)
 
     # values of each oscillatory pattern at each sample
     lv1 = len(vibrato_waveform_table)

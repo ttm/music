@@ -4,7 +4,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from ..synths.noises import _random, noise
 from ...utils import as_sonic_vector
-from ..._rate import resolve_rate, sample_count
+from ..._rate import resolve_rate, sample_count, sample_numbers
 
 
 def reverb(duration: float = 1.9, first_phase_duration: float = 0.15,
@@ -137,7 +137,7 @@ def reverb(duration: float = 1.9, first_phase_duration: float = 0.15,
             f"duration ({duration} s) must span at least one sample at "
             f"{sample_rate} Hz: the response begins with the direct sound")
     # Sound reincidence probability in the first period:
-    ii = np.arange(lambda_r)
+    ii = sample_numbers(lambda_r)
     p = (ii[:lambda1] / lambda1) ** 2.
     # incidences:
     r1_ = draw.random(lambda1) < p

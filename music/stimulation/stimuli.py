@@ -17,7 +17,7 @@ from numpy.typing import ArrayLike, NDArray
 from ..core.filters.localization import _heard, _localize_positions
 from ..core.synths.noises import noise
 from ..utils import WAVEFORM_SINE, _phase_of, _read, _require_ears
-from .._rate import render_length, resolve_rate, sample_count
+from .._rate import render_length, resolve_rate, sample_count, sample_numbers
 
 __all__ = [
     'amplitude_modulation',
@@ -134,7 +134,7 @@ def _oscillator(waveform_table: ArrayLike, freq: float, stop: int,
     of the whole tone.
     """
     table = np.asarray(waveform_table, dtype=np.float64)
-    samples = np.arange(start, stop)
+    samples = sample_numbers(stop, start)
     return _read(table, samples * freq * len(table) / sample_rate)
 
 
@@ -520,7 +520,7 @@ def _isochronic_tones(carrier_freq: float, pulse_rate: float,
         # are compared to a billionth of a period, as `sample_count` rounds
         # a duration: 2.3 periods leave 0.2999999999999998, which is below a
         # duty cycle of 0.3, so some pulses lasted a sample more than others.
-        periods = np.arange(start, stop) * pulse_rate / sample_rate
+        periods = sample_numbers(stop, start) * pulse_rate / sample_rate
         phase = periods - np.floor(np.round(periods, 9))
         gate = (np.round(duty_cycle - phase, 9) > 0).astype(np.float64)
         if ramp:
@@ -1136,7 +1136,7 @@ def _spatial_motion(carrier_freq: float, motion_rate: float, duration: float,
     def between(start: int, stop: int) -> NDArray[np.float64]:
         # The azimuth is triangular in time: one cycle runs theta1 to theta2
         # and back, so `progress` rises from 0 to 1 and falls again.
-        phase = (np.arange(start, stop) * motion_rate / sample_rate) % 1.0
+        phase = (sample_numbers(stop, start) * motion_rate / sample_rate) % 1.0
         progress = 1 - np.abs(1 - 2 * phase)
         theta = np.radians(theta1 + (theta2 - theta1) * progress)
         first, last = _heard(start, stop, count, zeta, air_temp, sample_rate)

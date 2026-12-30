@@ -5,7 +5,7 @@ from numbers import Real
 import numpy as np
 from numpy.typing import NDArray
 from ..functions import normalize_mono
-from ..._rate import render_length, resolve_rate
+from ..._rate import render_length, resolve_rate, sample_numbers
 
 
 def _random(seed: int | None) -> Any:
@@ -194,7 +194,7 @@ def noise(noise_type: str | float = "brown", duration: float = 2,
     coeffs[last_coeff:] = 0
 
     factor = 10. ** (prog / 20.)
-    freq_i = np.arange(coeffs.shape[0]) * freq_res
+    freq_i = sample_numbers(coeffs.shape[0]) * freq_res
     denom = max(min_freq, freq_res)
     freqs = freq_i[first_coeff:last_coeff]
     attenuation_factors = factor ** (np.log2(freqs / denom))

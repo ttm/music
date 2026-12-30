@@ -25,7 +25,7 @@ close:
 
    rate, freq = 44100, 440
    table = music.WAVEFORM_TRIANGULAR           # what note reads by default
-   i = np.arange(2 * rate)                     # two seconds of samples
+   i = np.arange(2 * rate, dtype=np.int64)     # two seconds of samples
 
    entry = np.floor(i * freq * len(table) / rate).astype(int)
    expected = table[entry % len(table)]

@@ -243,6 +243,11 @@ after it start at once. A level too close to full scale for the sound's
 peaks is refused rather than clipped: a noise peaks more than ten decibels
 above its RMS.
 
+Eighty sounds are ready to download, `on Zenodo <https://doi.org/10.5281/zenodo.25800371>`_,
+under CC BY 4.0: tones, sweeps, noises, beats, modulated tones, trials of two
+headphone checks and 36 Shepard tones, with a manifest of the values that
+made each and a DOI to cite.
+
 Is the sound you need missing? `Ask for it
 <https://github.com/ttm/music/issues>`__, with the values it takes.
 :doc:`playground` draws a sound whose pitch moves, and the recipes go

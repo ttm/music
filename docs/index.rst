@@ -245,7 +245,9 @@ compared with the authors' own files where there are some:
   they were compared with
 
 To make a tone, a sweep, a noise, a beat or a headphone check of your own
-and download it, with nothing to install, use the :doc:`sound_maker`.
+and download it, with nothing to install, use the :doc:`sound_maker`. Eighty
+such sounds are `on Zenodo <https://doi.org/10.5281/zenodo.25800371>`_, with a DOI
+to cite.
 
 An AI agent can use the package too: :doc:`agents` says how.
 

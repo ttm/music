@@ -1584,6 +1584,23 @@ and its subject was confirmed in Zenodo's copy. Zenodo archived the release
 as 10.5281/zenodo.25655814. The same day eCantorix's two latest fixes were
 offered to the original, and the conda-forge recipe took a name of its own.
 
+## Released: 2.6.0, 2026-12-30
+
+A user of a browser's Python, or of Windows with NumPy 1, heard another
+sound where a frequency was a whole number: samples are numbered in 64 bits
+now. With it went the command `music`, by which the clients of the MCP
+Registry start the server; the sound maker; and three pages that compute
+published stimuli again. The suite ran in Chrome's own 32-bit Python, and
+ten areas of the mutation audit were measured again. The release gate
+passed whole on commit `fb82aed`, as did every CI job. On the first try the
+type check failed, on the NumPy released that month, which the everyday
+environment did not have. GEMET gave no answer, and its subject was
+confirmed in Zenodo's copy. Zenodo archived the release as
+10.5281/zenodo.25800065, and the MCP Registry lists it as
+`io.github.ttm/music`. The same day the sound collection, 80 files that
+`tools/sound_collection.py` made with 2.6.0, went to a record of its own,
+10.5281/zenodo.25800371.
+
 ## Open after the September 2026 audits
 
 What the audits found and did not fix, and why. Each is recorded where

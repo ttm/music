@@ -13,7 +13,8 @@ defines anything is in one, and the others only re-export.
 
 **Every area was measured again on 2026-12-25,** over one state of the
 code, and `singing` once more that day, when its reading of a lyric had
-changed; the table holds those runs.
+changed; and ten whose code had changed, on 2026-12-30. The table holds
+those runs.
 [2.0.0 — every area again](#200--every-area-again-2026-10-29) tells what
 each round of runs since that release found, today's last, and gives each
 area's surviving mutants now. The sections after it are each area's
@@ -23,26 +24,26 @@ mutants.
 
 | Area | Sources | Measured | Mutations | Detected | Surviving | Reviewed |
 |---|---|---|---:|---:|---:|---|
-| `export` | `core/functions.py`, `core/io.py`, `stimulation/session.py` | 2026-12-25 | 1183 | 1103 | 80 | all |
-| `envelopes` | `synths/envelopes.py`, `filters/adsr.py`, `filters/fade.py` | 2026-12-25 | 830 | 802 | 28 | all |
-| `oscillators` | `synths/notes.py` | 2026-12-25 | 1643 | 1625 | 18 | all |
+| `export` | `core/functions.py`, `core/io.py`, `stimulation/session.py` | 2026-12-30 | 1184 | 1104 | 80 | all |
+| `envelopes` | `synths/envelopes.py`, `filters/adsr.py`, `filters/fade.py` | 2026-12-30 | 830 | 802 | 28 | all |
+| `oscillators` | `synths/notes.py` | 2026-12-30 | 1644 | 1626 | 18 | all |
 | `ambience` | `synths/ambience.py` | 2026-12-25 | 168 | 167 | 1 | all |
-| `stimuli` | `stimulation/stimuli.py` | 2026-12-25 | 706 | 699 | 7 | all |
-| `localization` | `filters/localization.py` | 2026-12-25 | 687 | 668 | 19 | all |
+| `stimuli` | `stimulation/stimuli.py` | 2026-12-30 | 706 | 699 | 7 | all |
+| `localization` | `filters/localization.py` | 2026-12-30 | 687 | 668 | 19 | all |
 | `utils` | `utils.py` | 2026-12-25 | 1186 | 1121 | 65 | all |
-| `filters` | `filters/design.py`, `impulse_response.py`, `loud.py`, `reverb.py`, `stretches.py` | 2026-12-25 | 683 | 657 | 26 | all |
+| `filters` | `filters/design.py`, `impulse_response.py`, `loud.py`, `reverb.py`, `stretches.py` | 2026-12-30 | 683 | 657 | 26 | all |
 | `theory` | `theory/chords.py`, `intervals.py`, `scales.py` | 2026-12-25 | 214 | 213 | 1 | all |
 | `structures` | `structures/permutations.py`, `tuning.py`, `peals/base.py`, `peals.py`, `plain_changes.py` | 2026-12-25 | 750 | 733 | 17 | all |
-| `noises` | `synths/noises.py` | 2026-12-25 | 311 | 306 | 5 | all |
+| `noises` | `synths/noises.py` | 2026-12-30 | 311 | 306 | 5 | all |
 | `sequencer` | `sequencer.py` | 2026-12-25 | 149 | 149 | 0 | all |
 | `bonds` | `bonds.py` | 2026-12-25 | 127 | 124 | 3 | all |
 | `tables` | `tables.py` | 2026-12-25 | 502 | 476 | 26 | all |
 | `hrtf` | `hrtf.py` | 2026-12-25 | 305 | 295 | 10 | all |
 | `singing` | `singing/bootstrap.py`, `paths.py`, `perform.py`, `psola.py` | 2026-12-25 | 2310 | 2259 | 51 | all |
-| `legacy` | `legacy/CanonicalSynth.py`, `IteratorSynth.py`, `classes.py`, `tables.py`, `pieces/testSong2.py` | 2026-12-25 | 1666 | 1175 | 491 | all |
-| `bandlimited` | `synths/bandlimited.py`, `frequency_path.py`, `mipmap.py`, `oversampling.py`, `polyblep.py` | 2026-12-25 | 987 | 912 | 75 | all |
+| `legacy` | `legacy/CanonicalSynth.py`, `IteratorSynth.py`, `classes.py`, `tables.py`, `pieces/testSong2.py` | 2026-12-30 | 1662 | 1171 | 491 | all |
+| `bandlimited` | `synths/bandlimited.py`, `frequency_path.py`, `mipmap.py`, `oversampling.py`, `polyblep.py` | 2026-12-30 | 987 | 912 | 75 | all |
 | `sstim` | `stimulation/sstim/`: `__init__.py`, `_capabilities.py`, `_others.py`, `_sessions.py`, `_stimuli.py`, `_vocabulary.py` | 2026-12-25 | 3045 | 2933 | 112 | all |
-| `foundations` | `_rate.py`, `_reading.py`, `_setting.py`, `_deprecation.py`, `_warn.py`, `__main__.py`, `structures/_sympy.py` | 2026-12-25 | 149 | 139 | 10 | all |
+| `foundations` | `_rate.py`, `_reading.py`, `_setting.py`, `_deprecation.py`, `_warn.py`, `__main__.py`, `structures/_sympy.py` | 2026-12-30 | 201 | 191 | 10 | all |
 | `agents` | `mcp.py`, `sonify.py` | 2026-12-25 | 1599 | 1567 | 32 | all |
 
 Each area names the files it mutates and the tests that judge them, and the
@@ -316,12 +317,21 @@ scratch clone. The runs found this:
   whose last byte is the least that abc2midi pairs, a vowel to be sung
   after a quotation mark, and a system whose own encoding is not UTF-8.
 
+**Ten areas again, 2026-12-30.** Samples are numbered in 64 bits since that
+day, whatever the platform's integer, which changed a line or more in ten
+areas; and `foundations` holds the command `music`. Nine areas have the
+survivors they had, one of them under another number. `foundations` had
+sixteen more. One was `sample_numbers` with a `dtype` of `None`, which is
+the platform's integer again: the stand-in for a 32-bit platform took any
+`dtype` given for a wide one. The others were in what `music` prints, which
+no test the area selects had asked for whole. All sixteen are detected now.
+
 | Area | Survivors now | What they are |
 |---|---:|---|
 | `foundations` | 10 | `combinatorics` 4, `exc.name or ""` → `or "XXXX"`: only an error naming no module reaches it, and it is raised again either way. Equivalent. `whole`, which `set_sample_rate` and the band-limited routines now read whole numbers by, has every mutant detected, and so has `sample_count`'s refusal of NaN and infinity, and so have `whole_count` and `render_length`, by which every routine now reads a count of samples, and `_setting.py` and `_reading.py`, which hold what `set_sample_rate` and `set_table_reading` set. And nine of `about`, which `python -m music` prints: 6, 8, 9, the package's name or the header's in another case, which the metadata reads alike; 15, 16, 18, a link split elsewhere than at its first comma, of which each has one; 21, 24, the width of a column that has no rows; and 45, the article wrapped at 77 columns, where its lines break at the same words. |
 | `export` | 80 | The kinds its section accepts, renumbered: `normalize_mono` 10, 12–24, `normalize_stereo` 7, 9–11, `_audio_format` 5, 7, `_subtype` 1, 2, 4, 6, 7, `_wav_subtype` 4, `_scaled` 4, 6, `_quantize` 4, 6, 33, `read_audio` 8, 11, 25, `play_audio` 5, `write_wav_mono` 39, 42–44, 71, 76, `write_wav_stereo` 40, 43, 44, 46, 80, 85, `_as_given` 3, 5, 9, 10, 12–17, `StimulusPhase.__post_init__` 25, 27, 28, `_ramp_shape` 2, and `StimulationSession._layout` 83 and `.__repr__` 7, 17. New, in a session written in parts: `_measured` 2 and `_parts` 2, where a run of exactly one part is cut in two, and summed the same; `_write_in_parts` 18, a peak that is measured before anything reads it, 30, the peak of a constant, which is silence either way, and 45 and 51, the format, which soundfile takes from the same name; `_envelope` 4 and 24, a ramp asked for none of its samples, and 34, `None` for `False`; `_phase_run` 6 and 8, the sound of a phase of no samples, which nothing reads, and 22 and 24, a cast that is made again where the phase is read; `_run` 77, a part no samples long; and `write` 20 and 25, the rate given with a refusal, which does not read it. |
 | `envelopes` | 28 | As 2026-10-31's run gave them, but for `adsr_stereo` 55–58, the falsy sentinels for no sound, renumbered 58–61 by the call that now takes its two channels; `adsr`'s boundary that cannot bind and its falsy sentinel, 151 and 164 now, after it reads a negative length as no samples and ends a linear decay on an amplitude; and `tremolos`' 49 and 63, its padding of a shorter line, which are detected now, by a test that asks it for lines of no samples, and were detected again alone. The fourth reading's counts, phases and float64 tables have every mutant detected, and so has the linear decay; `adsr` 153, which multiplies the stages where it divides them, is the area's hang. New: `cross_fade` 109 and 113, the rate given to `mix_with_offset` beside a count of samples, which makes it unread, as for the four given to `fade`. |
-| `oscillators` | 18 | As 2026-10-31's run gave them, renumbered where a fourth reading changed their functions: `note_with_vibrato_seq_localization` 41, 478, `note_with_doppler` 134, `_exponential_positions` 14, 17, 20–26, `_require_a_ratio` 8, 13, 14, `trill` 8, 41, and `_fit_to_samples` 11, its `<=` at a render exactly as long as the count, which pads by nothing. The reading's counts, its refusal of a phase that is no number and the float64 it reads each note's table as have every mutant detected, and so has the end of each of `trill`'s notes, counted as a duration is; its 53 and 54 never leave its loop. `_read_in_turn`, by which a line reads each of its tables at its own length, has every mutant detected. |
+| `oscillators` | 18 | As 2026-10-31's run gave them, renumbered where a fourth reading changed their functions: `note_with_vibrato_seq_localization` 41, 479, `note_with_doppler` 134, `_exponential_positions` 14, 17, 20–26, `_require_a_ratio` 8, 13, 14, `trill` 8, 41, and `_fit_to_samples` 11, its `<=` at a render exactly as long as the count, which pads by nothing. The reading's counts, its refusal of a phase that is no number and the float64 it reads each note's table as have every mutant detected, and so has the end of each of `trill`'s notes, counted as a duration is; its 53 and 54 never leave its loop. `_read_in_turn`, by which a line reads each of its tables at its own length, has every mutant detected. |
 | `stimuli` | 7 | Each stimulus renders in parts now, by a routine of its own, which carries what was accepted of the whole. `_isochronic_tones` 56 and 64 tell where a pulse ends to a ten-billionth of a period rather than a billionth, 58 is `astype(None)`, which is `float64`, and 79 and 82 are the ramp's clip. Of 3,000 random settings, the first two rendered every one as the source does, and the last two to within 4e-14. `_spatial_motion` 37 is wording. New: `_defaults` 1, which runs as the package is imported, before mutmut turns a mutant on: its edit would fail every import. |
 | `localization` | 19 | The kinds its section accepts, renumbered: `localize2` 16, 17, 174, 175 (wording); `localize2` 160, 231, 241 and `localize` 64 (`>=` at zero); `localize2` 104 (`<=` at the cutoff); and `localize2` 24, 26, `localize` 14, 16 and `localize_hrtf` 3, 5, 16, 18, 37, 39 (casts). The three of the Nyquist branch nothing reached went with it. |
 | `utils` | 65 | As 2026-10-31's run gave them, but for these. `mix_with_offset`'s are 37 and 41, `mix_stereo`'s 21 and `mix_many`'s 7 and 9, the casts it always had. What `_integrate_phase` did is `_phase_of`'s since stimuli render in parts: 1, 5, 17, 19 and 28 there are those accepted of the first, which keeps 1, the length of a block; and `_phase_of` 3 is detected, by a test that asks for the middle first. New: `rhythm_to_durations` 105 doubles every share of a rhythm, which the sum they are divided by takes out. |

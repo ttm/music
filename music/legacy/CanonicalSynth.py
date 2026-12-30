@@ -295,8 +295,7 @@ class CanonicalSynth:
         ii = sample_numbers(Lambda)
         Lt = len(self.tremolo_table)
         Gammaa_i = n.floor(ii * self.tremolo_frequency * Lt /
-                           self.samplerate)
-        Gammaa_i = n.array(Gammaa_i, n.int64)
+                           self.samplerate).astype(n.int64)
         A_i = self.tremolo_table[Gammaa_i % Lt]
         A_i = 10. ** ((self.tremolo_depth / 20.) * A_i)
         if sonic_vector is not None:

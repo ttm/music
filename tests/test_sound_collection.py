@@ -105,8 +105,10 @@ def test_nothing_but_the_study_s_own_level_is_near_full_scale(made):
     _, rows = made
     for row in rows:
         loudest = max(map(float, row["rms_dbfs"].split()))
-        if row["file"].startswith("shepard_tones/"):
-            assert loudest == pytest.approx(-10, abs=0.1)
+        level = {"shepard_tones": -10, "tones": -20, "noises": -30}.get(
+            row["file"].split("/")[0])
+        if level:
+            assert loudest == pytest.approx(level, abs=0.1)
         else:
             assert loudest < -19.9
 

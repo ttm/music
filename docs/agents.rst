@@ -29,6 +29,10 @@ its files to ``--out``, or to the folder ``MUSIC_MCP_OUT`` names, or to
 ``music-renders`` in the folder it was started in. A desktop app starts
 it in a folder of its own choosing, so give it ``--out`` there.
 
+Clients that take their servers from the `MCP Registry
+<https://registry.modelcontextprotocol.io>`_ find it as
+``io.github.ttm/music``, in releases after 2.5.0.
+
 Claude Code:
 
 .. code-block:: console

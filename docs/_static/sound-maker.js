@@ -142,8 +142,14 @@
       status.textContent = "";
     };
     copy.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(pre.textContent);
-      status.textContent = "Copied.";
+      // The code keeps the last value that was in range.
+      if (!form.reportValidity()) return;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        status.textContent = "Copied.";
+      } catch {
+        status.textContent = "Not copied: select the code below instead.";
+      }
     });
     box.prepend(form);
   }

@@ -54,7 +54,7 @@ and a notebook.
 sweep, a noise, a beat or a headphone check at the values you type, computed
 in the browser and downloaded as a WAV file, with nothing to install.
 🧠 **[Published stimuli](https://ttm.github.io/music/#published-stimuli)** — the
-sounds of three published experiments, computed again from their papers and
+sounds of four published studies, computed again from their papers and
 compared with the authors' files where there are some.
 📏 **[How the fidelity is checked](https://ttm.github.io/music/fidelity.html)**
 — what the samples are compared with, and what that does not establish.

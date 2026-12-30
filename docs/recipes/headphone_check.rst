@@ -21,10 +21,10 @@ with nothing to install.
 A trial of Huggins pitch
 ------------------------
 
-*Headphones.* Three seconds of white noise, with a pause between them. In
-two of them both ears get the same noise. In the third, here the second, the
-right ear gets the same noise with its phase turned by 180° in a narrow band
-around 600 Hz, 6 % to each side. Neither ear alone gets anything but noise.
+*Headphones.* Three bursts of white noise, a second each, with pauses
+between them. In two of the bursts both ears get the same noise. In the
+target, here the second, the right ear gets it with its phase turned by 180°
+in a narrow band around 600 Hz, 6 % to each side. Neither ear alone gets anything but noise.
 Between the two, the paper reports, listeners hear a faint tone.
 
 .. sound:: headphone-huggins
@@ -84,8 +84,8 @@ outside the target.
 
 One of the 18, ``HugginsPitch_set4_3.flac``, plays with ffmpeg and on macOS,
 and stops the FLAC reference decoder and Python's ``soundfile`` with an
-error, as of 30 December 2026. If your experiment reads the files with Python, draw that
-trial again.
+error, as of 30 December 2026. If your experiment reads the files with
+Python, draw that trial again.
 
 A trial of the anti-phase check
 -------------------------------
@@ -121,8 +121,9 @@ let the two cancel in the air, and headphones do not.
 
 Measured in `the published files
 <https://github.com/ChaitLabUCL/HeadphoneCheck_Test/tree/master/stimuli_AntiPhase>`_,
-the pause is half a second, the target is 6.00 dB down and the foil's right
-channel is its left one with the sign changed.
+the pause is half a second, the target is 6.00 dB down, and the foil's right
+channel is its left one with the sign changed, to within 1 % of the peak.
+Here the change of sign is exact.
 
 A set of trials
 ---------------

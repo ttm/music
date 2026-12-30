@@ -271,9 +271,9 @@ full scale, measured in the file, and its SHA-256.
 
 The levels are digital. How loud a file is depends on your amplifier and
 headphones, so start low, and calibrate if the level matters to your study.
-The Shepard tones reach full scale, as the study's do, and are some 10 dB
-stronger than the rest. The isochronic beats go on and off at once, so each
-edge clicks.
+The Shepard tones reach full scale, as the study's do, and are 10 dB stronger
+than the tones and 20 dB stronger than the noises. The isochronic beats go on
+and off at once, so each edge clicks.
 Play the headphone checks and the binaural beats over headphones, from
 lossless files. The collection describes sounds and makes no claim about what
 they do to a listener.

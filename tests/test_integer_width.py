@@ -4,9 +4,9 @@
 browser and on Windows under NumPy 1. A sample's number times a whole-number
 frequency times the length of a table passes 2 ** 31 within milliseconds,
 and an array of integers wraps round without a word, so `note(880)` in a
-browser was another sound from its 150th sample on. No job of the tests' has
-such integers with a NumPy that tests them, so `np.arange` is made to count
-in 32 bits here, and every routine is asked for the same sound again.
+browser was another sound from its 150th sample on. No machine these tests
+run on has such integers, so `np.arange` is made to count in 32 bits here,
+and every routine is asked for the same sound again.
 """
 import inspect
 

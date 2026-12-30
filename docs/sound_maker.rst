@@ -10,10 +10,11 @@ running the code shown under the controls with your values in it. Copy that
 code and you have the sound's exact description, and a way to compute it
 again on any machine after ``pip install music``.
 
-Levels are RMS, in decibels below digital full scale. How loud that is at
-the ear depends on your amplifier and headphones: start low, and calibrate
-if the level matters. The package describes sounds and makes no claim about
-what they do to a listener.
+Levels are RMS, in decibels below digital full scale, of the sound before its
+ramps, which take a little off a short one, and without its pauses. How loud
+that is at the ear depends on your amplifier and headphones: start low, and
+calibrate if the level matters. The package describes sounds and makes no
+claim about what they do to a listener.
 
 .. raw:: html
 
@@ -194,9 +195,9 @@ A headphone check
 -----------------
 
 One trial of the Huggins pitch check of `Milne and colleagues (2021)
-<https://doi.org/10.3758/s13428-020-01514-0>`_: three seconds of noise with
-a pause between them, and in the target one a narrow band whose phase is
-opposite in the two ears. Change the seed for each trial.
+<https://doi.org/10.3758/s13428-020-01514-0>`_: three bursts of noise, a
+second each, with pauses between them, and in the target one a narrow band
+whose phase is opposite in the two ears. Change the seed for each trial.
 :doc:`recipes/headphone_check` explains it, and measures the published
 files.
 

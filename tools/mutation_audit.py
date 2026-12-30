@@ -676,6 +676,8 @@ AREAS = {
             'tests/test_integer_width.py',
             'tests/test_credits.py::test_python_m_music_lays_out_the_links_and_the_article',
             'tests/test_credits.py::test_python_m_music_works_in_a_checkout_that_is_not_installed',
+            'tests/test_credits.py::test_music_mcp_starts_the_server_with_what_follows',
+            'tests/test_credits.py::test_the_command_says_its_version_and_how_the_server_starts',
         ),
         'dataclass_adapter': None,
     },

@@ -231,6 +231,22 @@ run, and each with a notebook that plays them in Google Colab:
   equal-tempered one, and the beat the tempered one makes, measured in
   the chord
 
+Published stimuli
+-----------------
+
+The sounds of published experiments, computed again from their papers and
+compared with the authors' own files where there are some:
+
+- :doc:`recipes/headphone_check`: the Huggins pitch and anti-phase checks
+  for listening experiments run online
+- :doc:`recipes/shepard_oddball`: 36 Shepard tones, and the sequence in
+  which some stray from the scale
+- :doc:`recipes/beats_and_control`: binaural beats and the monaural ones
+  they were compared with
+
+To make a tone, a sweep, a noise, a beat or a headphone check of your own
+and download it, with nothing to install, use the :doc:`sound_maker`.
+
 An AI agent can use the package too: :doc:`agents` says how.
 
 Where things live
@@ -308,6 +324,7 @@ consultancy, help in projects and companies, and commissioned features:
    tutorial
    listen
    playground
+   sound_maker
    choosing_an_api
    bandlimited_synthesis
    sstim
@@ -332,6 +349,14 @@ consultancy, help in projects and companies, and commissioned features:
    recipes/singing
    recipes/change_ringing
    recipes/temperament
+
+.. toctree::
+   :caption: Published stimuli
+   :hidden:
+
+   recipes/headphone_check
+   recipes/shepard_oddball
+   recipes/beats_and_control
 
 .. toctree::
    :caption: Project

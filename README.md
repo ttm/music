@@ -50,6 +50,12 @@ stimuli for PsychoPy and BIDS, sweeps, Shepard tones, test signals,
 sonification, wavetables from a recording, spatial audio, singing, change
 ringing, and just thirds against tempered ones: a page each, with its sounds
 and a notebook.
+🎧 **[Sound maker](https://ttm.github.io/music/sound_maker.html)** — a tone, a
+sweep, a noise, a beat or a headphone check at the values you type, computed
+in the browser and downloaded as a WAV file, with nothing to install.
+🧠 **[Published stimuli](https://ttm.github.io/music/#published-stimuli)** — the
+sounds of three published experiments, computed again from their papers and
+compared with the authors' files where there are some.
 📏 **[How the fidelity is checked](https://ttm.github.io/music/fidelity.html)**
 — what the samples are compared with, and what that does not establish.
 🔧 **[Common problems](https://ttm.github.io/music/troubleshooting.html)** —

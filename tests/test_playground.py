@@ -109,7 +109,6 @@ def test_the_worker_measures_what_the_code_leaves(tmp_path, monkeypatch):
     # The integers of the browser's Python have 32 bits.
     names["_edges"] = names["_edges"].astype(np.int32)
     plots = eval(answer, names)
-    assert plots["version"] == music.__version__
     assert len(plots["time"]) == len(plots["pitch"])
     assert np.all(plots["pitch"] == 440)
     assert np.all(np.diff(plots["hertz"]) > 0)

@@ -30,6 +30,7 @@ body[data-theme="dark"] .playground {
 }
 .playground-controls input,
 .playground-controls select {
+  box-sizing: border-box;
   accent-color: var(--color-brand-primary);
   display: block;
   font: inherit;

@@ -42,7 +42,9 @@
     }
     button.disabled = true;
     asked = performance.now();
-    worker.postMessage({ run: ++run, code: shown.textContent });
+    worker.postMessage({
+      run: ++run, code: shown.textContent, draw: true,
+      files: ["test_signal.wav", "test_signal_f0.csv"] });
   }
 
   function fail(message) {
@@ -73,7 +75,7 @@
     draw();
     button.disabled = false;
     status.textContent =
-      `Computed by music ${plots.version} in ${took} s.`;
+      `Computed by music ${data.version} in ${took} s.`;
   }
 
   // The steps an axis is marked at: 1, 2 or 5 times a power of ten.

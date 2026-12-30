@@ -29,6 +29,24 @@
   sample. What runs is the code the page shows, with the numbers set, so a
   copy of it computes the same sound elsewhere. Nothing is fetched until a
   sound is asked for.
+- **A sound maker gives six kinds of sound to download.** A tone, a sweep, a
+  noise, a beat, an amplitude-modulated tone and a headphone check, at the
+  values typed and the sample rate chosen, computed in the browser as the
+  playground computes its own and saved as 24-bit WAV files. Each control is
+  a line of the code the page shows, and the tests read the lines by the same
+  rules and compare what they compute with each sound's equation.
+- **Three pages compute the stimuli of published experiments.** The headphone
+  checks of Milne et al. (2021) and Woods et al. (2017), the Shepard tones of
+  Roeber and O'Shea (2026), and the binaural beats and monaural controls of
+  Orozco Perez et al. (2020). Each says what the paper leaves open. The
+  Shepard tones, rounded as the authors' files are, equal them in 99.8 % of
+  the samples and are one 16-bit step away in the others, and the tests hold
+  two of the files.
+- **A collection of 80 sounds can be made with one command.**
+  `tools/sound_collection.py` writes tones, sweeps, noises, beats,
+  amplitude-modulated tones, headphone checks and the 36 Shepard tones, with
+  a manifest of each file's values, measured levels and SHA-256, by running
+  the code the documentation shows.
 
 ## [2.5.0] - 2026-12-26
 

@@ -35,10 +35,13 @@ _CODE = re.compile(
 #: Each page, and how many code blocks and sounds it holds, so a change of
 #: a directive's formatting cannot leave this testing nothing.
 PAGES = {
+    "beats_and_control.rst": (2, 1),
     "binaural_beats.rst": (3, 4),
     "change_ringing.rst": (1, 2),
+    "headphone_check.rst": (2, 2),
     "psychopy_bids.rst": (5, 1),
     "recorded_waveforms.rst": (3, 3),
+    "shepard_oddball.rst": (2, 2),
     "shepard_tones.rst": (1, 2),
     "singing.rst": (0, 3),
     "sonification.rst": (1, 2),

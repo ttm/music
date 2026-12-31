@@ -3,7 +3,8 @@
 `docs/sound_checker.rst` shows the code that its page runs in the browser on
 the files a visitor chooses. That text is what runs here, on files made with
 a level, a delay, a modulation or a fault put there on purpose, so that what
-the report should say is known beforehand.
+the report should say is known beforehand. The mistakes it names are made here
+too: ears swapped, half a rate, samples saved at another rate than theirs.
 """
 import csv
 import pathlib
@@ -141,6 +142,17 @@ def test_a_beat_in_the_ears_is_two_tones(folder):
     assert row["ears"] == "different" and row["right_later_us"] is None
     assert 390 < row["differ_from_hz"] < 397
     assert 403 < row["differ_to_hz"] < 410
+
+
+@pytest.mark.parametrize("carrier", [100, 200, 250, 440])
+@pytest.mark.parametrize("beat", [4, 10, 40])
+def test_a_beat_whose_tones_have_nothing_in_common_is_measured(
+        folder, carrier, beat):
+    """Over whole cycles the tones' correlation is nil, or just below."""
+    row = _row(folder, _faded([_sine(carrier), _sine(carrier + beat)]))
+    assert row["tone_left_hz"] == pytest.approx(carrier, abs=0.03)
+    assert row["tone_right_hz"] == pytest.approx(carrier + beat, abs=0.03)
+    assert row["ears"] == "different" and row["right_later_us"] is None
 
 
 @pytest.mark.parametrize("microseconds", [-700, -137.5, 0, 10, 300])
@@ -281,6 +293,152 @@ def test_a_set_put_right_has_nothing_left_to_look_at(folder):
     assert names["rows"][1]["left_louder_db"] == pytest.approx(6.02, abs=0.01)
 
 
+def _asked(folder, sound, request, rate=RATE):
+    """What the report says of a sound, asked for in one line of a table."""
+    names, values = zip(*request.items())
+    (folder / "asked.csv").write_text(
+        ",".join(names) + "\n" + ",".join(map(str, values)))
+    return _row(folder, sound, rate=rate)["asked"]
+
+
+BEAT = {"seconds": 1, "tone_left_hz": 200, "tone_right_hz": 210,
+        "rms_dbfs": -15.1}
+
+
+def test_a_file_that_is_what_was_asked_for_is_said_to_be(folder):
+    assert _asked(folder, _faded([_sine(200), _sine(210)]), BEAT) == "as asked"
+    swell = 1 + 0.8 * np.sin(2 * np.pi * 40 * T)
+    assert _asked(folder, _faded([_sine(1000, 0.1) * swell] * 2), {
+        "tone_hz": 1000, "swells_hz": 40, "swells_percent": 80,
+        "left_louder_db": 0, "right_later_us": 0, "sample_rate": RATE,
+        "ears": "identical", "silence_before_ms": 0}) == "as asked"
+    assert _asked(folder, _faded(_sine(500)), {"tone_hz": 500}) == "as asked"
+
+
+@pytest.mark.parametrize("sound, request_, said", [
+    ([_sine(210), _sine(200)], BEAT,
+     "the ears are swapped; left tone: 210 Hz, not 200 Hz; right tone: 200 "
+     "Hz, not 210 Hz"),
+    ([_sine(500), _sine(500, 0.125)], {"left_louder_db": -6},
+     "the ears are swapped; left over right level: 6.02 dB, not -6 dB"),
+    ([_sine(500), _sine(500, delay=3e-4)], {"right_later_us": -300},
+     "the ears are swapped; right ear's delay: 300 \N{MICRO SIGN}s, not -300 "
+     "\N{MICRO SIGN}s"),
+    ([_sine(200), _sine(200)], BEAT,
+     "both ears have the same sound; right tone: 200 Hz, not 210 Hz"),
+    ([_sine(500), _sine(500)], {"tone_hz": 1000},
+     "left tone: 500 Hz, not 1000 Hz (half); right tone: 500 Hz, not 1000 Hz "
+     "(half)"),
+    (_sine(500), {"tone_right_hz": 500},
+     "right tone: none found, not 500 Hz"),
+    (_sine(1000), {"rms_dbfs": -12.04},
+     "RMS level: -15.11 dB, not -12.04 dB (3 dB: counted from a full-scale "
+     "sine?)"),
+    (_sine(1000), {"sample_rate": 44100, "channels": 1},
+     "sample rate: 48000, not 44100"),
+])
+def test_what_differs_and_the_mistake_it_looks_like_are_named(
+        folder, sound, request_, said):
+    assert _asked(folder, _faded(sound), request_) == said
+
+
+@pytest.mark.parametrize("made, said", [
+    (20, "left loudness rate: 20 Hz, not 40 Hz (half)"),
+    (80, "left loudness rate: 80 Hz, not 40 Hz (twice)"),
+    (43, "left loudness rate: 43 Hz, not 40 Hz"),
+])
+def test_a_modulation_at_another_rate_is_named(folder, made, said):
+    swell = 1 + np.sin(2 * np.pi * made * T)
+    assert _asked(folder, _faded(_sine(1000, 0.1) * swell),
+                  {"swells_hz": 40, "swells_percent": 100}) == said
+
+
+def test_samples_saved_at_another_rate_than_theirs_are_named(folder):
+    turns = np.arange(44100) / 44100
+    sound = _faded(0.25 * np.sin(2 * np.pi * 1000 * turns))
+    said = _asked(folder, sound, {"seconds": 1, "tone_hz": 1000})
+    assert said.startswith("as if computed for 44100 samples a second, "
+                           "not 48000; length: 0.91875 s, not 1 s; left "
+                           "tone: 1088.4")
+    assert _asked(folder, sound, {"seconds": 1, "tone_hz": 1000},
+                  rate=44100) == "as asked"
+    # A sound that is only too short was not.
+    assert _asked(folder, sound, {"seconds": 1, "tone_hz": 1088.4354}) == \
+        "length: 0.91875 s, not 1 s"
+
+
+@pytest.mark.parametrize("seconds", [0.02, 0.05, 0.2, 1])
+@pytest.mark.parametrize("hertz", [417.3, 1000, 3021.7])
+def test_a_short_tone_is_held_to_what_its_length_decides(
+        folder, seconds, hertz):
+    sound = _faded(_sine(hertz)[:round(seconds * RATE)], 5)
+    assert _asked(folder, sound, {"tone_hz": hertz}) == "as asked"
+    off = max(0.1, hertz / 1000, 0.05 / seconds) * 1.5
+    assert _asked(folder, sound, {"tone_hz": hertz + off}) != "as asked"
+
+
+def test_a_high_tone_may_be_off_by_a_thousandth(folder):
+    sound = _faded(_sine(4000))
+    assert _asked(folder, sound, {"tone_hz": 4003}) == "as asked"
+    assert _asked(folder, sound, {"tone_hz": 4005}) == \
+        "left tone: 4000 Hz, not 4005 Hz"
+
+
+def test_a_set_is_compared_with_its_table(folder):
+    _write(folder, "a.wav", _faded(_sine(1000)))
+    _write(folder, "b.wav", _faded(_sine(500)))
+    _write(folder, "c.ogg.wav", _faded(_sine(300)))
+    # As a spreadsheet writes it where a comma is the decimal sign.
+    (folder / "asked.csv").write_text(
+        "file;seconds;tone_hz;look_at\n?.wav;1,0;1000,0;\n"
+        "b.wav;;500;no fade\nd.wav;1;;\n", encoding="utf-8-sig")
+    names = _run(CHECK)
+    assert [row.get("asked") for row in names["rows"]] == [
+        "as asked", "as asked", None]
+    assert names["problems"] == ["d.wav was asked for, and is not here"]
+    (folder / "asked.csv").write_text("tone\n1000\n")
+    with pytest.raises(ValueError, match="the report has no 'tone'"):
+        _run(CHECK)
+
+
+def test_a_report_can_be_the_request_for_the_next_set(folder):
+    swell = 1 + np.sin(2 * np.pi * 40 * T)
+    _write(folder, "a.wav", _faded(_sine(1000, 0.1) * swell))
+    _write(folder, "b.wav", _faded([_sine(396.5), _sine(403.5)]))
+    _write(folder, "c.wav", [_noise(), 0.5 * _noise()])
+    assert "asked" not in _run(CHECK)["rows"][0]
+    (folder.parent / "report.csv").rename(folder / "asked.csv")
+    assert [row["asked"] for row in _run(CHECK)["rows"]] == ["as asked"] * 3
+    _write(folder, "b.wav", _faded([_sine(403.5), _sine(396.5)]))
+    a, b, c = _run(CHECK)["rows"]
+    assert a["asked"] == c["asked"] == "as asked"
+    assert b["asked"].startswith("the ears are swapped; ")
+
+
+def test_the_page_s_example_of_a_table_is_read(folder):
+    (example,) = re.findall(
+        r"^\.\. code-block:: text\n\n((?: +[^\n]*\n)+)", PAGE, re.M)
+    (folder / "asked.csv").write_text(textwrap.dedent(example))
+    t = np.arange(10 * 8000) / 8000
+    for name, left, right in (("beat_10.wav", 200, 210),
+                              ("control.wav", 205, 205)):
+        sound = np.sin(2 * np.pi * np.outer([left, right], t))
+        _write(folder, name, sound * np.sqrt(2) * 10 ** (-25 / 20), rate=8000)
+    names = _run(CHECK)
+    assert names["problems"] == []
+    assert [row["asked"] for row in names["rows"]] == ["as asked"] * 2
+
+
+def test_the_form_asks_by_names_the_code_knows(folder):
+    form = PAGE.partition('<details class="checker-asked">')[2]
+    asked = re.findall(r'<input [^>]*name="(\w+)"',
+                       form.partition("</details>")[0])
+    assert len(asked) == 8
+    said = _asked(folder, _faded([_sine(1000)] * 2),
+                  dict.fromkeys(asked, 0.5))
+    assert said.count("; ") >= len(asked)
+
+
 def test_the_script_uses_the_names_the_code_leaves(folder):
     path = DOCS / "_static" / "sound-checker.js"
     if not path.exists():
@@ -293,6 +451,9 @@ def test_the_script_uses_the_names_the_code_leaves(folder):
     assert "\nThe code\n--------\n" in PAGE
     assert 'folder: "stimuli"' in script
     assert "const { run, code, files, draw, folder, inputs, take" in worker
+    assert 'inputs["asked.csv"] = request' in script
+    assert 'querySelectorAll(".checker-asked input")' in script
+    (folder / "asked.csv").write_text("tone_hz\n400\n")
     swell = 1 + np.sin(2 * np.pi * 40 * T)
     row = _row(folder, _faded([_sine(400) * swell / 2,
                                _sine(400, 0.1) * swell]))

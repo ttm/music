@@ -6,7 +6,8 @@
   if (!form || !shown) return;
   const status = form.querySelector("[role=status]");
   const result = form.querySelector(".checker-result");
-  const input = form.querySelector("input");
+  const input = form.querySelector("input[type=file]");
+  const fields = [...form.querySelectorAll(".checker-asked input")];
   const button = form.querySelector("button");
   const MOST = 300e6;                          // bytes, for the browser's sake
   let worker, address, run = 0;
@@ -67,6 +68,8 @@
 
   const COLUMNS = {
     "File": row => row.file,
+    "As asked": row => row.asked === "as asked" ? "yes"
+      : row.asked ? `No: ${row.asked}` : "–",
     "To look at": row => row.look_at || "–",
     "RMS": row => `${say(row.rms_dbfs, 1)} dB`,
     "Peak": row => `${say(row.peak_dbfs, 1)} dB`,
@@ -78,11 +81,12 @@
   };
 
   function table(rows) {
-    const head = element("tr", {}, ...Object.keys(COLUMNS).map(
-      name => element("th", { scope: "col", textContent: name })));
-    const body = rows.map(row => element("tr", {},
-      ...Object.values(COLUMNS).map(
-        cell => element("td", { textContent: cell(row) }))));
+    const columns = Object.entries(COLUMNS).filter(
+      ([name]) => name !== "As asked" || rows.some(row => row.asked));
+    const head = element("tr", {}, ...columns.map(
+      ([name]) => element("th", { scope: "col", textContent: name })));
+    const body = rows.map(row => element("tr", {}, ...columns.map(
+      ([, cell]) => element("td", { textContent: cell(row) }))));
     const box = element("div", { className: "table-wrapper checker-table" },
       element("table", { className: "docutils" },
         element("thead", {}, head), element("tbody", {}, ...body)));
@@ -95,7 +99,15 @@
   function show({ rows, problems, differ, summary }, report) {
     result.replaceChildren();
     const flagged = rows.filter(row => row.look_at).length;
+    const compared = rows.filter(row => row.asked);
+    const met = compared.filter(row => row.asked === "as asked").length;
     const found = [...problems, ...differ];
+    if (compared.length) {
+      found.unshift(met === compared.length
+        ? `As asked: ${met} of ${met}.`
+        : `Not as asked: ${compared.length - met} of ${compared.length}. `
+          + "The table says what differs.");
+    }
     if (flagged) {
       found.push(`${flagged} of ${rows.length} measured `
         + `${rows.length > 1 ? "files have" : "file has"} something to look `
@@ -150,9 +162,24 @@
     status.textContent = `Measured by music ${data.version}.`;
   }
 
+  // What the fields ask of every file, as the table the code reads.
+  function asked() {
+    const filled = fields.filter(field => field.value !== "");
+    if (!filled.length) return undefined;
+    const lines = [filled.map(field => field.name),
+      filled.map(field => field.value)];
+    return new TextEncoder().encode(lines.join("\n")).buffer;
+  }
+
   form.addEventListener("submit", async event => {
     event.preventDefault();
     const chosen = [...input.files];
+    const request = asked();
+    if (request && chosen.some(file => file.name === "asked.csv")) {
+      status.textContent = "Empty the fields, or leave asked.csv out: "
+        + "only one of them can say what was asked for.";
+      return;
+    }
     if (chosen.reduce((sum, file) => sum + file.size, 0) > MOST) {
       status.textContent = "More than 300 MB: check fewer files at a time.";
       return;
@@ -164,6 +191,7 @@
     try {
       const inputs = {};
       for (const file of chosen) inputs[file.name] = await file.arrayBuffer();
+      if (request) inputs["asked.csv"] = request;
       if (!worker) {
         worker = new Worker(form.dataset.worker, { type: "module" });
         worker.onmessage = receive;

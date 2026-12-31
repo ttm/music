@@ -1,4 +1,4 @@
-:og:description: Check the sound files of an experiment in the browser: levels, clipping, fades, silence, tones, modulation and what differs between the ears, for a whole set at once, with a paragraph for the methods section. Nothing is uploaded.
+:og:description: Check the sound files of an experiment in the browser: levels, clipping, fades, silence, tones, modulation, what differs between the ears, and whether each file is what you asked for. With a paragraph for the methods section. Nothing is uploaded.
 :og:title: Check audio stimuli online: levels, clipping, ramps, interaural differences
 
 Sound checker
@@ -6,15 +6,31 @@ Sound checker
 
 What is in the sound files of your experiment? Choose them, all at once if
 you like. Each is measured, what may not be meant to be there is pointed out,
-and the numbers are put into a paragraph for the methods section. **The files
-stay on your computer:** the package runs in your browser, and nothing is
-uploaded.
+and the numbers are put into a paragraph for the methods section. If you say
+what you asked a colleague, a program or an AI assistant for, each file is
+compared with it. **The files stay on your computer:** the package runs in
+your browser, and nothing is uploaded.
 
 .. raw:: html
 
    <form class="playground checker" aria-label="Sound checker" data-worker="_static/playground-worker.js">
      <p><label>Sound files: WAV, FLAC, AIFF, OGG or MP3, up to two minutes each
-       <input type="file" multiple required accept=".wav,.flac,.aif,.aiff,.ogg,.mp3"></label></p>
+       <input type="file" multiple required accept=".wav,.flac,.aif,.aiff,.ogg,.mp3,.csv"></label></p>
+     <details class="checker-asked">
+       <summary>What did you ask for? (optional)</summary>
+       <p>Fill in what you know. Every file is compared with it.</p>
+       <div class="playground-controls">
+         <label>Length, s <input type="number" step="any" min="0" name="seconds"></label>
+         <label>Tone, left or only channel, Hz <input type="number" step="any" min="0" name="tone_left_hz"></label>
+         <label>Tone, right channel, Hz <input type="number" step="any" min="0" name="tone_right_hz"></label>
+         <label>Loudness rises and falls at, Hz <input type="number" step="any" min="0" name="swells_hz"></label>
+         <label>Depth of that, % <input type="number" step="any" min="0" max="100" name="swells_percent"></label>
+         <label>RMS level, dB re full scale <input type="number" step="any" max="0" name="rms_dbfs"></label>
+         <label>Left louder by, dB <input type="number" step="any" name="left_louder_db"></label>
+         <label>Right later by, µs <input type="number" step="any" name="right_later_us"></label>
+       </div>
+       <p>For a set whose files differ, choose a table named <code>asked.csv</code> with the files instead.</p>
+     </details>
      <p class="playground-actions">
        <button type="submit">Check the files</button>
        <span class="playground-status" role="status"></span>
@@ -67,6 +83,56 @@ The tone and the loudness of a sound in several parts are left out, since the
 rhythm of the parts would pass for a modulation. Check one part at a time to
 have them.
 
+What was asked for
+------------------
+
+Code that makes a stimulus can run without an error and make another one: the
+ears exchanged, a modulation at half its rate, 44,100 samples a second saved
+as 48,000. Nothing fails, and few of these can be heard. So the file is
+compared with the request, whoever or whatever wrote the code. A value counts
+as met within:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 50
+
+   * - Asked for
+     - Met within
+   * - Length, silence at the ends
+     - 1 ms
+   * - Tones and loudness rates
+     - 0.1 Hz or a thousandth, whichever is more. In a sound under half a
+       second, 0.05 Hz divided by its length in seconds
+   * - The band in which the ears differ
+     - 10 Hz or a thousandth, whichever is more
+   * - Loudness depth
+     - 2 percentage points
+   * - Levels, and the left ear's over the right's
+     - 0.5 dB
+   * - Delay of the right ear
+     - 10 µs
+   * - Sample rate, format, channels, parts, ears
+     - Exactly
+
+Where the numbers fit one of the usual mistakes, it is named: the ears are
+swapped, both ears have the same sound, a rate is half or twice what it should
+be, or the samples were computed for another rate than the file's.
+
+A set is compared with a table, ``asked.csv``, chosen along with its files.
+Its columns are any of those of ``report.csv``, and an empty cell asks for
+nothing. A name can be a pattern, and ``tone_hz``, without a side, is asked of
+every channel:
+
+.. code-block:: text
+
+   file,seconds,tone_hz,tone_left_hz,tone_right_hz,rms_dbfs
+   *.wav,10,,,,-25
+   beat_10.wav,,,200,210,
+   control.wav,,205,,,
+
+The report of a set that is right can serve as the request for the next one:
+save it as ``asked.csv``, and what changed is named.
+
 What no file can say
 --------------------
 
@@ -89,12 +155,14 @@ arXiv:1412.6853.
 The code
 --------
 
-This is what runs. It reads the folder ``stimuli`` and writes ``report.csv``,
-so after ``pip install music`` it does the same on any machine.
+This is what runs. It reads the folder ``stimuli``, with ``asked.csv`` if it is
+there, and writes ``report.csv``, so after ``pip install music`` it does the
+same on any machine.
 
 .. code-block:: python
 
    import csv
+   from fnmatch import fnmatch
    from pathlib import Path
 
    import music
@@ -150,7 +218,8 @@ so after ``pip install music`` it does the same on any machine.
        reach = min(rate // 1000, len(left) - 1)
        lags = np.arange(-reach, reach + 1)
        alike = np.fft.irfft(cross, size)[-lags]
-       near = lags[alike >= alike.max() * 0.999]
+       # The best may be below zero, where the two have nothing in common.
+       near = lags[alike >= alike.max() - 0.001 * abs(alike.max())]
        lag = near[np.abs(near).argmin()]
        # To a sample from the correlation, and within it from the phases.
        turn = 2 * np.pi * np.fft.rfftfreq(size)
@@ -297,12 +366,127 @@ so after ``pip install music`` it does the same on any machine.
                       "al., 2017).")
 
 
+   # What can be asked for: its name in words, its unit, and how far from it a
+   # file may be. The names in EXACT can be asked for too, and are met or not.
+   ASKED = {
+       "seconds": ("length", "s", 0.001),
+       "silence_before_ms": ("silence before", "ms", 1),
+       "silence_after_ms": ("silence after", "ms", 1),
+       "rms_dbfs": ("RMS level", "dB", 0.5),
+       "peak_dbfs": ("peak", "dB", 0.5),
+       "tone_left_hz": ("left tone", "Hz", 0.1),
+       "tone_right_hz": ("right tone", "Hz", 0.1),
+       "swells_left_hz": ("left loudness rate", "Hz", 0.1),
+       "swells_right_hz": ("right loudness rate", "Hz", 0.1),
+       "swells_left_percent": ("left loudness depth", "%", 2),
+       "swells_right_percent": ("right loudness depth", "%", 2),
+       "left_louder_db": ("left over right level", "dB", 0.5),
+       "right_later_us": ("right ear's delay", "\N{MICRO SIGN}s", 10),
+       "differ_from_hz": ("ears differ from", "Hz", 10),
+       "differ_to_hz": ("ears differ up to", "Hz", 10),
+   }
+   EXACT = ("format", "samples", "sample_rate", "channels", "parts", "ears")
+
+
+   def read_asked(path):
+       """What was asked for, a row for each file or pattern of names."""
+       text = path.read_text(encoding="utf-8-sig")
+       # Where a comma is the decimal sign, spreadsheets separate by semicolons.
+       comma = ";" if ";" in text.partition("\n")[0] else ","
+       table = []
+       for line in csv.DictReader(text.splitlines(), delimiter=comma):
+           wanted = {name: value.strip() for name, value in line.items()
+                     if name not in (None, "look_at", "asked")
+                     and (value or "").strip()}
+           pattern = wanted.pop("file", "*")
+           for name, value in wanted.items():
+               # A name without a side, such as tone_hz, is asked of both.
+               if {name, name.replace("_", "_left_", 1)} & set(ASKED):
+                   wanted[name] = float(value.replace(",", "."))
+               elif name not in EXACT:
+                   raise ValueError(f"asked.csv: the report has no {name!r}")
+           table.append((pattern, wanted))
+       return table
+
+
+   def misses(row, wanted):
+       """The values that are not the ones asked for, in words."""
+       for name, value in wanted.items():
+           found = row.get(name)
+           if name in EXACT:
+               if str(found) != value:
+                   yield f"{name.replace('_', ' ')}: {found}, not {value}"
+               continue
+           words, unit, near = ASKED[name]
+           if unit == "Hz":
+               # A thousandth, or what so short a sound leaves undecided.
+               near = max(near, value / 1000, 0.05 / row["seconds"])
+           if found is None:
+               yield f"{words}: none found, not {value:g} {unit}"
+           elif abs(found - value) > near + 1e-9:
+               times = {0.5: " (half)", 2: " (twice)"}.get(
+                   round(found / value, 2) if unit == "Hz" and value else 0, "")
+               if name == "rms_dbfs" and abs(value - found - 3.01) < 0.1:
+                   times = " (3 dB: counted from a full-scale sine?)"
+               yield f"{words}: {found:g} {unit}, not {value:g} {unit}{times}"
+
+
+   def compare(row, wanted):
+       """What differs from what was asked, after the mistake it looks like."""
+       if row.get("ears") == "identical":
+           row = {**row, "left_louder_db": 0.0, "right_later_us": 0.0}
+       sides = ("left", "right")[:row["channels"]]
+       wanted = {one: value for name, value in wanted.items() for one in (
+           [name] if name in ASKED or name in EXACT
+           else [name.replace("_", f"_{side}_", 1) for side in sides])}
+       differ = list(misses(row, wanted))
+       # The same request with the ears exchanged.
+       sided, turned = {}, {}
+       for name, value in wanted.items():
+           if name in ("left_louder_db", "right_later_us"):
+               sided[name], turned[name] = value, -value
+           elif "_left_" in name:
+               sided[name], turned[name.replace("left", "right")] = value, value
+           elif "_right_" in name:
+               sided[name], turned[name.replace("right", "left")] = value, value
+       if row["channels"] == 2 and any(misses(row, sided)):
+           if not any(misses(row, turned)):
+               differ.insert(0, "the ears are swapped")
+           elif row.get("ears") == "identical" and any(
+                   wanted.get(name, value) != value
+                   for name, value in turned.items()):
+               differ.insert(0, "both ears have the same sound")
+       # Samples computed for one rate and saved as another change every value.
+       paces = [row[name] / value for name, value in wanted.items()
+                if name.endswith("_hz") and value and row.get(name)]
+       if paces and wanted.get("seconds"):
+           pace = wanted["seconds"] / row["seconds"]
+           if abs(pace - 1) > 0.005 and all(
+                   abs(one / pace - 1) < 0.002 for one in paces):
+               differ.insert(0, "as if computed for "
+                             f"{row['sample_rate'] / pace:.0f} samples a "
+                             f"second, not {row['sample_rate']}")
+       return "; ".join(differ) or "as asked"
+
+
    rows, problems = [], []
-   for path in sorted(Path("stimuli").glob("*")):
+   request = Path("stimuli/asked.csv")
+   table = read_asked(request) if request.exists() else []
+   for path in sorted(set(Path("stimuli").glob("*")) - {request}):
        try:
            rows.append(check(path))
        except Exception as error:
            problems.append(f"{path.name} was not measured: {error}")
+   for row in rows:
+       # Every line that names the file counts, the last one first.
+       wanted = {name: value for pattern, values in table
+                 if fnmatch(row["file"], pattern)
+                 for name, value in values.items()}
+       if wanted:
+           row["asked"] = compare(row, wanted)
+   for pattern, _ in table:
+       if not any(fnmatch(row["file"], pattern) for row in rows):
+           problems.append(f"{pattern} was asked for, and is not here")
    differ, summary = list(differences(rows)), methods(rows)
    names = list(dict.fromkeys(name for row in rows for name in row))
    with open("report.csv", "w", newline="", encoding="utf-8") as file:

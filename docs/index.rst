@@ -252,7 +252,8 @@ to cite.
 To see what is in sound files you already have, a whole stimulus set at once,
 use the :doc:`sound_checker`: levels, clipping, fades, silence, tones,
 modulation and what differs between the ears, with a paragraph for the
-methods section. The files stay on your computer.
+methods section. It also says whether each file is what you asked for, and
+names the usual mistakes. The files stay on your computer.
 
 An AI agent can use the package too: :doc:`agents` says how.
 

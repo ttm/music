@@ -1,3 +1,20 @@
+## [Unreleased]
+
+### Documentation
+
+- **The sound checker says whether a file is what was asked for.** The length,
+  tones, modulation, levels and differences between the ears that somebody
+  asked a program, a colleague or an AI assistant for are given in fields, or
+  in a table for a whole set, and each file is compared with them within
+  tolerances the page states. The usual mistakes are named: ears swapped, one
+  sound in both ears, half or twice the rate, a level counted from a
+  full-scale sine, and samples saved at another rate than they were computed
+  for.
+- **The sound checker measures every binaural beat.** Two tones that have
+  nothing in common over the file's length, such as 200 and 210 Hz over a
+  second, stopped it, and the file was reported as not measured. That was one
+  in three of the beats tried.
+
 ## [2.6.1] - 2026-12-31
 
 ### Documentation

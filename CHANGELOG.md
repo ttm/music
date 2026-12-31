@@ -15,9 +15,9 @@
   it.
 - **A page says what can be ordered.** Sounds made to order lists what
   BioSynCare, which supports the package, takes on, what comes with a set of
-  stimuli, public work to judge it by, and what to write. Every page that
-  offers help now leads there, where they led to a contact form for people
-  who want to join BioSynCare.
+  stimuli, public work to judge it by, and what to write to the package's
+  author. Every page that offers help now leads there, where they led to a
+  contact form for people who want to join BioSynCare.
 
 ## [2.6.0] - 2026-12-30
 

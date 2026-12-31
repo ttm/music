@@ -746,8 +746,8 @@ free for everyone.
 - partnership in research and in grant proposals.
 
 **[Sounds made to order](https://ttm.github.io/music/made_to_order.html)**
-says what to ask for, what comes with it and what to write. For anything else,
-get in touch at [biosyncare.com/work-with-us](https://biosyncare.com/work-with-us).
+says what to ask for, what comes with it, and where to write, for these and
+for anything else.
 
 ## Further information
 

@@ -67,11 +67,10 @@ the work before you ask for any.
 What to write
 -------------
 
-Copy this, fill in what you know, and leave out the rest:
+Write to Renato Fabbri, at renato.fabbri@gmail.com, with what you know of
+these, and leave out the rest:
 
 .. code-block:: text
-
-   Sounds made to order, with music
 
    What the sounds are for:
    What changes from one to another, and over which values:
@@ -81,11 +80,10 @@ Copy this, fill in what you know, and leave out the rest:
    When you need them:
    Your budget, if there is one:
 
-Send it through `BioSynCare's contact form
-<https://biosyncare.com/work-with-us>`__. The form also serves people who want
-to join BioSynCare, so keep the first line, which says what yours is about.
-The reply comes by email, and what will be done, the price and the date are
-agreed with you before any work starts.
+`Open an email with the list in it`_, or copy it from here. What will be done,
+the price and the date are agreed with you before any work starts.
+
+.. _Open an email with the list in it: mailto:renato.fabbri@gmail.com?subject=Sounds%20made%20to%20order&body=What%20the%20sounds%20are%20for%3A%0D%0AWhat%20changes%20from%20one%20to%20another%2C%20and%20over%20which%20values%3A%0D%0ALength%2C%20sample%20rate%20and%20file%20format%3A%0D%0AA%20paper%20or%20files%20to%20start%20from%3A%0D%0AWhat%20will%20play%20them%20%28software%2C%20headphones%20or%20loudspeakers%29%3A%0D%0AWhen%20you%20need%20them%3A%0D%0AYour%20budget%2C%20if%20there%20is%20one%3A
 
 Doing it yourself
 -----------------

@@ -14,6 +14,7 @@ import re
 import runpy
 import sys
 from importlib.metadata import PackageNotFoundError, metadata
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
@@ -30,14 +31,14 @@ PLACES = {
         f"supported%20by-BioSynCare-00424E.svg)]({SITE})",
         f'<a href="{SITE}"><picture>',
         f"now supported by [BioSynCare]({SITE})",
-        f"[biosyncare.com/work-with-us]({SITE}/work-with-us)",
+        f"[Sounds made to order]({ORDERS})",
         f"[BioSynCare]({SITE}) makes sessions",
     ],
     "docs/index.rst": [f"BioSynCare <{SITE}>", f":target: {SITE}"],
     "docs/tutorial.rst": [f"<{SITE}>`__", ":doc:`made_to_order`"],
-    # What can be ordered, and the only page of the docs with the address to
-    # write to: the others that offer work link to it.
-    "docs/made_to_order.rst": [f"<{SITE}>`__", f"<{SITE}/work-with-us>`__"],
+    # What can be ordered, and where to write: the other pages that offer work
+    # link to it.
+    "docs/made_to_order.rst": [f"<{SITE}>`__"],
     "docs/conf.py": [f'"url": "{SITE}"'],
     "CITATION.cff": ["BioSynCare.com"],
     "pyproject.toml": [f"BioSynCare = '{SITE}'"],
@@ -92,11 +93,29 @@ def test_the_new_issue_page_offers_commissioned_work():
     assert f"url: {ORDERS}" in chooser.read_text()
 
 
-def test_one_page_of_the_docs_has_the_address_to_write_to():
-    """So that what an order takes is said once, before the form."""
-    pages = [path.name for path in (ROOT / "docs").rglob("*.rst")
-             if "biosyncare.com/work-with-us" in path.read_text()]
-    assert pages == ["made_to_order.rst"]
+def test_an_order_is_written_to_the_author_from_one_page():
+    """BioSynCare's contact form reaches somebody else, who works on another
+    project, so nothing here leads to it."""
+    author = dict(re.findall(r"([^,<]+?)\s*<([^>]+)>",
+                             metadata("music")["Author-email"]))
+    address = author["Renato Fabbri"]
+    pages = {path.name: path.read_text()
+             for path in (ROOT / "docs").rglob("*.rst")}
+    assert [name for name, text in pages.items() if address in text] == [
+        "made_to_order.rst"]
+    release = (ROOT / "tools" / "release.py").read_text()
+    for text in (*pages.values(), (ROOT / "README.md").read_text(), release):
+        assert "work-with-us" not in text
+
+
+def test_the_email_an_order_opens_has_the_list_the_page_shows():
+    page = (ROOT / "docs" / "made_to_order.rst").read_text()
+    (block,) = re.findall(r"code-block:: text\n\n((?: {3}.+\n)+)", page)
+    link = urlsplit(re.search(r"mailto:\S+", page).group())
+    assert link.path in page.split("mailto:")[0]
+    assert parse_qs(link.query) == {
+        "subject": ["Sounds made to order"],
+        "body": ["\r\n".join(line.strip() for line in block.splitlines())]}
 
 
 def test_the_archival_record_names_it_first_and_as_a_sponsor():

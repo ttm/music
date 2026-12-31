@@ -1601,6 +1601,18 @@ confirmed in Zenodo's copy. Zenodo archived the release as
 `tools/sound_collection.py` made with 2.6.0, went to a record of its own,
 10.5281/zenodo.25800371.
 
+## Released: 2.6.1, 2026-12-31
+
+The package is 2.6.0's, line for line: what changed is what people find.
+A page checks the sound files of an experiment in the browser, another says
+what can be ordered and reaches the author, and search engines are given
+each page's title and description, since an index that held PyPI's page and
+GitHub's held one of the documentation's 165. The release was for PyPI's
+page, which changes only with a version and still led to another project's
+contact form. The gate passed whole on commit `635b639`, as did every CI
+job. A subject was confirmed in Zenodo's copy again, its own vocabulary
+giving no answer. Zenodo archived the release as 10.5281/zenodo.25819609.
+
 ## Open after the September 2026 audits
 
 What the audits found and did not fix, and why. Each is recorded where

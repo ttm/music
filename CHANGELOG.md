@@ -1,4 +1,4 @@
-## [Unreleased]
+## [2.6.1] - 2026-12-31
 
 ### Documentation
 
@@ -26,6 +26,9 @@
   no description, and have their routine's first sentence. The first page has
   one address instead of two, and Bing and the engines that share its notices
   are told of each page that changes, by `tools/indexnow.py`.
+- **PyPI's one line says what the package does.** It named the framework
+  the package is based on, which nobody looks for; it now names what the
+  package makes.
 
 ## [2.6.0] - 2026-12-30
 

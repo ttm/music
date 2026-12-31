@@ -1,11 +1,11 @@
 [project]
 name = 'music'
-version = '2.6.0'
+version = '2.6.1'
 authors = [
     { name = 'Renato Fabbri', email = 'renato.fabbri@gmail.com' },
     { name = 'Jacopo Donati', email = 'jacopo.donati@gmail.com' }
 ]
-description = 'Extreme-fidelity synthesis of musical elements, based on the MASS framework'
+description = 'Extreme-fidelity sound synthesis in Python: notes, filters, noise, spatial audio, auditory stimuli, test signals and singing, computed sample by sample'
 license = 'MIT'
 license-files = ['LICENSE']
 readme = 'README.md'

@@ -17,6 +17,7 @@ steps around it run. Conformance itself is checked where ``SSTIM_LIVE=1``
 lets the network be used, in `test_sstim_stimuli.py`.
 """
 
+import ast
 import importlib.util
 import pathlib
 import re
@@ -52,6 +53,50 @@ _OPENING, *_PROBLEMS = re.split(
     r"\n(?=[^\n]+\n-{5,}\n)", (DOCS / "troubleshooting.rst").read_text())
 _PROBLEMS_WITH_CODE = {problem.partition("\n")[0]: _blocks_in(problem)
                        for problem in _PROBLEMS if _blocks_in(problem)}
+
+
+class _Bare(ast.NodeTransformer):
+    """Code without its types, its docstrings and its private names' mark."""
+
+    def visit_FunctionDef(self, node):
+        self.generic_visit(node)
+        node.name, node.returns = node.name.lstrip("_"), None
+        if ast.get_docstring(node) is not None:
+            node.body = node.body[1:]
+        return node
+
+    def visit_arg(self, node):
+        node.annotation = None
+        return node
+
+    def visit_Name(self, node):
+        node.id = node.id.lstrip("_")
+        return node
+
+    def visit_AnnAssign(self, node):
+        return ast.Assign([self.visit(node.target)], self.visit(node.value))
+
+
+def _parts(code):
+    """Each function and constant of some code, by its name, bare."""
+    parts = {}
+    for node in ast.parse(code).body:
+        if isinstance(node, ast.FunctionDef):
+            parts[node.name.lstrip("_")] = ast.dump(_Bare().visit(node))
+        elif isinstance(node, ast.Assign) and ast.unparse(
+                node.targets[0]).isupper():
+            parts[ast.unparse(node.targets[0])] = ast.dump(node.value)
+    return parts
+
+
+def test_the_sound_checker_shows_the_code_that_music_check_runs():
+    from music import check
+
+    shown = _parts(_blocks("sound_checker.rst")[0])
+    runs = _parts(pathlib.Path(check.__file__).read_text(encoding="utf-8"))
+    assert len(shown) == 19 and set(runs) - set(shown) == {"described", "main"}
+    for name, code in shown.items():
+        assert runs[name] == code, name
 
 
 def _has(module):

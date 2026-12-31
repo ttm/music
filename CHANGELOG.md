@@ -1,5 +1,17 @@
 ## [Unreleased]
 
+### Added
+
+- **`music check` says whether sound files are what was asked for.** It
+  measures files or folders, compares them with `--ask tone_hz=1000` or with a
+  table, names the usual mistakes, and ends with status 1 where something is
+  not as asked, so it can stand in an experiment's tests. `--report` writes
+  every value and `--methods` the paragraph for a methods section. The code is
+  the sound checker's, in `music.check`.
+- **An AI agent can check the sounds that its own code made.** The MCP
+  server's `measure_audio` takes what was asked for and answers `as asked`, or
+  what differs and the mistake it looks like, for a file from any tool.
+
 ### Documentation
 
 - **The sound checker says whether a file is what was asked for.** The length,
@@ -14,6 +26,15 @@
   nothing in common over the file's length, such as 200 and 210 Hz over a
   second, stopped it, and the file was reported as not measured. That was one
   in three of the beats tried.
+- **The sound checker finds the delay between the ears in modulated tones.**
+  A tone's cycles look alike, and in one in five of the amplitude-modulated
+  tones tried the delay was a cycle or more off, by hundreds of microseconds.
+  Each cycle is now tried against what the tone does more slowly.
+- **The sound checker finds fewer tones and modulations that are not there.**
+  A noise of a twentieth to a third of a second was often given one, and a
+  sweep over a narrow band the tone in its middle. The page says when that can
+  still happen. The band in which a headphone check's ears differ is found
+  within 5 Hz, where it could be 24 Hz off.
 
 ## [2.6.1] - 2026-12-31
 

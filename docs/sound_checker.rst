@@ -73,7 +73,7 @@ What it measures
      - Whether the two channels are identical or opposite in sign. If neither:
        how much louder the left one is, how many microseconds later the right
        one is where a delay of up to a millisecond explains the difference,
-       and the band that holds 99 % of the difference.
+       and the band that holds 98 % of the difference.
    * - To look at
      - Three samples in a row at full scale, a sound that starts or stops
        without a fade, an offset, and a lossy format. In a set, also formats
@@ -82,6 +82,11 @@ What it measures
 The tone and the loudness of a sound in several parts are left out, since the
 rhythm of the parts would pass for a modulation. Check one part at a time to
 have them.
+
+A short noise has peaks by chance. Under about a third of a second, or in a
+band a third of an octave wide, one of them can pass for a tone, and a chance
+swell for a modulation. So can a sweep over a narrow band pass for the tone in
+its middle. A tone, a beat or a modulation that is there is found.
 
 What was asked for
 ------------------
@@ -101,8 +106,8 @@ as met within:
    * - Length, silence at the ends
      - 1 ms
    * - Tones and loudness rates
-     - 0.1 Hz or a thousandth, whichever is more. In a sound under half a
-       second, 0.05 Hz divided by its length in seconds
+     - 0.1 Hz or a thousandth, whichever is more. In a sound under a
+       second, 0.1 Hz divided by its length in seconds
    * - The band in which the ears differ
      - 10 Hz or a thousandth, whichever is more
    * - Loudness depth
@@ -110,7 +115,8 @@ as met within:
    * - Levels, and the left ear's over the right's
      - 0.5 dB
    * - Delay of the right ear
-     - 10 µs
+     - 10 µs. A steady tone repeats, so any whole number of its cycles more
+       or less is met too: at 1000 Hz, 700 µs late is 300 µs early
    * - Sample rate, format, channels, parts, ears
      - Exactly
 
@@ -162,6 +168,7 @@ same on any machine.
 .. code-block:: python
 
    import csv
+   import math
    from fnmatch import fnmatch
    from pathlib import Path
 
@@ -177,18 +184,21 @@ same on any machine.
 
    def tone(channel, strongest):
        """The strongest frequency, if a tenth of the power is within three
-       bins of it; None for a noise or a sweep, which have no such tone."""
+       bins of it; None for a noise or a sweep, whose power goes on beyond."""
        power = np.abs(np.fft.rfft(channel * np.hanning(len(channel)))) ** 2
        power[:2] = 0
        peak = int(power.argmax())
        near = power[max(0, peak - 3):peak + 4].sum()
-       return round(strongest, 2) if near > power.sum() / 10 else None
+       around = power[max(0, peak - 12):peak + 13].sum()
+       alone = near > power.sum() / 10 and near > 0.4 * around
+       return round(strongest, 2) if alone else None
 
 
    def modulation(channel, rate, about):
        """The rate at which the loudness swells, and the depth, up to 100 %,
        of the sine that fits it best; None if less than a third of what
-       moves below 200 Hz moves at that rate, or for under four cycles."""
+       moves below 200 Hz moves at that rate, or for under four cycles. In a
+       short sound few rates can be told apart, and more than a third must."""
        half = np.fft.fft(channel - channel.mean())
        half[len(half) // 2 + 1:] = 0
        loudness = 2 * np.abs(np.fft.ifft(half))
@@ -198,7 +208,8 @@ same on any machine.
        moves[(hertz < 0.5) | (hertz > 200)] = 0
        bin_width = rate / len(loudness)
        near = np.abs(hertz - about) < 3.5 * bin_width
-       if about < 4 * bin_width or moves[near].sum() < moves.sum() / 3:
+       least = 1 / 3 + 2 / 3 * min(1, 7 * bin_width / 200)
+       if about < 4 * bin_width or moves[near].sum() < least * moves.sum():
            return None, None
        exact = music.mcp.measure(loudness, rate)["channels"][0]["strongest_hz"]
        if abs(exact - about) > bin_width:
@@ -210,6 +221,22 @@ same on any machine.
        return round(exact, 2), round(percent, 1)
 
 
+   def fit(left, right, lag):
+       """The delay in samples that fits best near `lag`, and the share of the
+       power that it leaves unexplained, away from the sound's ends."""
+       turn = 2 * np.pi * np.fft.rfftfreq(len(left))
+       other = np.fft.rfft(right)
+       cross = np.fft.rfft(left) * np.conj(other)
+       weight = np.abs(cross) * turn
+       phase = np.angle(cross * np.exp(-1j * turn * lag))
+       lag = lag + (weight * phase).sum() / (weight * turn).sum()
+       inner = slice(len(left) // 10, len(left) - len(left) // 10)
+       moved = np.fft.irfft(other * np.exp(1j * turn * lag), len(left))[inner]
+       kept = (left[inner] @ moved) ** 2
+       whole = (left[inner] @ left[inner]) * (moved @ moved)
+       return lag, float(1 - kept / whole) if whole else 0.0
+
+
    def delay(left, right, rate):
        """How many microseconds later the right channel is, if a delay of up
        to a millisecond, and a level, are all that differ; otherwise None."""
@@ -218,9 +245,17 @@ same on any machine.
        reach = min(rate // 1000, len(left) - 1)
        lags = np.arange(-reach, reach + 1)
        alike = np.fft.irfft(cross, size)[-lags]
-       # The best may be below zero, where the two have nothing in common.
-       near = lags[alike >= alike.max() - 0.001 * abs(alike.max())]
-       lag = near[np.abs(near).argmin()]
+       # A tone's peaks, a cycle apart, are nearly alike. Which is the delay
+       # shows in what the tone does more slowly, so each is tried on the middle
+       # of the sound. If it does nothing, all fit, and the shortest is taken.
+       beside = np.pad(alike, 1, constant_values=-np.inf)
+       peaks = lags[(alike >= np.maximum(beside[:-2], beside[2:]))
+                    & (alike >= alike.max() - 0.3 * abs(alike.max()))]
+       cut = max(0, len(left) - 2 ** 16) // 2
+       middle = slice(cut, len(left) - cut)
+       fits = [fit(left[middle], right[middle], lag) for lag in peaks]
+       least = 2 * min(rest for _, rest in fits) + 1e-8
+       lag = min((lag for lag, rest in fits if rest <= least), key=abs)
        # To a sample from the correlation, and within it from the phases.
        turn = 2 * np.pi * np.fft.rfftfreq(size)
        weight = np.abs(cross) * turn
@@ -240,9 +275,9 @@ same on any machine.
            return {"ears": "one silent"}
        if np.allclose(left, -right, rtol=0, atol=2 ** -15):
            return {"ears": "opposite in sign"}
-       # The band that holds 99 % of the difference between the two.
+       # The band that holds 98 % of the difference between the two.
        power = np.cumsum(np.abs(np.fft.rfft(left - right)) ** 2)
-       edges = np.searchsorted(power, power[-1] * np.array([0.005, 0.995]))
+       edges = np.searchsorted(power, power[-1] * np.array([0.01, 0.99]))
        low, high = edges * (rate / len(left))
        louder = 20 * np.log10(rms(left) / rms(right))
        return {"ears": "different",
@@ -305,7 +340,7 @@ same on any machine.
                row[f"swells_{side}_hz"], row[f"swells_{side}_percent"] = \
                    modulation(channel, rate, one["loudness_moves_hz"])
        if len(sound) == 2:
-           row.update(ears(*sound, rate))
+           row.update(ears(sound[0], sound[1], rate))
        row["look_at"] = "; ".join(notes(sound, info.format, rate))
        return row
 
@@ -388,25 +423,31 @@ same on any machine.
    EXACT = ("format", "samples", "sample_rate", "channels", "parts", "ears")
 
 
-   def read_asked(path):
-       """What was asked for, a row for each file or pattern of names."""
-       text = path.read_text(encoding="utf-8-sig")
-       # Where a comma is the decimal sign, spreadsheets separate by semicolons.
+   def asked_for(values):
+       """The values of a request by their names, numbers as numbers."""
+       wanted = {}
+       for name, value in values.items():
+           value = "" if value is None else str(value).strip()
+           # A name without a side, such as tone_hz, is asked of both.
+           if {name, name.replace("_", "_left_", 1)} & set(ASKED) and value:
+               wanted[name] = float(value.replace(",", "."))
+               if not np.isfinite(wanted[name]):
+                   raise ValueError(f"{name} cannot be {value}")
+           elif name in EXACT and value:
+               wanted[name] = value
+           elif value and name not in ("file", "look_at", "asked"):
+               raise ValueError(f"the report has no {name!r} to ask for")
+       return wanted
+
+
+   def read_asked(text):
+       """A table of requests, each with its file's name or a pattern."""
+       # Where a comma is the decimal sign, spreadsheets put semicolons.
        comma = ";" if ";" in text.partition("\n")[0] else ","
-       table = []
-       for line in csv.DictReader(text.splitlines(), delimiter=comma):
-           wanted = {name: value.strip() for name, value in line.items()
-                     if name not in (None, "look_at", "asked")
-                     and (value or "").strip()}
-           pattern = wanted.pop("file", "*")
-           for name, value in wanted.items():
-               # A name without a side, such as tone_hz, is asked of both.
-               if {name, name.replace("_", "_left_", 1)} & set(ASKED):
-                   wanted[name] = float(value.replace(",", "."))
-               elif name not in EXACT:
-                   raise ValueError(f"asked.csv: the report has no {name!r}")
-           table.append((pattern, wanted))
-       return table
+       lines = csv.DictReader(text.splitlines(), delimiter=comma,
+                              restkey="value without a name")
+       return [((line.get("file") or "").strip() or "*", asked_for(line))
+               for line in lines]
 
 
    def misses(row, wanted):
@@ -420,10 +461,15 @@ same on any machine.
            words, unit, near = ASKED[name]
            if unit == "Hz":
                # A thousandth, or what so short a sound leaves undecided.
-               near = max(near, value / 1000, 0.05 / row["seconds"])
+               near = max(near, value / 1000, 0.1 / row["seconds"])
+           off = 0 if found is None else found - value
+           if name == "right_later_us" and row.get("tone_left_hz") and \
+                   not row.get("swells_left_hz"):
+               # A steady tone that is later by a whole cycle is the same.
+               off = math.remainder(off, 1e6 / row["tone_left_hz"])
            if found is None:
                yield f"{words}: none found, not {value:g} {unit}"
-           elif abs(found - value) > near + 1e-9:
+           elif abs(off) > near + 1e-9:
                times = {0.5: " (half)", 2: " (twice)"}.get(
                    round(found / value, 2) if unit == "Hz" and value else 0, "")
                if name == "rms_dbfs" and abs(value - found - 3.01) < 0.1:
@@ -469,30 +515,63 @@ same on any machine.
        return "; ".join(differ) or "as asked"
 
 
-   rows, problems = [], []
+   def examine(paths, table=()):
+       """The files' rows for the report, and what is wrong with the set."""
+       rows, problems = [], []
+       for path in paths:
+           try:
+               rows.append(check(path))
+           except Exception as error:
+               problems.append(f"{path.name} was not measured: {error}")
+       for row in rows:
+           # Every line that names the file counts, the last one first.
+           wanted = {name: value for pattern, values in table
+                     if fnmatch(row["file"], pattern)
+                     for name, value in values.items()}
+           if wanted:
+               row["asked"] = compare(row, wanted)
+       for pattern, _ in table:
+           if not any(fnmatch(row["file"], pattern) for row in rows):
+               problems.append(f"{pattern} was asked for, and is not here")
+       return rows, problems
+
+
+   def write_report(rows, path):
+       """Every value of every file, as a table that a spreadsheet opens."""
+       names = list(dict.fromkeys(name for row in rows for name in row))
+       with open(path, "w", newline="", encoding="utf-8") as file:
+           writer = csv.DictWriter(file, names)
+           writer.writeheader()
+           writer.writerows(rows)
+
+
    request = Path("stimuli/asked.csv")
-   table = read_asked(request) if request.exists() else []
-   for path in sorted(set(Path("stimuli").glob("*")) - {request}):
-       try:
-           rows.append(check(path))
-       except Exception as error:
-           problems.append(f"{path.name} was not measured: {error}")
-   for row in rows:
-       # Every line that names the file counts, the last one first.
-       wanted = {name: value for pattern, values in table
-                 if fnmatch(row["file"], pattern)
-                 for name, value in values.items()}
-       if wanted:
-           row["asked"] = compare(row, wanted)
-   for pattern, _ in table:
-       if not any(fnmatch(row["file"], pattern) for row in rows):
-           problems.append(f"{pattern} was asked for, and is not here")
+   table = read_asked(request.read_text(encoding="utf-8-sig")
+                      if request.exists() else "")
+   rows, problems = examine(
+       sorted(set(Path("stimuli").glob("*")) - {request}), table)
    differ, summary = list(differences(rows)), methods(rows)
-   names = list(dict.fromkeys(name for row in rows for name in row))
-   with open("report.csv", "w", newline="", encoding="utf-8") as file:
-       writer = csv.DictWriter(file, names)
-       writer.writeheader()
-       writer.writerows(rows)
+   write_report(rows, "report.csv")
+
+.. _music-check:
+
+On a command line
+-----------------
+
+In releases after 2.6.1 the package has the same code as a command, for a
+folder of sounds, for the tests of an experiment or for an AI assistant that
+has just written one:
+
+.. code-block:: console
+
+   $ music check stimuli --ask seconds=2 --ask tone_left_hz=200 --ask tone_right_hz=210
+   1_right.wav: as asked
+   2_swapped.wav: NOT AS ASKED: the ears are swapped; left tone: 210 Hz, not 200 Hz; right tone: 200 Hz, not 210 Hz
+
+It reads the folder's ``asked.csv``, or the table that ``--asked`` names, and
+``--report`` writes every value. It ends with status 1 if a file could not be
+measured, is missing or is not what was asked for, so a test run stops there.
+In Python, :mod:`!music.check` has the functions above.
 
 Putting a set right
 -------------------

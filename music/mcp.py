@@ -969,9 +969,12 @@ class Tools:
                 "frequencies": [round(freq, 4) for freq in
                                 music.pitch_to_freq(tonic, semitones)]}
 
-    def measure_audio(self, path: str) -> dict[str, Any]:
+    def measure_audio(self, path: str,
+                      asked: dict[str, float | str] | None = None
+                      ) -> dict[str, Any]:
         """Measure a sound file: its length, level, each channel's
-        strongest frequency, and how its loudness moves.
+        strongest frequency, and how its loudness moves. Given what was
+        asked for, say whether the file is that, whatever wrote it.
 
         Reads the file; writes nothing.
 
@@ -979,17 +982,29 @@ class Tools:
         ----------
         path : str
             A local sound file, of a format libsndfile reads.
+        asked : dict, optional
+            What the sound should be, by any of these names: seconds,
+            rms_dbfs, peak_dbfs, tone_hz, tone_left_hz, tone_right_hz,
+            swells_hz and swells_percent (an amplitude modulation's rate
+            and depth), left_louder_db, right_later_us (the right ear's
+            delay), silence_before_ms, silence_after_ms, sample_rate,
+            channels, parts, and ears (identical, different, one silent or
+            opposite in sign).
 
         Returns
         -------
         dict
-            What was measured, as every other tool answers.
+            What was measured, as every other tool answers, and ``asked``
+            if anything was: ``as asked``, or what differs, after the usual
+            mistake it looks like, such as swapped ears.
 
         Raises
         ------
         ValueError
             If the file cannot be read, has more than two channels, or
-            lasts longer than :data:`MAX_SECONDS`.
+            lasts longer than :data:`MAX_SECONDS`; and, where something was
+            asked, if a name is none of those, or the file is silent or
+            longer than two minutes.
         """
         import soundfile
 
@@ -1004,8 +1019,13 @@ class Tools:
             raise ValueError(f"{path} lasts {info.duration:g} s; this "
                              f"measures at most {MAX_SECONDS:g} s")
         sound, rate = soundfile.read(path)
-        return {"file": str(Path(path).resolve()),
-                **measure(sound.T, rate)}
+        answer = {"file": str(Path(path).resolve()),
+                  **measure(sound.T, rate)}
+        if asked:
+            from . import check
+            answer["asked"] = check.compare(
+                check.check(Path(path)), check.asked_for(asked))
+        return answer
 
     #: The tools a server offers, and whether each only reads.
     OFFERED = {"render_notes": False, "render_noise": False,

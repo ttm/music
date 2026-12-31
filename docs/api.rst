@@ -450,6 +450,9 @@ The package has three commands, and each says what it takes with
      - Prints the version, the package's addresses and how to cite it, as
        ``python -m music`` does. ``music mcp`` is ``music-mcp``, under the
        name that clients of the MCP Registry run. In releases after 2.5.0
+   * - ``music check``
+     - Says whether sound files are what was asked for, and measures them:
+       :ref:`music-check`. In releases after 2.6.1
    * - ``music-sonify``
      - Turns a column of a CSV file into a melody, and prints the mapping
        it used: :doc:`recipes/sonification`. In releases after 2.3.2

@@ -678,6 +678,7 @@ AREAS = {
             'tests/test_credits.py::test_python_m_music_works_in_a_checkout_that_is_not_installed',
             'tests/test_credits.py::test_music_mcp_starts_the_server_with_what_follows',
             'tests/test_credits.py::test_the_command_says_its_version_and_how_the_server_starts',
+            'tests/test_check.py::test_music_check_is_the_package_s_command',
         ),
         'dataclass_adapter': None,
     },
@@ -693,6 +694,21 @@ AREAS = {
         'tests': (
             'tests/test_mcp.py',
             'tests/test_sonify_cli.py',
+            'tests/test_check.py::test_an_agent_is_told_whether_a_file_is_what_it_asked_for',
+        ),
+        'dataclass_adapter': None,
+    },
+    # Added with `music check`: a check that passes what it should not is
+    # worse than none. `test_docs_pages.py` compares its text with the
+    # page's, which would notice any mutant for the wrong reason, so it is
+    # not one of the tests here.
+    'check': {
+        'sources': (
+            'music/check.py',
+        ),
+        'tests': (
+            'tests/test_check.py',
+            'tests/test_sound_checker.py',
         ),
         'dataclass_adapter': None,
     },

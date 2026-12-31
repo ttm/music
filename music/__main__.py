@@ -1,7 +1,8 @@
 """``music``, or ``python -m music``: what is installed, where to read about
-it, how to cite it, and who supports its development. ``music mcp`` starts
-the MCP server, as ``music-mcp`` does: a client that takes its servers from
-the MCP Registry runs the command that has the package's own name."""
+it, how to cite it, and who supports its development. ``music check`` says
+whether sound files are what was asked for. ``music mcp`` starts the MCP
+server, as ``music-mcp`` does: a client that takes its servers from the MCP
+Registry runs the command that has the package's own name."""
 
 from __future__ import annotations
 
@@ -40,25 +41,30 @@ def about() -> str:
 
 
 def main(argv: Sequence[str] | None = None) -> None:
-    """Say what is installed, or start the MCP server.
+    """Say what is installed, check sound files or start the MCP server.
 
     Parameters
     ----------
     argv : list of str, optional
         The command line's arguments, as ``sys.argv[1:]`` holds them. Those
-        after ``mcp`` are the server's.
+        after ``mcp`` are the server's, and those after ``check`` are
+        :func:`music.check.main`'s, whose answer is the exit status.
     """
     arguments = sys.argv[1:] if argv is None else list(argv)
     if arguments[:1] == ["mcp"]:
         from .mcp import main as serve
         serve(arguments[1:])
         return
+    if arguments[:1] == ["check"]:
+        from .check import main as check
+        sys.exit(check(arguments[1:]))
     parser = argparse.ArgumentParser(
-        prog="music", usage="music [-h] [--version] [mcp ...]",
+        prog="music", usage="music [-h] [--version] [check ... | mcp ...]",
         description="Say what is installed, where to read about it and how "
                     "to cite it.",
-        epilog="music mcp starts the MCP server, for AI agents: "
-               "music mcp --help says what it takes.")
+        epilog="music check says whether sound files are what was asked "
+               "for, and music mcp starts the MCP server, for AI agents: "
+               "each says what it takes with --help.")
     parser.add_argument("--version", action="version",
                         version=f"music {__version__}")
     parser.parse_args(arguments)

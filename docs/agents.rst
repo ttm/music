@@ -121,7 +121,9 @@ The tools
    * - ``music_theory``
      - The semitones and frequencies of a scale or a chord
    * - ``measure_audio``
-     - The measurements above, of a sound file, one channel or two
+     - The measurements above, of a sound file, one channel or two. In
+       releases after 2.6.1, given what was asked for, it says whether the
+       file is that
 
 The two that write nothing, ``music_theory`` and ``measure_audio``, say
 so to the client, which may then run them without asking. A render is
@@ -149,6 +151,33 @@ the server answers:
         "loudness_depth": 0.0}
      ]
    }
+
+Checking code the agent wrote
+-----------------------------
+
+An agent often writes a script for another tool, such as PsychoPy or a
+browser experiment, and the sound comes from there. The script can run
+without an error and make another sound. In releases after 2.6.1,
+``measure_audio`` takes the file and what was asked for, and names what
+differs. For a file whose ears were exchanged:
+
+.. code-block:: json
+
+   {
+     "path": "beat.wav",
+     "asked": {"seconds": 2, "tone_left_hz": 200, "tone_right_hz": 210}
+   }
+
+the answer has, beside the measurements:
+
+.. code-block:: json
+
+   {
+     "asked": "the ears are swapped; left tone: 210 Hz, not 200 Hz; right tone: 200 Hz, not 210 Hz"
+   }
+
+An agent with a command line can do the same without the server:
+:ref:`music check <music-check>`.
 
 The same tools in Python
 ------------------------

@@ -223,11 +223,14 @@ def test_the_command_says_its_version_and_how_the_server_starts(capsys):
     with pytest.raises(SystemExit):
         main(["--help"])
     shown = " ".join(capsys.readouterr().out.split())
-    assert shown.startswith("usage: music [-h] [--version] [mcp ...]")
+    assert shown.startswith(
+        "usage: music [-h] [--version] [check ... | mcp ...]")
     assert (" Say what is installed, where to read about it and how to cite "
             "it. options: ") in shown
-    assert shown.endswith(" music mcp starts the MCP server, for AI agents: "
-                          "music mcp --help says what it takes.")
+    assert shown.endswith(
+        " music check says whether sound files are what was asked for, and "
+        "music mcp starts the MCP server, for AI agents: each says what it "
+        "takes with --help.")
     with pytest.raises(SystemExit) as raised:
         main(["sing"])
     assert raised.value.code == 2

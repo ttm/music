@@ -13,8 +13,9 @@ defines anything is in one, and the others only re-export.
 
 **Every area was measured again on 2026-12-25,** over one state of the
 code, and `singing` once more that day, when its reading of a lyric had
-changed; and ten whose code had changed, on 2026-12-30. The table holds
-those runs.
+changed; ten whose code had changed, on 2026-12-30; and `check`, which is
+new, with the two areas that call it, on 2026-12-31. The table holds those
+runs.
 [2.0.0 — every area again](#200--every-area-again-2026-10-29) tells what
 each round of runs since that release found, today's last, and gives each
 area's surviving mutants now. The sections after it are each area's
@@ -43,8 +44,9 @@ mutants.
 | `legacy` | `legacy/CanonicalSynth.py`, `IteratorSynth.py`, `classes.py`, `tables.py`, `pieces/testSong2.py` | 2026-12-30 | 1662 | 1171 | 491 | all |
 | `bandlimited` | `synths/bandlimited.py`, `frequency_path.py`, `mipmap.py`, `oversampling.py`, `polyblep.py` | 2026-12-30 | 987 | 912 | 75 | all |
 | `sstim` | `stimulation/sstim/`: `__init__.py`, `_capabilities.py`, `_others.py`, `_sessions.py`, `_stimuli.py`, `_vocabulary.py` | 2026-12-25 | 3045 | 2933 | 112 | all |
-| `foundations` | `_rate.py`, `_reading.py`, `_setting.py`, `_deprecation.py`, `_warn.py`, `__main__.py`, `structures/_sympy.py` | 2026-12-30 | 201 | 191 | 10 | all |
-| `agents` | `mcp.py`, `sonify.py` | 2026-12-25 | 1599 | 1567 | 32 | all |
+| `foundations` | `_rate.py`, `_reading.py`, `_setting.py`, `_deprecation.py`, `_warn.py`, `__main__.py`, `structures/_sympy.py` | 2026-12-31 | 210 | 200 | 10 | all |
+| `agents` | `mcp.py`, `sonify.py` | 2026-12-31 | 1610 | 1578 | 32 | all |
+| `check` | `check.py` | 2026-12-31 | 1543 | 1397 | 146 | all |
 
 Each area names the files it mutates and the tests that judge them, and the
 tests must cover every line and branch of those files between them, or
@@ -2193,6 +2195,40 @@ with eight workers. All 76 survivors are reviewed below.
 | `_correction` | 4, 16 | `<=` for `<` at the edge of each correction, where both polynomials are zero. |
 | `PolyBLEPOscillator.render`, `MipmapOscillator.render` | 45, 105, 106; 45 | A whole cycle added to the phase, and `- .5` or `+ 1.5` for `+ .5`, modulo one. |
 | `MipmapOscillator.render` | 78 | `searchsorted` from the left rather than the right. The two differ only where exactly a table's count of partials fits, and there the right reads the table below at full weight, and the left the same table at full weight from the step below: the crossfade makes them one. |
+
+## `check` — whether a sound file is what was asked for
+
+`music/check.py`, the command `music check` and the code of the
+documentation's sound checker. Judged by `tests/test_sound_checker.py`,
+which runs each test on the page's code and on the module's, and
+`tests/test_check.py`. `tests/test_docs_pages.py` compares the texts of the
+two, so it would notice every mutant for the wrong reason, and is left out.
+
+The first run, on 2026-12-31, left 203 of 1,407 alive. The tests written
+from them asked for a request that names one ear, an offset that the ears
+cancel, a peak at full scale, a set's levels just over and under half a
+decibel apart, and a delay of a whole cycle. Two defects came to light
+beside them, neither from a mutant but from random sounds whose answers are
+known: the delay of an amplitude-modulated tone could be a cycle or more
+off, and a steady tone's was not met when it was asked for a cycle away.
+
+The 146 that survive are of these kinds:
+
+- **Limits moved by less than any test's sound comes to them:** `<=` for
+  `<`, and a neighbouring number for the bins, shares and levels that tell a
+  tone, a modulation, a fade, a silence or a part. What they decide was
+  measured on random noises, sweeps, tones and beats, not on one sound at a
+  limit.
+- **The same result by another way:** a power of 3 for 2 where a peak is
+  looked for, twice or three times a loudness that is then divided by
+  itself, a conjugate whose size is taken, `- 0.0` for `+ 0.0`, a longer
+  transform, a last alignment that finds nothing left to align, and a longer
+  middle to try a tone's cycles on, which is only slower.
+- **Digits past those that are compared,** in what is rounded.
+- **Words and names that mean the same:** an encoding in capitals, a
+  character's name in small letters, `ASKED.CSV` on macOS, whose file names
+  ignore case, and the name given to a value without one, which is refused
+  either way.
 
 ## `agents` — the MCP server's tools and measurements
 

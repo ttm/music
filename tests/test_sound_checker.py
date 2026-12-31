@@ -5,6 +5,9 @@ the files a visitor chooses. That text is what runs here, on files made with
 a level, a delay, a modulation or a fault put there on purpose, so that what
 the report should say is known beforehand. The mistakes it names are made here
 too: ears swapped, half a rate, samples saved at another rate than theirs.
+
+`music check` has the same functions, so each test runs twice: on what the
+page's code finds, and on what the package's does.
 """
 import csv
 import pathlib
@@ -16,6 +19,7 @@ import pytest
 import soundfile
 
 import music
+from music import check
 
 DOCS = pathlib.Path(__file__).parent.parent / "docs"
 PAGE = (DOCS / "sound_checker.rst").read_text()
@@ -43,9 +47,10 @@ def _noise(seed=1):
     return _faded(0.1 * np.random.default_rng(seed).standard_normal(RATE))
 
 
-@pytest.fixture
-def folder(tmp_path, monkeypatch):
+@pytest.fixture(params=["page", "package"])
+def folder(request, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setitem(_RUNS, "by", request.param)
     (tmp_path / "stimuli").mkdir()
     return tmp_path / "stimuli"
 
@@ -55,10 +60,22 @@ def _write(folder, name, sound, subtype="PCM_24", rate=RATE):
                     subtype=subtype)
 
 
+#: Whose findings `_run` returns.
+_RUNS = {"by": "page"}
+
+
 def _run(*blocks):
     names: dict = {}
     for block in blocks:
         exec(compile(block, "sound_checker.rst", "exec"), names)
+    if _RUNS["by"] == "package":
+        asked = pathlib.Path("stimuli", "asked.csv")
+        rows, problems = check.examine(
+            sorted(set(asked.parent.iterdir()) - {asked}), check.read_asked(
+                asked.read_text("utf-8-sig") if asked.exists() else ""))
+        check.write_report(rows, "report.csv")
+        names.update(rows=rows, problems=problems, summary=check.methods(rows),
+                     differ=list(check.differences(rows)))
     return names
 
 
@@ -96,6 +113,12 @@ def test_a_fault_is_named(folder, sound, note):
     assert _row(folder, sound, subtype="PCM_16")["look_at"] == note
 
 
+def test_an_offset_is_found_where_the_ears_cancel_it(folder):
+    tone = _faded(_sine(1000))
+    row = _row(folder, [tone + 0.05, tone - 0.05])
+    assert "an offset of 5.0 % of full scale" in row["look_at"]
+
+
 def test_a_peak_that_only_touches_full_scale_is_not_called_clipped(folder):
     assert _row(folder, _faded(_sine(1000, 1 - 2 ** -15)),
                 subtype="PCM_16")["look_at"] == ""
@@ -105,8 +128,9 @@ def test_silence_at_the_ends_is_timed_and_left_out_of_the_level(folder):
     tone = _faded(_sine(1000))
     alone = _row(folder, tone)
     row = _row(folder, np.concatenate([np.zeros(480), tone, np.zeros(960)]))
-    assert row["silence_before_ms"] == pytest.approx(10, abs=0.1)
-    assert row["silence_after_ms"] == pytest.approx(20, abs=0.1)
+    # The fade's first samples are below the limit too, 0.08 ms of them.
+    assert (row["silence_before_ms"], row["silence_after_ms"]) == (
+        10.08, 20.08)
     assert row["rms_dbfs"] == pytest.approx(alone["rms_dbfs"], abs=0.01)
 
 
@@ -115,7 +139,7 @@ def test_a_modulation_has_its_rate_and_depth(folder, rate, depth):
     swell = 1 + depth * np.sin(2 * np.pi * rate * T)
     row = _row(folder, _faded(_sine(1000, 0.1) * swell))
     assert row["swells_left_hz"] == pytest.approx(rate, abs=0.05)
-    assert row["swells_left_percent"] == pytest.approx(100 * depth, abs=1.5)
+    assert row["swells_left_percent"] == pytest.approx(100 * depth, abs=0.3)
 
 
 def test_a_modulated_noise_has_its_rate_and_a_plain_one_has_none(folder):
@@ -127,6 +151,26 @@ def test_a_modulated_noise_has_its_rate_and_a_plain_one_has_none(folder):
         row = _row(folder, _noise(seed))
         assert row.get("swells_left_hz") is None
         assert row["tone_left_hz"] is None
+
+
+def test_a_sweep_over_an_octave_has_no_tone(folder):
+    for start in (100, 700, 3000):
+        cycles = start * T + start * T ** 2 / 2
+        row = _row(folder, _faded(0.25 * np.sin(2 * np.pi * cycles)))
+        assert row["tone_left_hz"] is None
+
+
+def test_a_short_noise_seldom_swells_and_a_short_modulation_always_does(
+        folder):
+    """In a tenth of a second few rates can be told apart, and seven of
+    their twenty are within reach of any one of them."""
+    swells = [bool(_row(folder, _noise(seed)[:4800] * 0.5).get(
+        "swells_left_hz")) for seed in range(40)]
+    assert sum(swells) <= 6
+    for rate in (45, 80, 150):
+        swell = 1 + np.sin(2 * np.pi * rate * T)
+        row = _row(folder, _faded(_sine(1000, 0.1) * swell)[:4800])
+        assert row["swells_left_hz"] == pytest.approx(rate, abs=0.5)
 
 
 def test_under_four_cycles_are_no_modulation(folder):
@@ -155,13 +199,14 @@ def test_a_beat_whose_tones_have_nothing_in_common_is_measured(
     assert row["ears"] == "different" and row["right_later_us"] is None
 
 
-@pytest.mark.parametrize("microseconds", [-700, -137.5, 0, 10, 300])
+@pytest.mark.parametrize("microseconds", [-1000, -700, -137.5, 0, 10, 300,
+                                          1000])
 @pytest.mark.parametrize("kind", ["noise", "tone"])
 def test_a_delay_and_a_level_between_the_ears_are_found(
         folder, kind, microseconds):
     delay = microseconds / 1e6
     if kind == "tone":
-        left, right = _faded(_sine(500)), _faded(_sine(500, delay=delay))
+        left, right = _faded(_sine(400)), _faded(_sine(400, delay=delay))
     else:
         left = _noise()
         hertz = np.fft.rfftfreq(RATE, 1 / RATE)
@@ -172,17 +217,42 @@ def test_a_delay_and_a_level_between_the_ears_are_found(
     assert row["left_louder_db"] == pytest.approx(6, abs=0.02)
 
 
+@pytest.mark.parametrize("microseconds", [-870, -245.3, 93, 457])
+@pytest.mark.parametrize("kind", ["swelling", "vibrato", "narrow noise"])
+def test_a_delay_is_found_to_the_right_cycle_of_a_tone(
+        folder, kind, microseconds):
+    """Peaks of the correlation a cycle apart differ by less than a part in
+    a thousand here, and only what the tone does slowly tells them apart."""
+    def made(delay):
+        t = T - delay
+        if kind == "swelling":
+            return np.sin(2 * np.pi * 4100 * t) * (
+                1 + np.sin(2 * np.pi * 40 * t)) / 9
+        if kind == "vibrato":
+            return np.sin(2 * np.pi * 4100 * t
+                          + 3 * np.sin(2 * np.pi * 25 * t)) / 9
+        hertz = np.arange(4070, 4131, 3)
+        phases = np.random.default_rng(1).uniform(0, 7, len(hertz))
+        return np.sin(2 * np.pi * np.outer(t, hertz) + phases).sum(1) / 99
+
+    row = _row(folder, _faded([made(0), made(microseconds / 1e6)]))
+    assert row["right_later_us"] == pytest.approx(microseconds, abs=0.2)
+
+
 def test_ears_that_are_the_same_opposite_silent_or_unrelated(folder):
     noise = _noise()
     assert _row(folder, [noise, noise])["ears"] == "identical"
     assert _row(folder, [noise, -noise])["ears"] == "opposite in sign"
+    assert _row(folder, [noise, -0.7 * noise])["ears"] == "different"
     assert _row(folder, [noise, 0 * noise])["ears"] == "one silent"
     row = _row(folder, [noise, _noise(2)])
     assert row["ears"] == "different" and row["right_later_us"] is None
 
 
-def test_a_headphone_check_differs_in_its_band_and_has_three_parts(folder):
-    rng = np.random.default_rng(3)
+@pytest.mark.parametrize("seed", range(12))
+def test_a_headphone_check_differs_in_its_band_and_has_three_parts(
+        folder, seed):
+    rng = np.random.default_rng(seed)
     parts = []
     for target in (False, True, False):
         left = right = 0.1 * rng.standard_normal(RATE)
@@ -193,8 +263,8 @@ def test_a_headphone_check_differs_in_its_band_and_has_three_parts(folder):
         parts += [np.stack([left, right]), np.zeros((2, RATE))]
     row = _row(folder, np.concatenate(parts[:-1], axis=1))
     assert row["parts"] == 3 and "tone_left_hz" not in row
-    assert row["differ_from_hz"] == pytest.approx(564, abs=8)
-    assert row["differ_to_hz"] == pytest.approx(636, abs=8)
+    assert row["differ_from_hz"] == pytest.approx(564, abs=6)
+    assert row["differ_to_hz"] == pytest.approx(636, abs=6)
 
 
 def test_what_cannot_be_measured_is_said_and_the_rest_is_measured(folder):
@@ -227,6 +297,14 @@ def test_a_lossy_file_is_called_one(folder):
     assert row["look_at"].startswith("a lossy format")
 
 
+def test_an_mp3_is_called_lossy(folder):
+    if "MP3" not in soundfile.available_formats():
+        pytest.skip("this libsndfile does not write MP3")
+    soundfile.write(folder / "a.mp3", _faded(_sine(1000)), RATE)
+    (row,) = _run(CHECK)["rows"]
+    assert row["format"] == "MP3" and "a lossy format" in row["look_at"]
+
+
 def test_a_set_s_differences_are_named_and_a_uniform_one_has_none(folder):
     _write(folder, "a.wav", _faded(_sine(1000)))
     _write(folder, "b.wav", _faded(_sine(500)))
@@ -238,6 +316,15 @@ def test_a_set_s_differences_are_named_and_a_uniform_one_has_none(folder):
         "The sample formats differ: Signed 16 bit PCM, Signed 24 bit PCM.",
         "The numbers of channels differ: 1, 2.",
         "The RMS levels go from \N{MINUS SIGN}15.1 to \N{MINUS SIGN}9.1 dB."]
+
+
+def test_levels_are_said_to_differ_from_half_a_decibel(folder):
+    _write(folder, "a.wav", _faded(_sine(1000)))
+    for name, louder in (("b.wav", 0.4), ("c.wav", 1), ("d.wav", 0.7)):
+        _write(folder, name, _faded(_sine(1000)) * 10 ** (louder / 20))
+        assert _run(CHECK)["differ"] == ([] if louder == 0.4 else [
+            "The RMS levels go from \N{MINUS SIGN}15.1 to \N{MINUS SIGN}14.1 "
+            "dB."])
 
 
 def test_the_paragraph_says_what_was_measured(folder):
@@ -319,6 +406,16 @@ def test_a_file_that_is_what_was_asked_for_is_said_to_be(folder):
     ([_sine(210), _sine(200)], BEAT,
      "the ears are swapped; left tone: 210 Hz, not 200 Hz; right tone: 200 "
      "Hz, not 210 Hz"),
+    ([_sine(210), _sine(200)], {"tone_left_hz": 200},
+     "the ears are swapped; left tone: 210 Hz, not 200 Hz"),
+    ([_sine(210), _sine(200)], {"tone_right_hz": 210},
+     "the ears are swapped; right tone: 200 Hz, not 210 Hz"),
+    ([_sine(200), _sine(200)], {"tone_left_hz": 300},
+     "left tone: 200 Hz, not 300 Hz"),
+    (_sine(1000), {"rms_dbfs": -9},
+     "RMS level: -15.11 dB, not -9 dB"),
+    (_sine(501.2), {"tone_hz": 1000},
+     "left tone: 501.21 Hz, not 1000 Hz (half)"),
     ([_sine(500), _sine(500, 0.125)], {"left_louder_db": -6},
      "the ears are swapped; left over right level: 6.02 dB, not -6 dB"),
     ([_sine(500), _sine(500, delay=3e-4)], {"right_later_us": -300},
@@ -340,6 +437,36 @@ def test_a_file_that_is_what_was_asked_for_is_said_to_be(folder):
 def test_what_differs_and_the_mistake_it_looks_like_are_named(
         folder, sound, request_, said):
     assert _asked(folder, _faded(sound), request_) == said
+
+
+@pytest.mark.parametrize("hertz", [250, 1000, 1500, 4000])
+@pytest.mark.parametrize("microseconds", [-700, -250, 100, 600])
+def test_a_steady_tone_s_delay_is_met_whatever_the_cycle(
+        folder, hertz, microseconds):
+    tones = [_sine(hertz), _sine(hertz, delay=microseconds / 1e6)]
+    asked = {"tone_hz": hertz, "right_later_us": microseconds}
+    assert _asked(folder, _faded(tones), asked) == "as asked"
+    # The report gives the shortest of the delays that are the same.
+    (folder / "asked.csv").unlink()
+    cycle = 1e6 / hertz
+    row = _row(folder, _faded(tones))
+    # A whole cycle later is no delay at all, and the ears are identical.
+    assert row.get("right_later_us", 0) == pytest.approx(
+        microseconds - round(microseconds / cycle) * cycle, abs=0.2)
+    asked["right_later_us"] += 40
+    assert "right ear's delay: " in _asked(folder, _faded(tones), asked)
+
+
+def test_a_modulated_tone_s_delay_is_not_met_a_cycle_away(folder):
+    def swelling(delay):
+        t = T - delay
+        return 0.1 * np.sin(2 * np.pi * 4000 * t) * (
+            1 + np.sin(2 * np.pi * 128 * t))
+
+    sound = _faded([swelling(0), swelling(0.0005)])
+    assert _asked(folder, sound, {"right_later_us": 500}) == "as asked"
+    assert _asked(folder, sound, {"right_later_us": 250}).startswith(
+        "right ear's delay: 500")
 
 
 @pytest.mark.parametrize("made, said", [
@@ -373,7 +500,7 @@ def test_a_short_tone_is_held_to_what_its_length_decides(
         folder, seconds, hertz):
     sound = _faded(_sine(hertz)[:round(seconds * RATE)], 5)
     assert _asked(folder, sound, {"tone_hz": hertz}) == "as asked"
-    off = max(0.1, hertz / 1000, 0.05 / seconds) * 1.5
+    off = max(0.1, hertz / 1000, 0.1 / seconds) * 1.2
     assert _asked(folder, sound, {"tone_hz": hertz + off}) != "as asked"
 
 
@@ -396,9 +523,17 @@ def test_a_set_is_compared_with_its_table(folder):
     assert [row.get("asked") for row in names["rows"]] == [
         "as asked", "as asked", None]
     assert names["problems"] == ["d.wav was asked for, and is not here"]
-    (folder / "asked.csv").write_text("tone\n1000\n")
-    with pytest.raises(ValueError, match="the report has no 'tone'"):
-        _run(CHECK)
+    for table, said in (
+            ("tone\n1000\n", "the report has no 'tone' to ask for"),
+            ("seconds\n1,2\n", "has no 'value without a name' to ask for"),
+            ("seconds\ninf\n", "seconds cannot be inf")):
+        (folder / "asked.csv").write_text(table)
+        with pytest.raises(ValueError, match=said):
+            _run(CHECK)
+    # Only the first line says what separates the values.
+    _write(folder, "a;b.wav", _faded(_sine(500)))
+    (folder / "asked.csv").write_text("file,tone_hz\na;b.wav,500\n")
+    assert _run(CHECK)["rows"][1]["asked"] == "as asked"
 
 
 def test_a_report_can_be_the_request_for_the_next_set(folder):
@@ -413,6 +548,9 @@ def test_a_report_can_be_the_request_for_the_next_set(folder):
     a, b, c = _run(CHECK)["rows"]
     assert a["asked"] == c["asked"] == "as asked"
     assert b["asked"].startswith("the ears are swapped; ")
+    # What a report says of an earlier request is not one.
+    (folder.parent / "report.csv").rename(folder / "asked.csv")
+    assert [row["asked"] for row in _run(CHECK)["rows"]] == ["as asked"] * 3
 
 
 def test_the_page_s_example_of_a_table_is_read(folder):

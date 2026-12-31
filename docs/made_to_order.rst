@@ -67,7 +67,7 @@ the work before you ask for any.
 What to write
 -------------
 
-Write to Renato Fabbri, at renato.fabbri@gmail.com, with what you know of
+Write to Renato Fabbri, at renato@junto.space, with what you know of
 these, and leave out the rest:
 
 .. code-block:: text
@@ -83,7 +83,7 @@ these, and leave out the rest:
 `Open an email with the list in it`_, or copy it from here. What will be done,
 the price and the date are agreed with you before any work starts.
 
-.. _Open an email with the list in it: mailto:renato.fabbri@gmail.com?subject=Sounds%20made%20to%20order&body=What%20the%20sounds%20are%20for%3A%0D%0AWhat%20changes%20from%20one%20to%20another%2C%20and%20over%20which%20values%3A%0D%0ALength%2C%20sample%20rate%20and%20file%20format%3A%0D%0AA%20paper%20or%20files%20to%20start%20from%3A%0D%0AWhat%20will%20play%20them%20%28software%2C%20headphones%20or%20loudspeakers%29%3A%0D%0AWhen%20you%20need%20them%3A%0D%0AYour%20budget%2C%20if%20there%20is%20one%3A
+.. _Open an email with the list in it: mailto:renato@junto.space?subject=Sounds%20made%20to%20order&body=What%20the%20sounds%20are%20for%3A%0D%0AWhat%20changes%20from%20one%20to%20another%2C%20and%20over%20which%20values%3A%0D%0ALength%2C%20sample%20rate%20and%20file%20format%3A%0D%0AA%20paper%20or%20files%20to%20start%20from%3A%0D%0AWhat%20will%20play%20them%20%28software%2C%20headphones%20or%20loudspeakers%29%3A%0D%0AWhen%20you%20need%20them%3A%0D%0AYour%20budget%2C%20if%20there%20is%20one%3A
 
 Doing it yourself
 -----------------

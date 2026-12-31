@@ -23,6 +23,8 @@ import music
 ROOT = pathlib.Path(__file__).parent.parent
 SITE = "https://biosyncare.com"
 ORDERS = "https://ttm.github.io/music/made_to_order.html"
+#: Where the author reads orders, which is not the address on PyPI.
+WRITE_TO = "renato@junto.space"
 
 #: Each file that carries the credit, and what it says there.
 PLACES = {
@@ -96,12 +98,9 @@ def test_the_new_issue_page_offers_commissioned_work():
 def test_an_order_is_written_to_the_author_from_one_page():
     """BioSynCare's contact form reaches somebody else, who works on another
     project, so nothing here leads to it."""
-    author = dict(re.findall(r"([^,<]+?)\s*<([^>]+)>",
-                             metadata("music")["Author-email"]))
-    address = author["Renato Fabbri"]
     pages = {path.name: path.read_text()
              for path in (ROOT / "docs").rglob("*.rst")}
-    assert [name for name, text in pages.items() if address in text] == [
+    assert [name for name, text in pages.items() if WRITE_TO in text] == [
         "made_to_order.rst"]
     release = (ROOT / "tools" / "release.py").read_text()
     for text in (*pages.values(), (ROOT / "README.md").read_text(), release):
@@ -112,7 +111,7 @@ def test_the_email_an_order_opens_has_the_list_the_page_shows():
     page = (ROOT / "docs" / "made_to_order.rst").read_text()
     (block,) = re.findall(r"code-block:: text\n\n((?: {3}.+\n)+)", page)
     link = urlsplit(re.search(r"mailto:\S+", page).group())
-    assert link.path in page.split("mailto:")[0]
+    assert link.path == WRITE_TO and WRITE_TO in page.split("mailto:")[0]
     assert parse_qs(link.query) == {
         "subject": ["Sounds made to order"],
         "body": ["\r\n".join(line.strip() for line in block.splitlines())]}

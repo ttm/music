@@ -14,6 +14,12 @@
 
 ### Documentation
 
+- **A headphone check for jsPsych, with no sound files to host.** One script
+  puts the Huggins pitch check of Milne et al. or the anti-phase one of Woods
+  et al. into an online experiment, volume, example, trials and score. It
+  computes every sound in the participant's browser and records the seed of
+  each noise, and the tests compare its samples with the Python functions of
+  the same page. [Take one](https://ttm.github.io/music/headphone-check/).
 - **The sound checker says whether a file is what was asked for.** The length,
   tones, modulation, levels and differences between the ears that somebody
   asked a program, a colleague or an AI assistant for are given in fields, or

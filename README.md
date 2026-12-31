@@ -53,6 +53,10 @@ and a notebook.
 🎧 **[Sound maker](https://ttm.github.io/music/sound_maker.html)** — a tone, a
 sweep, a noise, a beat or a headphone check at the values you type, computed
 in the browser and downloaded as a WAV file, with nothing to install.
+👂 **[Headphone check for jsPsych](https://ttm.github.io/music/recipes/headphone_check.html)** —
+two published checks for listening experiments run online, in one script that
+computes its sounds in the participant's browser.
+[Take one](https://ttm.github.io/music/headphone-check/).
 🔍 **[Sound checker](https://ttm.github.io/music/sound_checker.html)** — what is
 in the sound files of an experiment: levels, clipping, fades, silence, tones,
 modulation and what differs between the ears, for a whole set at once, with a

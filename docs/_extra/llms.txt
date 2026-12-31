@@ -29,6 +29,7 @@ An AI agent can use it through its MCP server, `music-mcp` (`pip install 'music[
 
 - [Binaural beats, monaural beats and isochronic tones](https://ttm.github.io/music/recipes/binaural_beats.html): three ways to make a beat, measured, and a session of them
 - [Auditory stimuli for PsychoPy and BIDS](https://ttm.github.io/music/recipes/psychopy_bids.html): stimulus files, their SSTIM descriptions and a BIDS events table
+- [Headphone check for online experiments](https://ttm.github.io/music/recipes/headphone_check.html): the Huggins pitch and anti-phase checks in Python, and a script for jsPsych 8, https://ttm.github.io/music/headphone-check/headphone-check.js, that computes them in the browser
 - [Measuring echoes with a sweep](https://ttm.github.io/music/recipes/sweeps.html): an impulse response from an exponential sine sweep and Farina's inverse filter, with a distortion's harmonics set apart
 - [Shepard tones](https://ttm.github.io/music/recipes/shepard_tones.html): a rising scale and continuous Risset glide
 - [Test signals with a known pitch](https://ttm.github.io/music/recipes/test_signals.html): a sound and its pitch at every sample, for testing a pitch tracker

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headphone check for jsPsych: take it, or copy it</title>
+<meta name="description" content="Two published headphone checks for online experiments, Huggins pitch and anti-phase, running in jsPsych 8. The sounds are computed in the browser: no audio files to host.">
+<link rel="canonical" href="https://ttm.github.io/music/headphone-check/">
+<link rel="icon" href="../_static/logo.svg">
+<link rel="stylesheet" href="https://unpkg.com/jspsych@8.5.0/css/jspsych.css" integrity="sha384-+gGUkbtw2BJWSroKW2jzIEXGe7KxdycJ0Bo+CqzpIOSBHOYEHHRWETaV+v2mpdWX" crossorigin="anonymous">
+<script src="https://unpkg.com/jspsych@8.5.0/dist/index.browser.min.js" integrity="sha384-x2WXmn8cH/utTUer/57PQQ3Dwo6iew0MQynMz/+MOEdCUh96WlYnAxjS7FxAWtcC" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@jspsych/plugin-html-button-response@2.1.0/dist/index.browser.min.js" integrity="sha384-tPGtXEC8xEbInWvarnxvJ3fyzeXwRDS0QjGUts+TGQ9I8OCxiqsv9lxTS3mEN6um" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@jspsych/plugin-audio-button-response@2.1.1/dist/index.browser.min.js" integrity="sha384-c8WB2Dj2cD0RQubD9vvJfCuksYzvQqgAoYju377oNFcaZkPHFv2rZAsMffGnjHsD" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@jspsych/plugin-call-function@2.1.0/dist/index.browser.min.js" integrity="sha384-BVr1nz/RHTxhTNYxljuPzwi9lv13rxrwuPOjJPeL1zMaK37Oww0PnTeg972NuR9O" crossorigin="anonymous"></script>
+<script src="headphone-check.js"></script>
+</head>
+<body></body>
+<script>
+const jsPsych = initJsPsych();
+const about = "https://ttm.github.io/music/recipes/headphone_check.html";
+
+// Which of the two checks: ?screen=antiphase asks for the other one.
+const antiphase = location.search.includes("antiphase");
+const screen = antiphase ? "antiphase" : "huggins";
+
+const welcome = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus: `<h1>A headphone check for online experiments</h1>
+    <p>Take the ${antiphase ? "anti-phase" : "Huggins pitch"} check as a
+    participant would, in some two minutes. Your answers stay in this page.
+    </p><p><a href="?screen=${antiphase ? "huggins" : "antiphase"}">Take the
+    ${antiphase ? "Huggins pitch" : "anti-phase"} check instead</a>, or read
+    <a href="${about}">how it is made and how to use it</a>.</p>`,
+  choices: ["Start"],
+};
+
+const check = headphoneCheck.createTimeline(jsPsych, { screen });
+
+// An experiment's own trials go here: they run for those who passed.
+const task = {
+  timeline: [{
+    type: jsPsychHtmlButtonResponse,
+    stimulus: "<p>Passed. The experiment would go on here.</p>",
+    choices: ["Continue"],
+  }],
+  conditional_function: () => headphoneCheck.passed(jsPsych),
+};
+
+const result = {
+  type: jsPsychHtmlButtonResponse,
+  stimulus() {
+    const { heard, correct_trials, trials, pass_mark, passed } = jsPsych.data
+      .get().filter({ part: "result" }).values()[0];
+    return `<h1>${passed ? "Passed" : "Not passed"}</h1><p>${heard
+      ? `${correct_trials} of ${trials} correct. The mark is ${pass_mark}.`
+      : "The sound in the example was not heard."}</p>
+      <p>The papers report that some listeners with headphones do not pass,
+      and that some with loudspeakers do.</p>
+      <p><a href="${about}">Use this check in your experiment</a></p>`;
+  },
+  choices: ["Show the data"],
+};
+
+jsPsych.run([welcome, check, task, result]).then(() => {
+  const data = jsPsych.data.get().filter({ task: "headphone-check" });
+  document.body.innerHTML = "<pre></pre>";
+  document.querySelector("pre").textContent = data.json(true);
+});
+</script>
+</html>

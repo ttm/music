@@ -238,7 +238,8 @@ The sounds of published experiments, computed again from their papers and
 compared with the authors' own files where there are some:
 
 - :doc:`recipes/headphone_check`: the Huggins pitch and anti-phase checks
-  for listening experiments run online
+  for listening experiments run online, and a script that puts either into a
+  jsPsych experiment
 - :doc:`recipes/shepard_oddball`: 36 Shepard tones, and the sequence in
   which some stray from the scale
 - :doc:`recipes/beats_and_control`: binaural beats and the monaural ones

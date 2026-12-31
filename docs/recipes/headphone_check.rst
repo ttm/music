@@ -1,5 +1,5 @@
-:og:description: The Huggins pitch and anti-phase headphone checks for online listening experiments, recomputed in Python from the papers and measured beside the files their authors published, with new trials to download or generate.
-:og:title: Huggins pitch headphone check: stimuli in Python, to download or generate
+:og:description: The Huggins pitch and anti-phase headphone checks for online listening experiments: a script for jsPsych that computes its sounds in the browser, the same stimuli in Python, and measurements beside the published files.
+:og:title: Headphone check for online experiments, for jsPsych and in Python
 
 A headphone check for online experiments
 ========================================
@@ -13,8 +13,10 @@ headphone screening test based on dichotic pitch
 plays three sounds and asks which one is different.
 
 This page computes both, so that you can draw as many new trials as you
-need, and measures the result beside the published files. How well either
-check works is for the papers to say. The sounds also run in `a notebook in
+need, and measures the result beside the published files. `Take either check
+in your browser <https://ttm.github.io/music/headphone-check/>`__, or
+:ref:`put it in your jsPsych experiment <headphone-check-jspsych>`. How well
+they work is for the papers to say. The sounds also run in `a notebook in
 Google Colab
 <https://colab.research.google.com/github/ttm/music/blob/master/examples/recipes/headphone_check.ipynb>`_,
 with nothing to install.
@@ -147,6 +149,72 @@ them is the whole stimulus.
 
 The :doc:`../sound_checker` reads a whole set of such files in the browser, and
 says which band the two ears differ in.
+
+.. _headphone-check-jspsych:
+
+In a jsPsych experiment
+-----------------------
+
+`jsPsych <https://www.jspsych.org>`_ is a JavaScript library for experiments
+that run in a browser. `headphone-check.js
+<https://ttm.github.io/music/headphone-check/headphone-check.js>`_ gives it
+both checks, and computes every sound in the participant's browser: there are
+no files to host, no codec between the two ears, and new noise for each
+participant. Save it beside your experiment, and load it after jsPsych 8 and
+three of its plugins:
+
+.. code-block:: html
+
+   <script src="https://unpkg.com/jspsych@8"></script>
+   <script src="https://unpkg.com/@jspsych/plugin-html-button-response@2"></script>
+   <script src="https://unpkg.com/@jspsych/plugin-audio-button-response@2"></script>
+   <script src="https://unpkg.com/@jspsych/plugin-call-function@2"></script>
+   <link rel="stylesheet" href="https://unpkg.com/jspsych@8/css/jspsych.css">
+   <script src="headphone-check.js"></script>
+   <script>
+     const jsPsych = initJsPsych();
+     const check = headphoneCheck.createTimeline(jsPsych);
+     const task = {
+       timeline: [ /* your trials */ ],
+       conditional_function: () => headphoneCheck.passed(jsPsych),
+     };
+     jsPsych.run([check, task]);
+   </script>
+
+The participant sets the volume, hears an example, and answers six trials
+with no feedback, two with the target in each place. ``createTimeline`` takes
+these options:
+
+``screen``
+    ``"huggins"``, the default, or ``"antiphase"``.
+``trials``
+    6, as in both papers.
+``pass_mark``
+    The trials that must be right: all 6 for Huggins pitch, which Milne et al.
+    recommend, and 5 for the anti-phase check, as in Woods et al. With another
+    number of trials the mark is yours to choose, and to justify.
+``text``
+    Words to use instead, for another language say. Those it has are in
+    ``headphoneCheck.TEXT``.
+
+Each trial's row in the data has ``target``, ``answer`` and ``correct``. For
+the noises it also has the ``seed`` and the ``sample_rate``, from which
+``headphoneCheck.hugginsTrial({target, seed, sampleRate})`` computes again
+what that participant was played. The last row, whose ``part`` is
+``"result"``, has ``correct_trials`` and ``passed``. Which of your
+participants to leave out is for you to decide: to keep everyone and only
+record the result, leave out the ``conditional_function``.
+
+As in Milne et al., the example's target is there on any device, a real tone
+in the noise or a quieter tone, and who does not hear it ends the check there.
+The paper gives no level for that tone: here it is 15 dB below the noise.
+Noises and full-strength tones have an RMS 14 dB below full scale. The
+browser cannot know how loud that is at the ear, nor can the script.
+
+The trials are the ones above. This package's tests run the script and compare
+its samples with those of the Python functions on this page, and the sounds
+that Chrome played were compared with them too, on 31 December 2026: the two
+were within two steps of 16 bits.
 
 Citing it
 ---------

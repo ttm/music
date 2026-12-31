@@ -1,3 +1,5 @@
+:og:description: Which routine of music, a Python package for sound synthesis, to start with for each task: a note, a band-limited tone, noise, a stimulus, a melody or a sound placed in space.
+
 Choosing the smallest API
 =========================
 

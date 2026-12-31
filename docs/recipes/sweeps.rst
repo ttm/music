@@ -1,4 +1,5 @@
 :og:description: Measure an impulse response in Python with an exponential sine sweep and Farina's inverse filter: two echoes read back at their delays and gains, and a distortion's harmonics found ahead of them, set apart.
+:og:title: Exponential sine sweep in Python: impulse responses by Farina's method
 
 Measuring echoes with a sweep
 =============================

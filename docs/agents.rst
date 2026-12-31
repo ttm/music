@@ -1,4 +1,5 @@
 :og:description: An MCP server for sound synthesis: AI agents such as Claude, Codex and Copilot render notes, noise, stimuli, sessions, SSTIM descriptions, songs and sonifications with music, and measure what they rendered.
+:og:title: An MCP server for sound synthesis, for AI agents
 
 AI agents
 =========

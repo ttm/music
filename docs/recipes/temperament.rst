@@ -1,4 +1,5 @@
 :og:description: A just major third and an equal-tempered one in Python with music: both chords played, and the beat between the tempered third and the fifth harmonic computed from the ratios and measured in the chord itself.
+:og:title: Just intonation and equal temperament in Python: the beats, measured
 
 Just intonation against equal temperament
 =========================================

@@ -1,3 +1,5 @@
+:og:description: Every public routine of music, a Python package for sound synthesis: notes, envelopes, filters, noise, spatial audio, stimuli, music theory and singing, each with its parameters and the equation behind it.
+
 API reference
 =============
 

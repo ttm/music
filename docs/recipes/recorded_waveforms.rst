@@ -1,4 +1,5 @@
 :og:description: Play any melody with the timbre of a recording, in Python: take one period of a WAV file's waveform, as the harmonics that come closest to it, check it against the harmonics the recording was made of, and read it at any pitch, with vibrato, glides and envelopes.
+:og:title: Make a wavetable from a WAV file in Python
 
 Wavetables from a recording
 ===========================

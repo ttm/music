@@ -1,4 +1,5 @@
 :og:description: Make a Shepard scale and a continuous Risset glide in Python, then compare the spectra of two notes twelve steps apart.
+:og:title: Shepard tones and Risset glides in Python
 
 A scale that keeps climbing
 ===========================

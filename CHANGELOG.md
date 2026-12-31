@@ -18,6 +18,14 @@
   stimuli, public work to judge it by, and what to write to the package's
   author. Every page that offers help now leads there, where they led to a
   contact form for people who want to join BioSynCare.
+- **Search engines are given what the pages say of themselves.** The
+  descriptions written for a search result reached only the previews of shared
+  links; now they are the pages' own, and seventeen pages have a title in the
+  words somebody would search for: "A scale that keeps climbing" is "Shepard
+  tones and Risset glides in Python". The 136 pages of the API reference had
+  no description, and have their routine's first sentence. The first page has
+  one address instead of two, and Bing and the engines that share its notices
+  are told of each page that changes, by `tools/indexnow.py`.
 
 ## [2.6.0] - 2026-12-30
 

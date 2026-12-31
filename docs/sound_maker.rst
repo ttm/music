@@ -1,4 +1,5 @@
 :og:description: Make a tone, a sweep, a noise, a beat, an amplitude-modulated tone or a headphone check in the browser, at exactly the values you type, and download the WAV file. Nothing to install, and the Python that computed it is shown.
+:og:title: Online stimulus generator: tones, sweeps, noise and beats as 24-bit WAV files
 
 Sound maker
 ===========

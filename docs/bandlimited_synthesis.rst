@@ -1,3 +1,6 @@
+:og:description: Notes and oscillators in Python that keep partials from folding back past the Nyquist frequency: tables without the partials a pitch cannot hold, PolyBLEP and mipmapped oscillators, and oversampling, with the aliasing of each measured.
+:og:title: Band-limited synthesis in Python: PolyBLEP, mipmapped wavetables and aliasing
+
 Band-limited synthesis
 ======================
 

@@ -1,4 +1,5 @@
 :og:description: Auditory stimuli, test signals and sonifications made to order for a study or a product, each file measured and the code included, by the people behind the music package. What comes with it, work to look at, and what to write.
+:og:title: Auditory stimuli and test signals made to order
 
 Sounds made to order
 ====================

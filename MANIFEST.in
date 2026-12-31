@@ -32,7 +32,9 @@ recursive-include tools *.py
 # checks that llms.txt lists every page.
 include docs/*.rst
 include docs/conf.py
-include docs/_extra/llms.txt
+# llms.txt, the key IndexNow reads, which tools/indexnow.py names, and the
+# file Google reads to know whose site it is.
+include docs/_extra/*
 # tests/test_equations_page.py holds the page of the article's equations,
 # and the hook that links to it, to the article and the docstrings.
 recursive-include docs/_ext *.py

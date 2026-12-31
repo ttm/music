@@ -1,3 +1,6 @@
+:og:description: Sound synthesis in Python from a single note to a short stereo piece: waveforms, envelopes, vibrato, chords, noise, filters, spatial audio, beats and singing. Every block runs as written.
+:og:title: Sound synthesis in Python: a tutorial
+
 Tutorial
 ========
 

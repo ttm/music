@@ -1,4 +1,5 @@
 :og:description: The 36 Shepard tones of a 2026 mismatch-negativity experiment, recomputed in Python from the paper and compared sample by sample with the files its authors published, and the oddball sequence made with them.
+:og:title: Shepard tones for an oddball (MMN) experiment in Python
 
 Shepard tones for an oddball experiment
 =======================================

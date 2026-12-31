@@ -1,4 +1,5 @@
 :og:description: Sounds computed by music, a Python package for sound synthesis, each under the code that computes it: a scale, vibrato, aliasing, noise, filters, harmony, change ringing, data sonification, spatial audio, binaural beats and singing.
+:og:title: Listen to sounds synthesized in Python, with their code
 
 Listen
 ======

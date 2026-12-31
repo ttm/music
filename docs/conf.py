@@ -27,6 +27,7 @@ extensions = [
     "sounds",
     "reexports",
     "equations",
+    "found",
 ]
 
 # The docstrings in this package are numpydoc-style, with Parameters,

@@ -54,6 +54,7 @@ jobs:
     if: github.ref == 'refs/heads/master' && github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -62,3 +63,14 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+      # Bing and the engines that share its notices are told which pages
+      # changed. The site is up by now, and stays up if they do not answer.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Tell search engines which pages changed
+        continue-on-error: true
+        env:
+          SINCE: ${{ github.event.before }}
+        run: python3 tools/indexnow.py --since "$SINCE"

@@ -1,3 +1,6 @@
+:og:description: Describe binaural beats and other auditory stimuli in SSTIM, the Sensory Stimulation Vocabulary, in RDF from Python: write a description, validate it, and render it back to sound.
+:og:title: Describe auditory stimuli in RDF from Python, with SSTIM
+
 Stimuli in SSTIM
 ================
 

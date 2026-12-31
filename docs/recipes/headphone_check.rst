@@ -1,4 +1,5 @@
 :og:description: The Huggins pitch and anti-phase headphone checks for online listening experiments, recomputed in Python from the papers and measured beside the files their authors published, with new trials to download or generate.
+:og:title: Huggins pitch headphone check: stimuli in Python, to download or generate
 
 A headphone check for online experiments
 ========================================

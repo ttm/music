@@ -1,4 +1,5 @@
 :og:description: Test signals in Python with a known pitch at every sample, for checking pitch trackers, codecs, filters and audio models against the truth: vibrato, glides and jumps rendered band-limited by music, with their frequency path saved beside them.
+:og:title: Test signals with a known pitch (F0) at every sample, in Python
 
 Test signals with a known pitch at every sample
 ===============================================

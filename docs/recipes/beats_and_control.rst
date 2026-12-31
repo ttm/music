@@ -1,4 +1,5 @@
 :og:description: The four stimuli of a 2020 EEG study of binaural beats, recomputed in Python from the paper: 7 and 40 Hz beats around 400 Hz, binaural and monaural, at one RMS, measured.
+:og:title: A binaural beat and its monaural control: EEG stimuli in Python
 
 A binaural beat and its monaural control
 ========================================

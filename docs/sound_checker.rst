@@ -1,4 +1,5 @@
 :og:description: Check the sound files of an experiment in the browser: levels, clipping, fades, silence, tones, modulation and what differs between the ears, for a whole set at once, with a paragraph for the methods section. Nothing is uploaded.
+:og:title: Check audio stimuli online: levels, clipping, ramps, interaural differences
 
 Sound checker
 =============

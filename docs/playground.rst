@@ -1,4 +1,5 @@
 :og:description: Synthesize a test signal in the browser with music, a Python package for sound synthesis: set a glide and a vibrato, hear the sound, see its pitch and its spectrum, and take the code, the WAV file and the pitch at every sample.
+:og:title: Synthesize a sound in the browser with Python
 
 Playground
 ==========

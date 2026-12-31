@@ -244,6 +244,8 @@ compared with the authors' own files where there are some:
   which some stray from the scale
 - :doc:`recipes/beats_and_control`: binaural beats and the monaural ones
   they were compared with
+- :doc:`recipes/walking_cues`: metronome cues for studies of walking, regular
+  or fractal, with a form that makes the file and a table of its beats
 
 To make a tone, a sweep, a noise, a beat or a headphone check of your own
 and download it, with nothing to install, use the :doc:`sound_maker`. Eighty
@@ -369,6 +371,7 @@ write.
    recipes/headphone_check
    recipes/shepard_oddball
    recipes/beats_and_control
+   recipes/walking_cues
 
 .. toctree::
    :caption: Project

@@ -85,7 +85,9 @@
 
   for (const box of document.querySelectorAll(".maker")) {
     const pre = box.querySelector("pre");
-    const file = pre.textContent.match(/"(\w+\.wav)"/)[1];
+    // The sound, and the table some blocks write beside it.
+    const files = Array.from(
+      pre.textContent.matchAll(/"(\w+\.(?:wav|csv))"/g), ([, file]) => file);
     const title = box.closest("section").querySelector("h2");
     const lines = pre.textContent.split("\n");
     const controls = lines.map(line => line.match(CONTROL)).filter(Boolean);
@@ -96,9 +98,11 @@
     const status = element("span", { className: "playground-status" });
     status.setAttribute("role", "status");
     const player = element("audio", { className: "sound", controls: true });
-    const link = element("a", { download: file, textContent: file });
+    const links = files.map(file =>
+      element("a", { download: file, textContent: file }));
     const result = element("div", { hidden: true }, player,
-      element("p", {}, "Download ", link));
+      element("p", {}, "Download ",
+        ...links.flatMap((link, i) => i ? [" and ", link] : [link])));
     const form = element("form", { className: "playground" },
       element("div", { className: "playground-controls" },
         ...controls.map(found => control(pre, found))),
@@ -119,10 +123,13 @@
           status.textContent = "Computing…";
           return;
         }
-        if (link.href) URL.revokeObjectURL(link.href);
-        link.href = URL.createObjectURL(
-          new Blob([data.files[file]], { type: "audio/wav" }));
-        player.src = link.href;
+        for (const link of links) {
+          if (link.href) URL.revokeObjectURL(link.href);
+          const type = link.download.endsWith("wav") ? "audio/wav" : "text/csv";
+          link.href = URL.createObjectURL(
+            new Blob([data.files[link.download]], { type }));
+        }
+        player.src = links[0].href;
         result.hidden = false;
         button.disabled = false;
         status.textContent = `Computed by music ${data.version}.`;
@@ -135,7 +142,7 @@
       button.disabled = true;
       status.textContent = started ? "Computing…"
         : "Fetching Python and music, about 10 MB, the first time…";
-      ask({ code: pre.textContent, files: [file] }, maker);
+      ask({ code: pre.textContent, files }, maker);
     });
     maker.stop = () => {
       button.disabled = false;

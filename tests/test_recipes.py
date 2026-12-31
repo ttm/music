@@ -49,6 +49,7 @@ PAGES = {
     "sweeps.rst": (4, 1),
     "temperament.rst": (2, 3),
     "test_signals.rst": (3, 2),
+    "walking_cues.rst": (3, 2),
 }
 
 #: Blocks the suite never runs, by what marks them, and why.

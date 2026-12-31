@@ -51,7 +51,8 @@ PLACES = {
     "docs/sound_checker.rst": [f"<{SITE}>`__", "<made_to_order>`"],
     "docs/sound_maker.rst": [f"<{SITE}>`__", "<made_to_order>`"],
     **{f"docs/recipes/{page}.rst": [f"<{SITE}>`__", "<../made_to_order>`"]
-       for page in ("binaural_beats", "psychopy_bids", "test_signals")},
+       for page in ("binaural_beats", "psychopy_bids", "test_signals",
+                    "walking_cues")},
     # Every recipe's notebook, which tools/listen.py writes with the
     # credit. Read from the recipes, not listed: a list kept by hand
     # missed the three recipes that came after it.

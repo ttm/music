@@ -14,6 +14,13 @@
 
 ### Documentation
 
+- **Metronome cues for studies of walking, regular or fractal.** A form makes
+  the cue at a person's cadence, in the browser, as a WAV file with a table of
+  when each beat begins. The intervals of a fractal cue are fractional Gaussian
+  noise drawn exactly, and the tests compare the beep and the intervals' scaling
+  exponent with those that Marmelat et al. (2014) published. The page also reads
+  the beats back from a recording of any metronome. [Make
+  one](https://ttm.github.io/music/recipes/walking_cues.html).
 - **A headphone check for jsPsych, with no sound files to host.** One script
   puts the Huggins pitch check of Milne et al. or the anti-phase one of Woods
   et al. into an online experiment, volume, example, trials and score. It

@@ -53,6 +53,10 @@ and a notebook.
 🎧 **[Sound maker](https://ttm.github.io/music/sound_maker.html)** — a tone, a
 sweep, a noise, a beat or a headphone check at the values you type, computed
 in the browser and downloaded as a WAV file, with nothing to install.
+🔍 **[Sound checker](https://ttm.github.io/music/sound_checker.html)** — what is
+in the sound files of an experiment: levels, clipping, fades, silence, tones,
+modulation and what differs between the ears, for a whole set at once, with a
+paragraph for the methods section. The files stay on your computer.
 🧠 **[Published stimuli](https://ttm.github.io/music/#published-stimuli)** — the
 sounds of four published studies, computed again from their papers and
 compared with the authors' files where there are some.

@@ -248,6 +248,9 @@ under CC BY 4.0: tones, sweeps, noises, beats, modulated tones, trials of two
 headphone checks and 36 Shepard tones, with a manifest of the values that
 made each and a DOI to cite.
 
+The :doc:`sound_checker` measures a file you made here, or any other set of
+sound files, and writes the paragraph for a methods section.
+
 Is the sound you need missing? `Ask for it
 <https://github.com/ttm/music/issues>`__, with the values it takes.
 :doc:`playground` draws a sound whose pitch moves, and the recipes go

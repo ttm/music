@@ -72,3 +72,21 @@ body[data-theme="dark"] .playground {
   height: 11rem;
   width: 100%;
 }
+
+/* The sound checker: its table is wide, and scrolls inside the page. */
+.checker-table {
+  margin: 1rem 0;
+  overflow-x: auto;
+}
+.checker-table table {
+  width: max-content;
+}
+.checker-table td,
+.checker-table th {
+  max-width: 15rem;
+  text-align: left;
+  vertical-align: top;
+}
+.checker-table td:first-child {
+  overflow-wrap: anywhere;
+}

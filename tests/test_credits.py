@@ -39,7 +39,10 @@ PLACES = {
     "pyproject.toml": [f"BioSynCare = '{SITE}'"],
     "CONTRIBUTING.md": [f"[BioSynCare]({SITE}) supports the package's"],
     "examples/listen.ipynb": [f"[BioSynCare]({SITE}), which its author leads"],
-    # The recipes for work a lab or a company might want help with.
+    # The pages for someone who has a sound to make or to put right, and the
+    # recipes for work a lab or a company might want help with.
+    "docs/sound_checker.rst": [f"<{SITE}>`__", f"<{SITE}/work-with-us>`__"],
+    "docs/sound_maker.rst": [f"<{SITE}>`__", f"<{SITE}/work-with-us>`__"],
     "docs/recipes/binaural_beats.rst": [f"<{SITE}>`__",
                                         f"<{SITE}/work-with-us>`__"],
     "docs/recipes/psychopy_bids.rst": [f"<{SITE}>`__",

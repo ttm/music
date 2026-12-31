@@ -35,7 +35,7 @@ _BLOCK = re.compile(
 #: directive's formatting cannot leave this testing nothing.
 PAGES = {"bandlimited_synthesis.rst": 5, "sstim.rst": 9, "index.rst": 1,
          "agents.rst": 2, "fidelity.rst": 4, "troubleshooting.rst": 11,
-         "playground.rst": 1}
+         "playground.rst": 1, "sound_checker.rst": 2}
 
 
 def _blocks_in(text):

@@ -144,6 +144,9 @@ its answer:
 lossy codec may treat the two channels together, and the difference between
 them is the whole stimulus.
 
+The :doc:`../sound_checker` reads a whole set of such files in the browser, and
+says which band the two ears differ in.
+
 Citing it
 ---------
 

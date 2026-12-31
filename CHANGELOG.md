@@ -2,6 +2,13 @@
 
 ### Documentation
 
+- **A page checks the sound files of an experiment in the browser.** The
+  sound checker measures a whole set at once: levels, silence at the ends,
+  tones, modulations, and how the two ears differ, down to a delay between
+  samples. It points out clipping, missing fades, offsets and levels that
+  differ, gives a report as CSV, and writes the paragraph for a methods
+  section. The files are not uploaded, and the code it runs is on the page,
+  with a second block that puts a set right.
 - **The 80 sounds of the collection are on Zenodo.** Version 1.0, made with
   2.6.0, is at [10.5281/zenodo.25800371](https://doi.org/10.5281/zenodo.25800371),
   under CC BY 4.0, and the sound maker, the front page and the README link to

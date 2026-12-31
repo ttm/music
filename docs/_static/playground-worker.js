@@ -1,5 +1,5 @@
-// Runs the code of the playground and of the sound maker in Python, off the
-// page's own thread, so the page still scrolls while a sound is computed.
+// Runs the code of the playground, of the sound maker and of the sound checker
+// in Python, off the page's own thread, so the page still scrolls meanwhile.
 import { loadPyodide } from
   "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 
@@ -30,10 +30,23 @@ _band = np.maximum.reduceat(_level, _edges)
  "decibels": 20 * np.log10(np.maximum(_band / _band.max(), 1e-6))}
 `;
 
-self.onmessage = async ({ data: { run, code, files, draw } }) => {
+// The files a page gives its code, in place of those of the run before.
+function put(FS, folder, inputs) {
+  if (!FS.analyzePath(folder).exists) FS.mkdir(folder);
+  for (const name of FS.readdir(folder)) {
+    if (name !== "." && name !== "..") FS.unlink(`${folder}/${name}`);
+  }
+  for (const [name, bytes] of Object.entries(inputs)) {
+    FS.writeFile(`${folder}/${name}`, new Uint8Array(bytes));
+  }
+}
+
+self.onmessage = async ({ data }) => {
+  const { run, code, files, draw, folder, inputs, take = [] } = data;
   try {
     const python = await ready;
     self.postMessage({ run, computing: true });
+    if (folder) put(python.FS, folder, inputs);
     const names = python.globals.get("dict")();
     await python.runPythonAsync(code, { globals: names });
     let plots;
@@ -42,11 +55,18 @@ self.onmessage = async ({ data: { run, code, files, draw } }) => {
       plots = measured.toJs({ dict_converter: Object.fromEntries });
       measured.destroy();
     }
+    const taken = {};
+    for (const name of take) {
+      const value = names.get(name);
+      taken[name] = value?.toJs
+        ? value.toJs({ dict_converter: Object.fromEntries }) : value;
+      value?.destroy?.();
+    }
     names.destroy();
     const written = {};
     for (const name of files) written[name] = python.FS.readFile(name);
     const version = python.runPython("music.__version__");
-    self.postMessage({ run, plots, version, files: written });
+    self.postMessage({ run, plots, version, files: written, taken });
   } catch (error) {
     self.postMessage({ run, error: String(error.message || error) });
   }

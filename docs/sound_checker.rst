@@ -340,9 +340,9 @@ tones at exact values, and :doc:`recipes/headphone_check` computes the two
 usual headphone checks.
 
 Rather have it done? `BioSynCare <https://biosyncare.com>`__, which supports
-the package's development, takes `commissioned work
-<https://biosyncare.com/work-with-us>`__: a set of stimuli checked and put
-right, or made from your description, with the code and the measurements.
+the package's development, makes :doc:`sounds to order <made_to_order>`: a
+set of stimuli checked and put right, or made from your description, with the
+code and the measurements.
 
 Is a measurement wrong, or missing? `Say so
 <https://github.com/ttm/music/issues>`__, with the file if you can share it.

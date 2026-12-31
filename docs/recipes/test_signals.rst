@@ -109,5 +109,5 @@ Other truths
 
 Testing audio software against these for a product or a paper?
 `BioSynCare <https://biosyncare.com>`__, which supports the package's
-development, offers help and commissioned work: `get in touch
-<https://biosyncare.com/work-with-us>`__.
+development, offers help and :doc:`signals made to order
+<../made_to_order>`.

@@ -745,8 +745,9 @@ free for everyone.
 - talks, and reviews of audio and stimulus code;
 - partnership in research and in grant proposals.
 
-Get in touch at [biosyncare.com/work-with-us](https://biosyncare.com/work-with-us)
-to discuss scope.
+**[Sounds made to order](https://ttm.github.io/music/made_to_order.html)**
+says what to ask for, what comes with it and what to write. For anything else,
+get in touch at [biosyncare.com/work-with-us](https://biosyncare.com/work-with-us).
 
 ## Further information
 

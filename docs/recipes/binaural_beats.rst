@@ -128,5 +128,5 @@ package's :doc:`MCP server <../agents>`.
 
 Running an experiment, building a product or teaching a course with
 these? `BioSynCare <https://biosyncare.com>`__, which supports the
-package's development, offers help and commissioned work: `get in touch
-<https://biosyncare.com/work-with-us>`__.
+package's development, offers help and :doc:`sounds made to order
+<../made_to_order>`.

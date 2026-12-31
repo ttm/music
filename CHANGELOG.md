@@ -13,6 +13,11 @@
   2.6.0, is at [10.5281/zenodo.25800371](https://doi.org/10.5281/zenodo.25800371),
   under CC BY 4.0, and the sound maker, the front page and the README link to
   it.
+- **A page says what can be ordered.** Sounds made to order lists what
+  BioSynCare, which supports the package, takes on, what comes with a set of
+  stimuli, public work to judge it by, and what to write. Every page that
+  offers help now leads there, where they led to a contact form for people
+  who want to join BioSynCare.
 
 ## [2.6.0] - 2026-12-30
 

@@ -256,5 +256,4 @@ Is the sound you need missing? `Ask for it
 :doc:`playground` draws a sound whose pitch moves, and the recipes go
 further. Need a set of stimuli made, checked and documented for a study or a
 product? `BioSynCare <https://biosyncare.com>`__, which supports the
-package's development, takes `commissioned work
-<https://biosyncare.com/work-with-us>`__.
+package's development, makes :doc:`sounds to order <made_to_order>`.

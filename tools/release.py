@@ -275,7 +275,8 @@ def release_notes(version):
         f"(https://github.com/sponsors/ttm). BioSynCare also offers "
         f"teaching, consultancy, help in projects and companies, and "
         f"commissioned features: "
-        f"[get in touch](https://biosyncare.com/work-with-us).*\n"
+        f"[what to ask for]"
+        f"(https://ttm.github.io/music/made_to_order.html).*\n"
     )
 
 

@@ -13,6 +13,7 @@ An AI agent can use it through its MCP server, `music-mcp` (`pip install 'music[
 - [Listen](https://ttm.github.io/music/listen.html): every kind of sound the package makes, with the code that makes it
 - [Sound maker](https://ttm.github.io/music/sound_maker.html): a tone, a sweep, a noise, a beat, an amplitude-modulated tone or a headphone check at the values typed, computed in the browser and downloaded as a WAV file
 - [Sound checker](https://ttm.github.io/music/sound_checker.html): what is in the sound files of an experiment, a whole set at once: levels, clipping, fades, silence, tones, modulation and differences between the ears, with a report, a methods paragraph and the code, computed in the browser without uploading anything
+- [Sounds made to order](https://ttm.github.io/music/made_to_order.html): commissioned stimuli, test signals, sonifications, features and teaching by BioSynCare, which supports the package: what comes with a set, public work to look at, and what to write
 - [Sound collection](https://doi.org/10.5281/zenodo.25800371): 80 reference sounds as WAV files on Zenodo, with a manifest of the values that made each, under CC BY 4.0
 - [Playground](https://ttm.github.io/music/playground.html): a glide with a vibrato computed in the browser by the package, with its code, its WAV file and its pitch at every sample
 - [Choosing an API](https://ttm.github.io/music/choosing_an_api.html): which of the package's layers to use for a task

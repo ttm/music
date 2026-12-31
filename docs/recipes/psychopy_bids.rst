@@ -205,5 +205,4 @@ say what a description can and cannot carry into an events file, and
 
 Running an experiment with these? `BioSynCare
 <https://biosyncare.com>`__, which supports the package's development,
-offers help and commissioned work: `get in touch
-<https://biosyncare.com/work-with-us>`__.
+offers help and :doc:`stimuli made to order <../made_to_order>`.

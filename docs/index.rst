@@ -321,8 +321,9 @@ Support
 ``music`` is supported by `BioSynCare <https://biosyncare.com>`__, which its
 author leads. You can support it too, through `GitHub Sponsors
 <https://github.com/sponsors/ttm>`__. BioSynCare also offers teaching,
-consultancy, help in projects and companies, and commissioned features:
-`get in touch <https://biosyncare.com/work-with-us>`__.
+consultancy, help in projects and companies, and commissioned features.
+:doc:`made_to_order` says what to ask for, what comes with it and what to
+write.
 
 .. toctree::
    :maxdepth: 2
@@ -333,6 +334,7 @@ consultancy, help in projects and companies, and commissioned features:
    playground
    sound_maker
    sound_checker
+   made_to_order
    choosing_an_api
    bandlimited_synthesis
    sstim

@@ -576,5 +576,4 @@ Where to go next
   you or your institution, `sponsoring its development
   <https://github.com/sponsors/ttm>`_ helps keep it maintained and open.
   BioSynCare also offers teaching, consultancy, help in projects and
-  companies, and commissioned features: `get in touch
-  <https://biosyncare.com/work-with-us>`__.
+  companies, and commissioned features: see :doc:`made_to_order`.

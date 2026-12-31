@@ -21,6 +21,7 @@ import music
 
 ROOT = pathlib.Path(__file__).parent.parent
 SITE = "https://biosyncare.com"
+ORDERS = "https://ttm.github.io/music/made_to_order.html"
 
 #: Each file that carries the credit, and what it says there.
 PLACES = {
@@ -33,7 +34,10 @@ PLACES = {
         f"[BioSynCare]({SITE}) makes sessions",
     ],
     "docs/index.rst": [f"BioSynCare <{SITE}>", f":target: {SITE}"],
-    "docs/tutorial.rst": [f"<{SITE}>`__", f"<{SITE}/work-with-us>`__"],
+    "docs/tutorial.rst": [f"<{SITE}>`__", ":doc:`made_to_order`"],
+    # What can be ordered, and the only page of the docs with the address to
+    # write to: the others that offer work link to it.
+    "docs/made_to_order.rst": [f"<{SITE}>`__", f"<{SITE}/work-with-us>`__"],
     "docs/conf.py": [f'"url": "{SITE}"'],
     "CITATION.cff": ["BioSynCare.com"],
     "pyproject.toml": [f"BioSynCare = '{SITE}'"],
@@ -41,14 +45,10 @@ PLACES = {
     "examples/listen.ipynb": [f"[BioSynCare]({SITE}), which its author leads"],
     # The pages for someone who has a sound to make or to put right, and the
     # recipes for work a lab or a company might want help with.
-    "docs/sound_checker.rst": [f"<{SITE}>`__", f"<{SITE}/work-with-us>`__"],
-    "docs/sound_maker.rst": [f"<{SITE}>`__", f"<{SITE}/work-with-us>`__"],
-    "docs/recipes/binaural_beats.rst": [f"<{SITE}>`__",
-                                        f"<{SITE}/work-with-us>`__"],
-    "docs/recipes/psychopy_bids.rst": [f"<{SITE}>`__",
-                                       f"<{SITE}/work-with-us>`__"],
-    "docs/recipes/test_signals.rst": [f"<{SITE}>`__",
-                                      f"<{SITE}/work-with-us>`__"],
+    "docs/sound_checker.rst": [f"<{SITE}>`__", "<made_to_order>`"],
+    "docs/sound_maker.rst": [f"<{SITE}>`__", "<made_to_order>`"],
+    **{f"docs/recipes/{page}.rst": [f"<{SITE}>`__", "<../made_to_order>`"]
+       for page in ("binaural_beats", "psychopy_bids", "test_signals")},
     # Every recipe's notebook, which tools/listen.py writes with the
     # credit. Read from the recipes, not listed: a list kept by hand
     # missed the three recipes that came after it.
@@ -89,7 +89,14 @@ def test_the_new_issue_page_offers_commissioned_work():
     chooser = ROOT / ".github" / "ISSUE_TEMPLATE" / "config.yml"
     if not chooser.exists():
         pytest.skip("the source distribution does not carry .github/")
-    assert f"url: {SITE}/work-with-us" in chooser.read_text()
+    assert f"url: {ORDERS}" in chooser.read_text()
+
+
+def test_one_page_of_the_docs_has_the_address_to_write_to():
+    """So that what an order takes is said once, before the form."""
+    pages = [path.name for path in (ROOT / "docs").rglob("*.rst")
+             if "biosyncare.com/work-with-us" in path.read_text()]
+    assert pages == ["made_to_order.rst"]
 
 
 def test_the_archival_record_names_it_first_and_as_a_sponsor():

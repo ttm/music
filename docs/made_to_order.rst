@@ -24,6 +24,9 @@ What to ask for
        files where there are any, and a list of what the paper leaves open
    * - A set of sound files
      - The set checked and put right, with a report
+   * - A shaker, a vibrating bed or another haptic device
+     - Its signals as files, and a test file and the code that show, from
+       your own measurement, what the device does with them
    * - Data to be heard
      - Its sonification, with the mapping from values to sound written down
    * - A product or a program that makes or analyses sound
@@ -59,6 +62,10 @@ the work before you ask for any.
   published files to one step of 16 bits.
 - :doc:`recipes/beats_and_control`: the four stimuli of an EEG study, at one
   RMS level, computed from the paper alone.
+- :doc:`recipes/walking_cues`: metronomes for studies of walking, compared
+  with a published study's beats and intervals.
+- :doc:`recipes/vibration`: signals for shakers, two of them made again from
+  what their articles say, with what the articles leave open.
 - `A collection of 80 reference sounds
   <https://doi.org/10.5281/zenodo.25800371>`__, with a table of the values
   that made each.

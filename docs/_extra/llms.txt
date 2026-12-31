@@ -42,6 +42,7 @@ An AI agent can use it through its MCP server, `music-mcp` (`pip install 'music[
 - [A headphone check for online experiments](https://ttm.github.io/music/recipes/headphone_check.html): the Huggins pitch and anti-phase checks of Milne et al. (2021) and Woods et al. (2017), computed and measured beside the published files
 - [Shepard tones for an oddball experiment](https://ttm.github.io/music/recipes/shepard_oddball.html): the 36 tones of Roeber and O'Shea (2026), equal to the published files to one 16-bit step, and the oddball sequence
 - [Metronome cues for walking studies](https://ttm.github.io/music/recipes/walking_cues.html): regular, random and fractal (1/f) beats at a cadence, for gait research, as a WAV file and a table of beat times, made in the browser or in Python, compared with the published cues of Marmelat et al. (2014)
+- [Vibration signals for shakers](https://ttm.github.io/music/recipes/vibration.html): vibrotactile and vibroacoustic signals as WAV files, steady, swelling, beating or in bursts, made in the browser or in Python; the signals of Vilimek et al. (2022) and Braun Janzen et al. (2019) made again from their articles; a test file and the code that reads a shaker's response from an accelerometer's recording
 - [A binaural beat and its monaural control](https://ttm.github.io/music/recipes/beats_and_control.html): the four stimuli of Orozco Perez et al. (2020), at one RMS, measured
 
 ## Optional

@@ -14,6 +14,14 @@
 
 ### Documentation
 
+- **Signals for shakers and other devices that vibrate.** A form makes the
+  file in the browser: a steady low sine, one that swells, two that beat, or
+  bursts, with rests, ramps and fades. The page makes the signals of two
+  published studies again from what their articles say, sends one channel to
+  the skin and one to the ears, and measures a device: it plays a file of
+  steps, reads their strength from an accelerometer's recording, and corrects
+  them to the same movement at every frequency. [Make
+  one](https://ttm.github.io/music/recipes/vibration.html).
 - **Metronome cues for studies of walking, regular or fractal.** A form makes
   the cue at a person's cadence, in the browser, as a WAV file with a table of
   when each beat begins. The intervals of a fractal cue are fractional Gaussian

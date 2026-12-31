@@ -255,7 +255,7 @@ sound files, and writes the paragraph for a methods section.
 Is the sound you need missing? `Ask for it
 <https://github.com/ttm/music/issues>`__, with the values it takes.
 :doc:`playground` draws a sound whose pitch moves,
-:doc:`recipes/walking_cues` makes a metronome for a study of walking, and the
-recipes go further. Need a set of stimuli made, checked and documented for a study or a
-product? `BioSynCare <https://biosyncare.com>`__, which supports the
+:doc:`recipes/walking_cues` makes a metronome for a study of walking,
+:doc:`recipes/vibration` a signal for a shaker, and the recipes go further.
+Need a set of stimuli made, checked and documented for a study or a product? `BioSynCare <https://biosyncare.com>`__, which supports the
 package's development, makes :doc:`sounds to order <made_to_order>`.

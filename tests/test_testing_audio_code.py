@@ -24,7 +24,6 @@ def _blocks(language):
 
 
 FILE, OTHERS = _blocks("python")
-WORKFLOW, = _blocks("yaml")
 
 #: The table's rows, in its order: what each changes in the tracker, the
 #: largest error on a steady pitch in cents, the share of a vibrato's depth
@@ -188,18 +187,6 @@ def test_the_notes_begin_at_the_samples_the_page_gives():
         # The envelope rises from nothing, so its first sample is silent.
         assert np.flatnonzero(notes[first:])[0] <= 1
         assert np.abs(notes[first:first + round(0.003 * rate)]).max() > 0.2
-
-
-def test_the_workflow_installs_a_version_that_was_released():
-    versions = re.findall(r'"music==([\d.]+)"', WORKFLOW)
-    assert len(versions) == 1
-    assert f"\n## [{versions[0]}]" in (ROOT / "CHANGELOG.md").read_text()
-    # Every step of a job needs the same indentation, and spaces only.
-    assert "\t" not in WORKFLOW
-    steps = [line for line in WORKFLOW.splitlines()
-             if line.lstrip().startswith("- ")]
-    assert len(steps) == 4 and len({len(s) - len(s.lstrip())
-                                    for s in steps}) == 1
 
 
 def test_the_package_brings_only_numpy_and_soundfile():

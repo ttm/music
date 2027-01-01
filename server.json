@@ -3,7 +3,7 @@
   "name": "io.github.ttm/music",
   "title": "music: sound synthesis",
   "description": "Render notes, noise, auditory stimuli, songs and sonified data as sound files, and measure them.",
-  "version": "2.6.1",
+  "version": "2.7.0",
   "websiteUrl": "https://ttm.github.io/music/agents.html",
   "repository": {
     "url": "https://github.com/ttm/music",
@@ -13,7 +13,7 @@
     {
       "registryType": "pypi",
       "identifier": "music",
-      "version": "2.6.1",
+      "version": "2.7.0",
       "runtimeHint": "uvx",
       "runtimeArguments": [
         {

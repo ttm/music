@@ -33,8 +33,9 @@ recursive-include tools *.py
 include docs/*.rst
 include docs/conf.py
 # llms.txt, the key IndexNow reads, which tools/indexnow.py names, and the
-# file Google reads to know whose site it is.
-include docs/_extra/*
+# file Google reads to know whose site it is; and, in a folder of its own,
+# the headphone check that tests/test_headphone_check_script.py runs.
+recursive-include docs/_extra *
 # tests/test_equations_page.py holds the page of the article's equations,
 # and the hook that links to it, to the article and the docstrings.
 recursive-include docs/_ext *.py

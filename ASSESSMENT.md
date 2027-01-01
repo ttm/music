@@ -44,19 +44,19 @@ does is not a figure. Everything collected that runs, passes.
 ## Figures
 
 <!-- BEGIN FIGURES: written by `python tools/assessment_figures.py --write`; change the script, not the table. -->
-Measured **2026-12-31**, at `music` 2.6.1.
+Measured **2027-01-01**, at `music` 2.7.0.
 
 | Figure | Value |
 |---|---|
-| Package | 70 modules, 22,759 lines |
+| Package | 71 modules, 23,399 lines |
 | Public API | 137 names |
-| Tests | 11,290 collected by `pytest`, in 39,881 lines |
+| Tests | 11,760 collected by `pytest`, in 41,583 lines |
 | Docstring examples | 147 docstrings, each run as a doctest |
 | Examples | 20 scripts, every one run by `tools/run_examples.py` |
-| Line and branch coverage | 100 % of 5,683 statements and 1,928 branches: 0 statements missed, 0 branches taken only one way |
-| Annotation coverage | 433 / 463 functions (94 %); 108 / 108 exported (100 %) |
-| Docstring coverage | 271 / 296 public definitions (92 %) |
-| Extended lint, `ruff check --select ALL music` | 3,258 findings, the largest kinds 852 `bad-quotes-inline-string`, 383 `raise-exception-with-message`, 256 `f-string-in-exception` |
+| Line and branch coverage | 100 % of 5,990 statements and 2,058 branches: 0 statements missed, 0 branches taken only one way |
+| Annotation coverage | 453 / 483 functions (94 %); 108 / 108 exported (100 %) |
+| Docstring coverage | 280 / 305 public definitions (92 %) |
+| Extended lint, `ruff check --select ALL music` | 3,324 findings, the largest kinds 852 `bad-quotes-inline-string`, 387 `raise-exception-with-message`, 258 `f-string-in-exception` |
 | `legacy/` | 1,253 lines |
 <!-- END FIGURES -->
 

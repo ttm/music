@@ -126,8 +126,8 @@ be, or the samples were computed for another rate than the file's.
 
 A set is compared with a table, ``asked.csv``, chosen along with its files.
 Its columns are any of those of ``report.csv``, and an empty cell asks for
-nothing. A name can be a pattern, and ``tone_hz``, without a side, is asked of
-every channel:
+nothing. A name can be a pattern, in which capitals do not matter, and
+``tone_hz``, without a side, is asked of every channel:
 
 .. code-block:: text
 
@@ -169,8 +169,9 @@ same on any machine.
 
    import csv
    import math
-   from fnmatch import fnmatch
+   from fnmatch import fnmatchcase
    from pathlib import Path
+   from unicodedata import normalize
 
    import music
    import music.mcp
@@ -515,6 +516,14 @@ same on any machine.
        return "; ".join(differ) or "as asked"
 
 
+   def names(pattern, file):
+       """Whether a request names a file, in capitals or not. Systems differ
+       on both, and macOS may keep an accent apart from its letter."""
+       pattern, file = (normalize("NFC", one).lower()
+                        for one in (pattern, file))
+       return fnmatchcase(file, pattern)
+
+
    def examine(paths, table=()):
        """The files' rows for the report, and what is wrong with the set."""
        rows, problems = [], []
@@ -526,12 +535,12 @@ same on any machine.
        for row in rows:
            # Every line that names the file counts, the last one first.
            wanted = {name: value for pattern, values in table
-                     if fnmatch(row["file"], pattern)
+                     if names(pattern, row["file"])
                      for name, value in values.items()}
            if wanted:
                row["asked"] = compare(row, wanted)
        for pattern, _ in table:
-           if not any(fnmatch(row["file"], pattern) for row in rows):
+           if not any(names(pattern, row["file"]) for row in rows):
                problems.append(f"{pattern} was asked for, and is not here")
        return rows, problems
 
@@ -572,6 +581,30 @@ It reads the folder's ``asked.csv``, or the table that ``--asked`` names, and
 ``--report`` writes every value. It ends with status 1 if a file could not be
 measured, is missing or is not what was asked for, so a test run stops there.
 In Python, :mod:`!music.check` has the functions above.
+
+To check an experiment's sounds on GitHub whenever they change, keep them in
+``stimuli`` with their ``asked.csv``, and save this as
+``.github/workflows/sounds.yml``:
+
+.. code-block:: yaml
+
+   name: sounds
+
+   on: [push, pull_request]
+
+   permissions:
+     contents: read
+
+   jobs:
+     sounds:
+       runs-on: ubuntu-latest
+       steps:
+         - uses: actions/checkout@v7
+         - uses: actions/setup-python@v7
+           with:
+             python-version: "3.13"
+         - run: python -m pip install "music==2.7.0"
+         - run: music check stimuli
 
 Putting a set right
 -------------------

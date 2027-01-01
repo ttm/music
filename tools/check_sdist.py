@@ -47,6 +47,7 @@ NEEDED = (
     'docs/equations.rst',
     'docs/_ext/equations.py',
     'docs/_extra/llms.txt',
+    'docs/_extra/headphone-check/headphone-check.js',
     'docs/recipes/psychopy_bids.rst',
     'examples/recipes/psychopy_bids.ipynb',
     'AGENTS.md',

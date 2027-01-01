@@ -1,13 +1,15 @@
-## [Unreleased]
+## [2.7.0] - 2027-01-01
 
 ### Added
 
 - **`music check` says whether sound files are what was asked for.** It
   measures files or folders, compares them with `--ask tone_hz=1000` or with a
   table, names the usual mistakes, and ends with status 1 where something is
-  not as asked, so it can stand in an experiment's tests. `--report` writes
-  every value and `--methods` the paragraph for a methods section. The code is
-  the sound checker's, in `music.check`.
+  not as asked, so it can stand in an experiment's tests. A GitHub workflow to
+  copy [runs it at every
+  change](https://ttm.github.io/music/sound_checker.html#music-check).
+  `--report` writes every value and `--methods` the paragraph for a methods
+  section. The code is the sound checker's, in `music.check`.
 - **An AI agent can check the sounds that its own code made.** The MCP
   server's `measure_audio` takes what was asked for and answers `as asked`, or
   what differs and the mistake it looks like, for a file from any tool.

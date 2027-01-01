@@ -5,6 +5,7 @@ page's code and on the package's. Here are the command around it, its exit
 status, and the MCP server's `measure_audio` with a request.
 """
 import csv
+import io
 import sys
 
 import numpy as np
@@ -62,6 +63,29 @@ def test_a_folder_s_own_table_is_read_unless_another_is_named(
         ": NOT AS ASKED: length: 1 s, not 2 s\n") == 2
 
 
+@pytest.mark.parametrize("stored, written", [
+    ("Beat.WAV", "beat.wav"), ("Beat.WAV", "*.wav"), ("beat.wav", "B*.WAV"),
+    # An accent in one character with its letter, and apart from it, as
+    # macOS's own applications name files.
+    ("esti\u0301mulo.wav", "est\u00edmulo.wav"),
+    ("est\u00edmulo.wav", "EST\u00cd*"),
+])
+def test_a_request_names_the_same_files_on_every_system(
+        folder, stored, written):
+    # The name is put in the row: a disk may store another form of it.
+    row = {**check.check(folder / "a_right.WAV"), "file": stored}
+    table = check.read_asked(f"file,tone_left_hz\n{written},200\n")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(check, "check", lambda path: dict(row))
+        rows, problems = check.examine([folder / "a_right.WAV"], table)
+        assert (rows[0]["asked"], problems) == ("as asked", [])
+        # A name that is another is still one that is not here.
+        table = check.read_asked("file,tone_left_hz\nestimulo.wav,200\n")
+        rows, problems = check.examine([folder / "a_right.WAV"], table)
+    assert "asked" not in rows[0]
+    assert problems == ["estimulo.wav was asked for, and is not here"]
+
+
 def test_with_nothing_asked_the_values_are_said(folder, capsys):
     report = folder / "report.csv"
     path = folder / "a_right.WAV"
@@ -102,6 +126,22 @@ def test_every_kind_of_sound_file_in_a_folder_is_read(folder, capsys):
     shown = [line.partition(": ")[0] for line
              in capsys.readouterr().out.splitlines() if ": length" in line]
     assert shown == ["a_right.WAV", *(f"a.{kind}" for kind in sorted(kinds))]
+
+
+def test_a_name_the_console_cannot_write_stops_nothing(folder, monkeypatch):
+    """A pipe on Windows has the system's old encoding, before Python 3.15."""
+    path = (folder / "a_right.WAV").rename(folder / "\u97f3_\u00e9.wav")
+    raw = io.BytesIO()
+    with monkeypatch.context() as patch:
+        patch.setattr(sys, "stdout", io.TextIOWrapper(raw, "cp1252",
+                                                      newline="\n"))
+        assert check.main([str(path), *BEAT, "--report",
+                           str(folder / "report.csv")]) == 0
+        sys.stdout.flush()
+        said = raw.getvalue()
+    assert said == b"\\u97f3_\xe9.wav: as asked\n"
+    report = (folder / "report.csv").read_text(encoding="utf-8")
+    assert "\n\u97f3_\u00e9.wav," in report
 
 
 def test_what_is_worth_a_look_is_said_and_is_no_failure(folder, capsys):

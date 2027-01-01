@@ -17,10 +17,12 @@ from __future__ import annotations
 import argparse
 import csv
 import math
+import sys
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from fnmatch import fnmatch
+from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
+from unicodedata import normalize
 
 import numpy as np
 import soundfile
@@ -460,6 +462,13 @@ def compare(row: dict[str, Any], wanted: dict[str, Any]) -> str:
     return "; ".join(differ) or "as asked"
 
 
+def _names(pattern: str, file: str) -> bool:
+    """Whether a request names a file, in capitals or not. Systems differ on
+    both, and macOS may keep an accent apart from its letter."""
+    pattern, file = (normalize("NFC", one).lower() for one in (pattern, file))
+    return fnmatchcase(file, pattern)
+
+
 def examine(paths: Iterable[Path], table: _Table | tuple[()] = ()
             ) -> tuple[_Rows, list[str]]:
     """Measure files, and compare each with what was asked for.
@@ -470,7 +479,7 @@ def examine(paths: Iterable[Path], table: _Table | tuple[()] = ()
         The files.
     table : list of tuple, optional
         The requests, from :func:`read_asked`. Every line whose pattern
-        names a file counts, the last one first.
+        names a file counts, the last one first. Capitals do not matter.
 
     Returns
     -------
@@ -490,12 +499,12 @@ def examine(paths: Iterable[Path], table: _Table | tuple[()] = ()
     for row in rows:
         # Every line that names the file counts, the last one first.
         wanted = {name: value for pattern, values in table
-                  if fnmatch(row["file"], pattern)
+                  if _names(pattern, row["file"])
                   for name, value in values.items()}
         if wanted:
             row["asked"] = compare(row, wanted)
     for pattern, _ in table:
-        if not any(fnmatch(row["file"], pattern) for row in rows):
+        if not any(_names(pattern, row["file"]) for row in rows):
             problems.append(f"{pattern} was asked for, and is not here")
     return rows, problems
 
@@ -594,9 +603,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     lines += [*problems, *differences(rows)]
     if options.methods and rows:
         lines += ["", methods(rows)]
-    # A Windows console's or a pipe's encoding may lack the minus sign.
-    print("\n".join(lines).replace("\N{MINUS SIGN}", "-"))
     if options.report:
         write_report(rows, options.report)
+    # A Windows console's or a pipe's encoding may lack the minus sign, or a
+    # letter of a file's name, which is then written as its number.
+    encoding = sys.stdout.encoding or "utf-8"
+    print("\n".join(lines).replace("\N{MINUS SIGN}", "-")
+          .encode(encoding, "backslashreplace").decode(encoding))
     return int(bool(problems) or any(
         row.get("asked", "as asked") != "as asked" for row in rows))

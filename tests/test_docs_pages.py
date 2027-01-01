@@ -94,7 +94,7 @@ def test_the_sound_checker_shows_the_code_that_music_check_runs():
 
     shown = _parts(_blocks("sound_checker.rst")[0])
     runs = _parts(pathlib.Path(check.__file__).read_text(encoding="utf-8"))
-    assert len(shown) == 19 and set(runs) - set(shown) == {"described", "main"}
+    assert len(shown) == 20 and set(runs) - set(shown) == {"described", "main"}
     for name, code in shown.items():
         assert runs[name] == code, name
 
@@ -142,3 +142,28 @@ def test_a_common_problem_runs_with_the_page_s_imports_alone(
         pytest.skip("this section needs the antialias extra")
     monkeypatch.chdir(tmp_path)
     exec(compile(code, f"troubleshooting.rst: {problem}", "exec"), {})
+
+
+#: The pages that give a GitHub workflow, and the command each is for.
+WORKFLOWS = {"recipes/testing_audio_code.rst": "python -m pytest",
+             "sound_checker.rst": "music check stimuli"}
+
+
+def test_a_workflow_to_copy_installs_a_released_version():
+    found = {}
+    for page in sorted([*DOCS.glob("*.rst"), *DOCS.glob("recipes/*.rst")]):
+        for body in re.findall(
+                r"^\.\. code-block:: yaml\n\n((?: {3}[^\n]*\n|\n)+)",
+                page.read_text(), re.M):
+            found[page.relative_to(DOCS).as_posix()] = textwrap.dedent(body)
+    assert sorted(found) == sorted(WORKFLOWS)
+    released = (DOCS.parent / "CHANGELOG.md").read_text()
+    for page, workflow in found.items():
+        version, = re.findall(r'"music==([\d.]+)"', workflow)
+        assert re.search(rf"^## \[{version}\]", released, re.M), page
+        # Each step begins at one depth, in spaces, and the last is the
+        # command the page is about.
+        steps = re.findall(r"^( *)- (.+)$", workflow, re.M)
+        assert len(steps) == 4 and len({depth for depth, _ in steps}) == 1
+        assert steps[-1][1] == f"run: {WORKFLOWS[page]}"
+        assert "\t" not in workflow

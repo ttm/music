@@ -112,6 +112,49 @@ def _run_the_command(distribution: metadata.Distribution,
                  f'{name} --version said {answer.getvalue()!r}')
 
 
+def _check_sound_files(distribution: metadata.Distribution) -> None:
+    """Run ``music check`` on a folder, as an experiment's tests would.
+
+    The suite runs on Linux alone, and the command reads a folder, matches
+    names and prints to a console, which systems do differently.
+    """
+    import music
+    import numpy as np
+
+    command, = distribution.entry_points.select(
+        group='console_scripts', name='music')
+    folder = Path('stimuli')
+    folder.mkdir()
+    (folder / 'asked.csv').write_text(
+        'file,seconds,tone_left_hz,tone_right_hz\n*.wav,2,200,210\n',
+        encoding='utf-8')
+    t = np.arange(2 * 44100) / 44100
+    ears = np.array([0.1 * np.sin(2 * np.pi * hertz * t)
+                     for hertz in (200, 210)])
+    expected = []
+    for name, sound, status, says in (
+            ('Right.WAV', ears, 0, 'as asked'),
+            ('swapped.wav', ears[::-1], 1,
+             'NOT AS ASKED: the ears are swapped;')):
+        music.write_wav_stereo(sound, str(folder / name), sample_rate=44100,
+                               normalize=False)
+        expected.append(f'{name}: {says}')
+        answer, code = io.StringIO(), None
+        with contextlib.redirect_stdout(answer):
+            try:
+                command.load()(['check', str(folder), '--report',
+                                'report.csv'])
+            except SystemExit as stop:
+                code = stop.code
+        _require(code == status, f'music check exited with {code}, not '
+                                 f'{status}: {answer.getvalue()}')
+        for line in expected:
+            _require(line in answer.getvalue(),
+                     f'music check did not say {line!r}: {answer.getvalue()}')
+    rows = Path('report.csv').read_text(encoding='utf-8').splitlines()
+    _require(len(rows) == 3, f'the report has {len(rows)} lines, not 3')
+
+
 def smoke(target: Path, version: str) -> None:
     """Check artifact provenance before exercising representative behavior."""
     target = target.resolve()
@@ -149,6 +192,7 @@ def smoke(target: Path, version: str) -> None:
              f'imported version {music.__version__} != wheel {version}')
     _run_the_quickstart(metadata_path)
     _run_the_command(distribution, version)
+    _check_sound_files(distribution)
     np.testing.assert_allclose(
         music.normalize_stereo([[0, 1], [1, 2]], remove_bias=False),
         [[-1, 0], [0, 1]], rtol=0, atol=1e-15)
@@ -206,8 +250,8 @@ def smoke(target: Path, version: str) -> None:
     print(f'installed music {version} from {package}')
     print(f'distribution metadata: {metadata_path}')
     print('wheel smoke passed: the quickstart PyPI shows, music-mcp '
-          '--version, py.typed, normalization, mono/stereo WAV/FLAC fades '
-          'at 8/48 kHz, and short session ramps')
+          '--version, music check, py.typed, normalization, mono/stereo '
+          'WAV/FLAC fades at 8/48 kHz, and short session ramps')
 
 
 def main() -> int:

@@ -184,10 +184,13 @@ to the line that installs.
          - uses: actions/setup-python@v7
            with:
              python-version: "3.13"
-         - run: python -m pip install pytest "music==2.6.1"
+         - run: python -m pip install pytest "music==2.7.0"
          - run: python -m pytest
 
 The version is fixed so that the sounds change only when you decide.
+
+If your program writes sound, :ref:`music check <music-check>` compares its
+files with what they should be, in the same way.
 
 Other answers to know
 ---------------------

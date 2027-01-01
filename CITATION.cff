@@ -4,8 +4,8 @@ message: >-
   If you use this package, please cite the article under
   preferred-citation, as the documentation asks.
 type: software
-version: 2.6.1
-date-released: '2026-12-31'
+version: 2.7.0
+date-released: '2027-01-01'
 license: MIT
 repository-code: https://github.com/ttm/music
 identifiers:

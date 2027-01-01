@@ -62,7 +62,8 @@ someone may need to check that it is:
 - **Testing audio software.** Reference signals whose parameters are
   known at every sample -- a vibrato's pitch, a glide, a beat, a seeded
   noise of a given slope -- for checking pitch trackers, codecs, filters
-  and models against what they should find.
+  and models against what they should find, :doc:`at every change
+  <recipes/testing_audio_code>`.
 - **Products.** Sounds and stimulus sessions rendered to files for an
   app, a device or an installation to play, under the MIT license.
 
@@ -218,6 +219,8 @@ run, and each with a notebook that plays them in Google Colab:
 - :doc:`recipes/shepard_tones`: an endlessly rising scale and glide
 - :doc:`recipes/test_signals`: a sound and its pitch at every sample,
   to test a pitch tracker against
+- :doc:`recipes/testing_audio_code`: a test file and a GitHub workflow for a
+  program that analyses sound, and what four common mistakes look like
 - :doc:`recipes/sonification`: a value a note, with the mapping written
   down and measured back
 - :doc:`recipes/recorded_waveforms`: a melody with the timbre of a
@@ -359,6 +362,7 @@ write.
    recipes/sweeps
    recipes/shepard_tones
    recipes/test_signals
+   recipes/testing_audio_code
    recipes/sonification
    recipes/recorded_waveforms
    recipes/spatial_audio

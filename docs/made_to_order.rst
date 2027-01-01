@@ -66,6 +66,8 @@ the work before you ask for any.
   with a published study's beats and intervals.
 - :doc:`recipes/vibration`: signals for shakers, two of them made again from
   what their articles say, with what the articles leave open.
+- :doc:`recipes/testing_audio_code`: tests for a program that measures sound,
+  and what they found in one that uses them.
 - `A collection of 80 reference sounds
   <https://doi.org/10.5281/zenodo.25800371>`__, with a table of the values
   that made each.

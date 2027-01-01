@@ -94,6 +94,9 @@ for:
    error = np.abs(estimate - path[:-1])
    assert np.median(error) < 0.2 and error.max() > 100      # hertz
 
+:doc:`testing_audio_code` has this as a test file, to copy into the checks of
+your own program.
+
 Other truths
 ------------
 

@@ -14,6 +14,12 @@
 
 ### Documentation
 
+- **A test file for programs that analyse sound.** Copy it, put a call to your
+  pitch tracker in it, and it says how far the tracker is from sounds whose
+  pitch is known, how much of a vibrato it keeps and how late it is. A GitHub
+  workflow runs it at every change, and a table shows what four common mistakes
+  measure. VibratoScope has run one since 1 January 2027. [Copy
+  it](https://ttm.github.io/music/recipes/testing_audio_code.html).
 - **Signals for shakers and other devices that vibrate.** A form makes the
   file in the browser: a steady low sine, one that swells, two that beat, or
   bursts, with rests, ramps and fades. The page makes the signals of two

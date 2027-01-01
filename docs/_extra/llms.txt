@@ -33,6 +33,7 @@ An AI agent can use it through its MCP server, `music-mcp` (`pip install 'music[
 - [Measuring echoes with a sweep](https://ttm.github.io/music/recipes/sweeps.html): an impulse response from an exponential sine sweep and Farina's inverse filter, with a distortion's harmonics set apart
 - [Shepard tones](https://ttm.github.io/music/recipes/shepard_tones.html): a rising scale and continuous Risset glide
 - [Test signals with a known pitch](https://ttm.github.io/music/recipes/test_signals.html): a sound and its pitch at every sample, for testing a pitch tracker
+- [Test code that analyses sound](https://ttm.github.io/music/recipes/testing_audio_code.html): a pytest file and a GitHub Actions workflow to copy into a program that tracks pitch or measures sound, with sounds whose right answer is known, and what four common mistakes measure
 - [Sonify data](https://ttm.github.io/music/recipes/sonification.html): a value a note, with the mapping written down
 - [Wavetables from a recording](https://ttm.github.io/music/recipes/recorded_waveforms.html): one period taken out of a WAV file, and read at any pitch
 - [Spatial audio](https://ttm.github.io/music/recipes/spatial_audio.html): interaural differences and measured HRTFs

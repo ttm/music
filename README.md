@@ -99,7 +99,9 @@ someone may need to check that it is:
 * **Testing audio software.** Reference signals whose parameters are
   known at every sample — a vibrato's pitch, a glide, a beat, a seeded
   noise of a given slope — for checking pitch trackers, codecs, filters
-  and models against what they should find.
+  and models against what they should find. A [test
+  file](https://ttm.github.io/music/recipes/testing_audio_code.html) to copy
+  into a program's own checks.
 * **Products.** Sounds and stimulus sessions rendered to files for an
   app, a device or an installation to play, under the MIT license.
 

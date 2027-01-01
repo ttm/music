@@ -1613,6 +1613,20 @@ contact form. The gate passed whole on commit `635b639`, as did every CI
 job. A subject was confirmed in Zenodo's copy again, its own vocabulary
 giving no answer. Zenodo archived the release as 10.5281/zenodo.25819609.
 
+## Released: 2.7.0, 2027-01-01
+
+`music check` says whether sound files are what was asked for, and an AI
+agent can ask the same of the MCP server. Released for the projects that
+run `music` at every change: they install a version, as VibratoScope has
+since the same day, and no version had the command. Trying it in the
+installed-wheel check, which runs on Windows too, showed that a pattern
+such as `*.wav` met other files there than elsewhere; names are now read
+alike on every system. The gate stopped once, on the source distribution, which
+lacked the headphone check's script that its tests read, and then passed
+whole on commit `b1b8704`, as did every CI job. A subject was confirmed in
+Zenodo's copy again, its own vocabulary giving no answer. Zenodo archived
+the release as 10.5281/zenodo.25869184.
+
 ## Open after the September 2026 audits
 
 What the audits found and did not fix, and why. Each is recorded where
